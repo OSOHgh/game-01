@@ -150,12 +150,12 @@
             <span id="home-stardust" class="tabular-nums">200</span>
           </div>
           <button id="btn-open-map" class="candy-btn btn-amber px-2 py-1 text-[11px] shrink-0" data-sfx="ui">
-            <span>🗺️</span>
+            <span class="svg-ico" data-icon="map" data-size="14"></span>
             <span id="home-maxlevel">1/120</span>
           </button>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button id="btn-open-tutorial" class="candy-btn btn-sky w-8 h-8 text-xs" data-sfx="ui" title="玩法教程">🎓</button>
+          <button id="btn-open-tutorial" class="candy-btn btn-sky w-8 h-8 text-xs" data-sfx="ui" title="玩法教程"><span class="svg-ico" data-icon="tutorial" data-size="16"></span></button>
           <button id="btn-home-bgm" class="candy-btn btn-wood w-8 h-8 text-xs" data-sfx="ui" title="背景音乐">🎵</button>
           <button id="btn-home-sfx" class="candy-btn btn-wood w-8 h-8 text-xs" data-sfx="ui" title="音效">🔊</button>
         </div>
@@ -177,7 +177,7 @@
           </div>
           <span class="text-amber-300">|</span>
           <div class="flex items-center gap-1">
-            <span>🚀</span>
+            <span class="svg-ico" data-icon="launcher" data-size="16"></span>
             <span id="home-launcher-label">橡木弹簧炮</span>
           </div>
         </div>
@@ -192,32 +192,32 @@
 
         <div class="grid grid-cols-3 gap-2.5 pt-0.5">
           <button id="btn-open-gacha" class="candy-btn btn-pink py-2.5 rounded-2xl flex-col gap-0.5 text-xs relative" data-sfx="ui">
-            <span class="text-lg leading-none">🎁</span>
+            <span class="svg-ico" data-icon="gacha" data-size="20"></span>
             <span>盲盒</span>
             <span id="home-gacha-dot" class="hidden absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full bg-yellow-300 border border-white animate-bounce"></span>
           </button>
           <button id="btn-open-vault" class="candy-btn btn-amber py-2.5 rounded-2xl flex-col gap-0.5 text-xs" data-sfx="ui">
-            <span class="text-lg leading-none">🎒</span>
+            <span class="svg-ico" data-icon="vault" data-size="20"></span>
             <span>藏品</span>
           </button>
           <button id="btn-open-codex" class="candy-btn btn-sky py-2.5 rounded-2xl flex-col gap-0.5 text-xs" data-sfx="ui">
-            <span class="text-lg leading-none">📖</span>
+            <span class="svg-ico" data-icon="codex" data-size="20"></span>
             <span>图鉴</span>
           </button>
         </div>
       </div>
 
-      <!-- 教程关选择弹窗（日常随时点「🎓」可重学任意一步，或从头开始） -->
+      <!-- 教程关选择弹窗（日常随时点可重学任意一步，或从头开始） -->
       <div id="modal-tutorial-menu" class="hidden absolute inset-0 bg-amber-950/60 z-30 flex items-center justify-center p-4">
         <div class="garden-card w-full max-w-[340px] p-4 pop-bounce">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 class="text-base font-black text-amber-950">🎓 玩法教程关</h3>
+            <h3 class="text-base font-black text-amber-950 flex items-center gap-1.5"><span class="svg-ico" data-icon="tutorial" data-size="18"></span>玩法教程关</h3>
             <button id="btn-tut-menu-close" class="candy-btn btn-wood w-8 h-8 text-xs shrink-0" data-sfx="back">✕</button>
           </div>
           <div class="space-y-2 mb-3">
             <button class="tut-step-btn w-full rounded-2xl p-3 bg-white border-2 border-amber-300 flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition" data-step="1" data-sfx="start">
               <div class="flex items-center gap-2.5 text-left">
-                <span class="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-lg">🚀</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center"><span class="svg-ico" data-icon="launcher" data-size="22"></span></span>
                 <div>
                   <div class="text-xs font-black text-amber-950">第 1 课 · 反向蓄力发射</div>
                   <div class="text-[10px] font-bold text-amber-800/75">拉距控力度，击碎数字球</div>
@@ -227,7 +227,7 @@
             </button>
             <button class="tut-step-btn w-full rounded-2xl p-3 bg-white border-2 border-amber-300 flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition" data-step="2" data-sfx="start">
               <div class="flex items-center gap-2.5 text-left">
-                <span class="w-9 h-9 rounded-xl bg-pink-100 flex items-center justify-center text-lg">〰️</span>
+                <span class="w-9 h-9 rounded-xl bg-pink-100 flex items-center justify-center"><span class="svg-ico" data-icon="string" data-size="22"></span></span>
                 <div>
                   <div class="text-xs font-black text-amber-950">第 2 课 · 空中琴弦救球</div>
                   <div class="text-[10px] font-bold text-amber-800/75">飞行中划屏画弦，把球弹回</div>
@@ -237,7 +237,7 @@
             </button>
             <button class="tut-step-btn w-full rounded-2xl p-3 bg-white border-2 border-amber-300 flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition" data-step="3" data-sfx="start">
               <div class="flex items-center gap-2.5 text-left">
-                <span class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center text-lg">🧨</span>
+                <span class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center"><span class="svg-ico" data-icon="bomb" data-size="22"></span></span>
                 <div>
                   <div class="text-xs font-black text-amber-950">第 3 课 · 手动清障与机关</div>
                   <div class="text-[10px] font-bold text-amber-800/75">短按直爆，长按拖动选范围</div>
@@ -404,15 +404,15 @@
     <section id="view-gacha" class="hidden flex flex-col w-full h-full bg-gradient-to-b from-[#fff3d6] via-[#ffe8f2] to-[#e7f7ff]">
       <div class="wood-header px-3.5 safe-top pb-2.5 flex items-center justify-between shrink-0">
         <button class="candy-btn btn-amber px-3 py-1 text-xs" data-nav="home" data-sfx="back">◀ 主页</button>
-        <div class="text-sm font-black text-white">🎁 盲盒</div>
+        <div class="text-sm font-black text-white flex items-center gap-1.5"><span class="svg-ico" data-icon="gacha" data-size="16"></span>盲盒</div>
         <div class="pill-resource px-2.5 py-1 text-xs font-extrabold flex items-center gap-1">
           <span class="text-amber-300">✦</span><span id="gacha-stardust" class="tabular-nums">200</span>
         </div>
       </div>
 
       <div class="px-4 pt-3 flex gap-2 shrink-0">
-        <button id="pool-pet-btn" class="candy-btn btn-pink flex-1 py-2 text-xs" data-sfx="ui">🐾 萌宠包 (60✦)</button>
-        <button id="pool-launcher-btn" class="candy-btn btn-sky flex-1 py-2 text-xs opacity-70" data-sfx="ui">🚀 发射器包 (80✦)</button>
+        <button id="pool-pet-btn" class="candy-btn btn-pink flex-1 py-2 text-xs gap-1" data-sfx="ui"><span class="svg-ico" data-icon="pet" data-size="15"></span>萌宠包 (60✦)</button>
+        <button id="pool-launcher-btn" class="candy-btn btn-sky flex-1 py-2 text-xs opacity-70 gap-1" data-sfx="ui"><span class="svg-ico" data-icon="launcher" data-size="15"></span>发射器包 (80✦)</button>
       </div>
 
       <div class="flex-1 flex flex-col items-center justify-center px-4 py-2 safe-bottom relative overflow-hidden">
@@ -423,7 +423,7 @@
               <div class="w-full border-t-[3px] border-dashed border-white relative">
                 <div id="pack-tear-progress" class="absolute -top-1.5 left-0 h-3 bg-yellow-300 rounded-full shadow-[0_0_12px_#fde047]" style="width: 0%;"></div>
               </div>
-              <span class="absolute -top-0.5 right-2 text-[11px] font-extrabold bg-amber-950/80 px-2.5 py-0.5 rounded-full text-amber-200">✂ 向右划开</span>
+              <span class="absolute -top-0.5 right-2 text-[11px] font-extrabold bg-amber-950/80 px-2.5 py-0.5 rounded-full text-amber-200">向右划开 →</span>
             </div>
             <div class="absolute inset-x-3 bottom-3 rounded-2xl bg-white/92 border-2 border-white flex flex-col items-center justify-center p-3 text-center shadow-inner" style="top: 88px;">
               <canvas id="pack-preview-canvas" width="112" height="112" class="w-28 h-28"></canvas>
@@ -453,21 +453,21 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 视图 4：「🎒 藏品」 -->
+    <!-- 视图 4：「藏品」 -->
     <!-- ================================================================ -->
     <section id="view-vault" class="hidden flex flex-col w-full h-full bg-gradient-to-b from-[#fff5de] to-[#fde9ce]">
       <div class="wood-header px-3.5 safe-top pb-2.5 flex items-center justify-between shrink-0">
         <button class="candy-btn btn-amber px-3 py-1 text-xs" data-nav="home" data-sfx="back">◀ 主页</button>
-        <div class="text-sm font-black text-white">🎒 藏品</div>
+        <div class="text-sm font-black text-white flex items-center gap-1.5"><span class="svg-ico" data-icon="vault" data-size="16"></span>藏品</div>
         <div class="pill-resource px-2.5 py-1 text-xs font-extrabold flex items-center gap-1">
           <span class="text-amber-300">✦</span><span id="vault-stardust" class="tabular-nums">200</span>
         </div>
       </div>
 
       <div class="px-3.5 pt-2.5 pb-1.5 grid grid-cols-3 gap-2 shrink-0">
-        <button id="vtab-pets" class="candy-btn btn-amber py-2 text-xs" data-sfx="ui">🐾 萌宠</button>
-        <button id="vtab-launchers" class="candy-btn btn-sky py-2 text-xs opacity-65" data-sfx="ui">🚀 发射器</button>
-        <button id="vtab-props" class="candy-btn btn-pink py-2 text-xs opacity-65" data-sfx="ui">🧩 道具</button>
+        <button id="vtab-pets" class="candy-btn btn-amber py-2 text-xs gap-1" data-sfx="ui"><span class="svg-ico" data-icon="pet" data-size="14"></span>萌宠</button>
+        <button id="vtab-launchers" class="candy-btn btn-sky py-2 text-xs opacity-65 gap-1" data-sfx="ui"><span class="svg-ico" data-icon="launcher" data-size="14"></span>发射器</button>
+        <button id="vtab-props" class="candy-btn btn-pink py-2 text-xs opacity-65 gap-1" data-sfx="ui"><span class="svg-ico" data-icon="prop" data-size="14"></span>道具</button>
       </div>
 
       <div id="sub-pets" class="flex-1 flex flex-col min-h-0">
@@ -492,12 +492,12 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 视图 5：「📖 图鉴」 -->
+    <!-- 视图 5：「图鉴」 -->
     <!-- ================================================================ -->
     <section id="view-codex" class="hidden flex flex-col w-full h-full bg-gradient-to-b from-[#e8f6ff] to-[#fff6e5]">
       <div class="wood-header px-3.5 safe-top pb-2.5 flex items-center justify-between shrink-0">
         <button class="candy-btn btn-amber px-3 py-1 text-xs" data-nav="home" data-sfx="back">◀ 主页</button>
-        <div class="text-sm font-black text-white">📖 图鉴</div>
+        <div class="text-sm font-black text-white flex items-center gap-1.5"><span class="svg-ico" data-icon="codex" data-size="16"></span>图鉴</div>
         <div class="w-14"></div>
       </div>
       <div id="codex-scroll" class="flex-1 overflow-y-auto min-h-0 px-3.5 py-3 safe-bottom space-y-4"></div>
@@ -612,49 +612,89 @@
   document.getElementById('home-cover-img').src = COVER_IMAGE_SRC;
 
   // =========================================================
-  // 1. 数据定义
+  // 1. 原创矢量图标库（100% 自绘 SVG，零系统 Emoji 版权风险）& 数据定义
   // =========================================================
+  const SVG_ICONS = {
+    launcher: `<svg viewBox="0 0 24 24" fill="none"><rect x="7" y="16" width="10" height="4" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.5"/><path d="M9 16L10.5 6.5C10.8 5.1 13.2 5.1 13.5 6.5L15 16" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.1" fill="#fef08a"/><path d="M8.5 14H15.5" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/><path d="M12 2.5L13.1 4.6L15.4 5L13.7 6.5L14.1 8.8L12 7.7L9.9 8.8L10.3 6.5L8.6 5L10.9 4.6L12 2.5Z" fill="#fde047" opacity="0.9"/></svg>`,
+    pet: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="15.2" rx="4.8" ry="3.8" fill="#fb7185" stroke="#9f1239" stroke-width="1.4"/><circle cx="7.4" cy="10.2" r="2" fill="#fda4af" stroke="#9f1239" stroke-width="1.3"/><circle cx="10.5" cy="8.1" r="2" fill="#fda4af" stroke="#9f1239" stroke-width="1.3"/><circle cx="13.8" cy="8.1" r="2" fill="#fda4af" stroke="#9f1239" stroke-width="1.3"/><circle cx="16.8" cy="10.3" r="2" fill="#fda4af" stroke="#9f1239" stroke-width="1.3"/></svg>`,
+    prop: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L14.7 8.5L20.8 9.4L16.4 13.7L17.4 19.7L12 16.9L6.6 19.7L7.6 13.7L3.2 9.4L9.3 8.5L12 3Z" fill="#f472b6" stroke="#9d174d" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#fef08a"/></svg>`,
+    gacha: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#f472b6" stroke="#9d174d" stroke-width="1.5"/><rect x="3" y="7" width="18" height="4" rx="1.5" fill="#fb7185" stroke="#9d174d" stroke-width="1.5"/><rect x="10.4" y="7" width="3.2" height="13" fill="#fde047"/><path d="M12 7C10.5 4.2 7.2 4.5 7.6 6.8C8 7.5 10.2 7.2 12 7Z" fill="#fde047" stroke="#b45309" stroke-width="1.2"/><path d="M12 7C13.5 4.2 16.8 4.5 16.4 6.8C16 7.5 13.8 7.2 12 7Z" fill="#fde047" stroke="#b45309" stroke-width="1.2"/></svg>`,
+    vault: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="3.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/><path d="M8.5 8V6.2C8.5 4.8 9.8 4 12 4C14.2 4 15.5 4.8 15.5 6.2V8" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12.5H20" stroke="#fef3c7" stroke-width="1.6"/><rect x="10" y="10.8" width="4" height="3.6" rx="1.2" fill="#fef08a" stroke="#78350f" stroke-width="1.2"/></svg>`,
+    codex: `<svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.2C3.5 5.2 4.4 4.5 5.5 4.7C8 5.1 10.5 6 12 7.2C13.5 6 16 5.1 18.5 4.7C19.6 4.5 20.5 5.2 20.5 6.2V17.8C20.5 18.6 19.8 19.2 18.9 19.3C16.3 19.6 13.7 20.3 12 21.3C10.3 20.3 7.7 19.6 5.1 19.3C4.2 19.2 3.5 18.6 3.5 17.8V6.2Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.2V21.1" stroke="#0369a1" stroke-width="1.5"/><path d="M6.5 9.5H9.5M6.5 13H9.5M14.5 9.5H17.5M14.5 13H17.5" stroke="#0284c7" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    map: `<svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5L9 4.5L15 6.8L20.5 4.8V17.5L15 19.5L9 17.2L3.5 19.2V6.5Z" fill="#fef08a" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.5V17.2M15 6.8V19.5" stroke="#b45309" stroke-width="1.3"/><circle cx="12" cy="11.5" r="2" fill="#ef4444"/></svg>`,
+    tutorial: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4L21 8.5L12 13L3 8.5L12 4Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 10.8V16C6.5 17.6 9 19 12 19C15 19 17.5 17.6 17.5 16V10.8" fill="#bae6fd" stroke="#0c4a6e" stroke-width="1.5"/><path d="M20 9.2V15.5" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="16.5" r="1.4" fill="#f59e0b"/></svg>`,
+    bee: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="9.2" cy="7.4" rx="3.4" ry="2.2" transform="rotate(-24 9.2 7.4)" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/><ellipse cx="14.8" cy="7.4" rx="3.4" ry="2.2" transform="rotate(24 14.8 7.4)" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/><ellipse cx="12" cy="13.8" rx="6.2" ry="4.6" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/><path d="M9.5 9.6V18M13.5 9.6V18" stroke="#451a03" stroke-width="2"/><circle cx="7.4" cy="12.8" r="0.9" fill="#451a03"/><path d="M18.2 13.8L20.4 13.8" stroke="#78350f" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    blossom: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6.5" r="3.4" fill="#f9a8d4" stroke="#be185d" stroke-width="1.2"/><circle cx="17.2" cy="10.3" r="3.4" fill="#f9a8d4" stroke="#be185d" stroke-width="1.2"/><circle cx="15.2" cy="16.4" r="3.4" fill="#f9a8d4" stroke="#be185d" stroke-width="1.2"/><circle cx="8.8" cy="16.4" r="3.4" fill="#f9a8d4" stroke="#be185d" stroke-width="1.2"/><circle cx="6.8" cy="10.3" r="3.4" fill="#f9a8d4" stroke="#be185d" stroke-width="1.2"/><circle cx="12" cy="12" r="2.8" fill="#fde047"/></svg>`,
+    wood: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="8" rx="4" fill="#d97706" stroke="#78350f" stroke-width="1.5"/><path d="M7 11H14M10 13.8H17" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    frost: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3V21M4.2 7.5L19.8 16.5M19.8 7.5L4.2 16.5" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/></svg>`,
+    thorn: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5L14.2 7.8L19.8 6.2L16.5 11L21.5 13.5L15.8 15L17.2 20.5L12 17L6.8 20.5L8.2 15L2.5 13.5L7.5 11L4.2 6.2L9.8 7.8L12 2.5Z" fill="#7e22ce" stroke="#e879f9" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#f5d0fe"/></svg>`,
+    star: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5L14.3 9.7L21.5 12L14.3 14.3L12 21.5L9.7 14.3L2.5 12L9.7 9.7L12 2.5Z" fill="#facc15" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+    twin: `<svg viewBox="0 0 24 24" fill="none"><circle cx="9.2" cy="13.2" r="5.6" fill="#7dd3fc" fill-opacity="0.7" stroke="#0284c7" stroke-width="1.6"/><circle cx="15.2" cy="10.2" r="5.2" fill="#f9a8d4" fill-opacity="0.7" stroke="#db2777" stroke-width="1.6"/><circle cx="7.4" cy="11.2" r="1.4" fill="#ffffff"/><circle cx="13.6" cy="8.4" r="1.3" fill="#ffffff"/></svg>`,
+    heavy: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 4.5H17.5L21 9.5L12 20L3 9.5L6.5 4.5Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 9.5H21M9 4.5L7.8 9.5L12 20L16.2 9.5L15 4.5" stroke="#e0f2fe" stroke-width="1.3"/></svg>`,
+    zap: `<svg viewBox="0 0 24 24" fill="none"><path d="M13.5 2.5L5.5 13H11.5L10.2 21.5L18.5 11H12.5L13.5 2.5Z" fill="#facc15" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    string: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 15C6 8 9 8 12 13C15 18 18 17 21 9" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/><path d="M3 15C6 8 9 8 12 13C15 18 18 17 21 9" stroke="#fbcfe8" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    bomb: `<svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="14" r="6.8" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6"/><path d="M14.5 8.5C15.8 6.5 17.5 6 19.2 6.8" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/><circle cx="19.6" cy="6.6" r="2.2" fill="#fde047"/><circle cx="8.8" cy="11.8" r="1.8" fill="#fecaca"/></svg>`,
+    magnet: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 5V12C6 15.3 8.7 18 12 18C15.3 18 18 15.3 18 12V5" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><path d="M6 5V8.5M18 5V8.5" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/></svg>`,
+    bell: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4C8.4 4 6.5 6.8 6.5 10.5V14.5L4.8 17H19.2L17.5 14.5V10.5C17.5 6.8 15.6 4 12 4Z" fill="#facc15" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="18.6" r="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.3"/></svg>`,
+    mushroom: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 13C4 7.8 7.6 4.5 12 4.5C16.4 4.5 20 7.8 20 13H4Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" stroke-linejoin="round"/><rect x="9" y="13" width="6" height="6.5" rx="2.2" fill="#fef3c7" stroke="#92400e" stroke-width="1.4"/><circle cx="9" cy="9.2" r="1.5" fill="#ffffff"/><circle cx="14.5" cy="8.6" r="1.3" fill="#ffffff"/><circle cx="12.2" cy="11.2" r="1.1" fill="#ffffff"/></svg>`,
+    split: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L20.5 12L12 21L3.5 12L12 3Z" fill="#22d3ee" stroke="#0e7490" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7L16.5 12L12 17L7.5 12L12 7Z" fill="#ecfeff"/></svg>`,
+    boost: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/><path d="M8.5 14.5L12 9.5L15.5 14.5" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 11L12 7.4L14.5 11" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    portal: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.8"/><path d="M12 6.5C15 6.5 17 8.8 17 11.5C17 14.5 14.5 16.5 11.8 16.5C9.4 16.5 7.8 14.8 7.8 12.6C7.8 10.8 9.2 9.5 11 9.5C12.5 9.5 13.5 10.6 13.5 12" stroke="#ec4899" stroke-width="2" stroke-linecap="round"/></svg>`,
+    windmill: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3V21M3 12H21" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><path d="M12 3V21M3 12H21" stroke="#92400e" stroke-width="1.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="#fffbeb" stroke="#92400e" stroke-width="1.4"/></svg>`,
+    warn: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L21 19.5H3L12 3.5Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5V14" stroke="#78350f" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="#78350f"/></svg>`
+  };
+  function svgIcon(key, size = 18) {
+    const raw = SVG_ICONS[key] || SVG_ICONS.star;
+    return raw.replace('<svg ', `<svg width="${size}" height="${size}" class="inline-block align-middle shrink-0" `);
+  }
+  function hydrateSvgIcons() {
+    document.querySelectorAll('.svg-ico[data-icon]').forEach(el => {
+      el.innerHTML = svgIcon(el.dataset.icon, Number(el.dataset.size) || 18);
+    });
+  }
+  hydrateSvgIcons();
+
   const CHAPTERS = [
-    { id: 1, range: [1, 20],   icon: '🌸', name: '樱花迎新园', bg: ['#a8e4ff', '#eefaff', '#fff6df'] },
-    { id: 2, range: [21, 40],  icon: '🪵', name: '木艺秘密园', bg: ['#9de0c8', '#ecfdf5', '#fef9c3'] },
-    { id: 3, range: [41, 60],  icon: '🍯', name: '蜜糖流沙谷', bg: ['#fde68a', '#fffbeb', '#ffedd5'] },
-    { id: 4, range: [61, 80],  icon: '❄️', name: '冰霜风车堡', bg: ['#bae6fd', '#f0f9ff', '#e0e7ff'] },
-    { id: 5, range: [81, 100], icon: '🌵', name: '荆棘迷宫苑', bg: ['#ddd6fe', '#faf5ff', '#fce7f3'] },
-    { id: 6, range: [101, 120],icon: '✨', name: '星空皇家殿', bg: ['#c7d2fe', '#eef2ff', '#fef3c7'] }
+    { id: 1, range: [1, 20],   icon: svgIcon('blossom', 15), name: '樱花迎新园', bg: ['#a8e4ff', '#eefaff', '#fff6df'] },
+    { id: 2, range: [21, 40],  icon: svgIcon('wood', 15),    name: '木艺秘密园', bg: ['#9de0c8', '#ecfdf5', '#fef9c3'] },
+    { id: 3, range: [41, 60],  icon: svgIcon('bee', 15),     name: '蜜蜂花蜜谷', bg: ['#fde68a', '#fffbeb', '#ffedd5'] },
+    { id: 4, range: [61, 80],  icon: svgIcon('frost', 15),   name: '冰霜风车堡', bg: ['#bae6fd', '#f0f9ff', '#e0e7ff'] },
+    { id: 5, range: [81, 100], icon: svgIcon('thorn', 15),   name: '荆棘迷宫苑', bg: ['#ddd6fe', '#faf5ff', '#fce7f3'] },
+    { id: 6, range: [101, 120],icon: svgIcon('star', 15),    name: '星空皇家殿', bg: ['#c7d2fe', '#eef2ff', '#fef3c7'] }
   ];
 
   const PRE_PROPS = [
-    { id: 'twin_start', icon: '🫧', name: '全程分身球', price: 25, unlock: '第11关槽位可用', desc: '单局全程生效，每次发射水晶球均自带 1 颗分身球齐发。' },
-    { id: 'heavy_orb',  icon: '💎', name: '巨型重锤珠', price: 20, unlock: '第11关槽位可用', desc: '本关主球体积增大，血量 ≤ 2 的普通数字球直接穿透碾碎。' },
-    { id: 'chain_zap',  icon: '⚡', name: '静电连环芯', price: 25, unlock: '第11关槽位可用', desc: '每累计撞击 3 次，自动向最近 2 个数字球劈出连锁电弧。' },
-    { id: 'super_str',  icon: '〰️', name: '超级琴弦包', price: 15, unlock: '第11关槽位可用', desc: '本关空中手绘琴弦次数 +2，且琴弦长度延长 40%。' },
-    { id: 'start_bomb', icon: '🧨', name: '手动清障弹', price: 20, unlock: '第11关槽位可用', desc: '短按按钮直接引爆，长按拖动可自由选择爆炸位置并预览范围圈。' },
-    { id: 'magnet_bin', icon: '🧲', name: '幸运磁力盘', price: 15, unlock: '第11关槽位可用', desc: '底部移动奖励接盘加宽，并自动吸附靠近的弹珠。' }
+    { id: 'twin_start', icon: svgIcon('twin', 22),   name: '全程分身球', price: 25, unlock: '第11关槽位可用', desc: '单局全程生效，每次发射水晶球均自带 1 颗分身球齐发。' },
+    { id: 'heavy_orb',  icon: svgIcon('heavy', 22),  name: '巨型重锤珠', price: 20, unlock: '第11关槽位可用', desc: '本关主球体积增大，血量 ≤ 2 的普通数字球直接穿透碾碎。' },
+    { id: 'chain_zap',  icon: svgIcon('zap', 22),    name: '静电连环芯', price: 25, unlock: '第11关槽位可用', desc: '每累计撞击 3 次，自动向最近 2 个数字球劈出连锁电弧。' },
+    { id: 'super_str',  icon: svgIcon('string', 22), name: '超级琴弦包', price: 15, unlock: '第11关槽位可用', desc: '本关空中手绘琴弦次数 +2，且琴弦长度延长 40%。' },
+    { id: 'start_bomb', icon: svgIcon('bomb', 22),   name: '手动清障弹', price: 20, unlock: '第11关槽位可用', desc: '短按按钮直接引爆，长按拖动可自由选择爆炸位置并预览范围圈。' },
+    { id: 'magnet_bin', icon: svgIcon('magnet', 22), name: '幸运磁力盘', price: 15, unlock: '第11关槽位可用', desc: '底部移动奖励接盘加宽，并自动吸附靠近的弹珠。' }
   ];
 
   const CODEX_SECTIONS = [
-    { title: '🧩 开局道具', tagText: '开局道具', tagCls: 'bg-pink-500 text-white', items: PRE_PROPS.map(p => ({ icon: p.icon, name: p.name, unlock: `${p.price}✦ · ${p.unlock}`, desc: p.desc })) },
+    { title: `${svgIcon('prop', 15)} 开局道具`, tagText: '开局道具', tagCls: 'bg-pink-500 text-white', items: PRE_PROPS.map(p => ({ icon: p.icon, name: p.name, unlock: `${p.price}✦ · ${p.unlock}`, desc: p.desc })) },
     {
-      title: '✨ 辅助机关', tagText: '辅助机关', tagCls: 'bg-emerald-500 text-white',
+      title: `${svgIcon('star', 15)} 辅助机关`, tagText: '辅助机关', tagCls: 'bg-emerald-500 text-white',
       items: [
-        { icon: '🔔', name: '金色风铃', unlock: '第 1 关起 · 不计通关数', desc: '撞击可充能，集满触发 8 秒 Fever 狂热弹珠雨，全场双倍得分。' },
-        { icon: '🍄', name: '弹力蘑菇', unlock: '第 6 关起 · 不计通关数', desc: '强力弹飞水晶球，触发 +1000 分与 +2 连击的高能弹射。' },
-        { icon: '×2', name: '分裂棱镜', unlock: '第 11 关起 · 不计通关数', desc: '撞击后立即分裂出 1 颗小号分身水晶球协同作战。' },
-        { icon: '🧨', name: '爆竹炸弹', unlock: '第 16 关起 · 不计通关数', desc: '击碎后产生大范围爆炸，可伤害周围数字球并炸毁荆棘。' },
-        { icon: '🎁', name: '幸运礼盒', unlock: '第 16 关起 · 不计通关数', desc: '击碎直接奖励 +3000 分，并额外赠送 1 颗免费弹珠。' },
-        { icon: '〰+', name: '琴弦补给', unlock: '第 21 关起 · 不计通关数', desc: '撞击后立即恢复 1 次空中手绘琴弦救球次数。' },
-        { icon: '💨', name: '顺风加速环', unlock: '第 41 关起 · 不计通关数', desc: '弹珠穿过瞬间大幅提速，专门用于冲破蜂蜜减速带。' },
-        { icon: '🌀', name: '彩虹传送门', unlock: '第 61 关起 · 不计通关数', desc: '蓝紫入口吸入、顶部粉金出口弹出，绕过障碍直击数字球。' }
+        { icon: svgIcon('bell', 24),     name: '金色风铃', unlock: '第 1 关起 · 不计通关数', desc: '撞击可充能，集满触发 8 秒 Fever 狂热弹珠雨，全场双倍得分。' },
+        { icon: svgIcon('mushroom', 24), name: '弹力蘑菇', unlock: '第 6 关起 · 不计通关数', desc: '强力弹飞水晶球，触发 +1000 分与 +2 连击的高能弹射。' },
+        { icon: svgIcon('split', 24),    name: '分裂棱镜', unlock: '第 11 关起 · 不计通关数', desc: '撞击后立即分裂出 1 颗小号分身水晶球协同作战。' },
+        { icon: svgIcon('bomb', 24),     name: '爆竹炸弹', unlock: '第 16 关起 · 不计通关数', desc: '击碎后产生大范围爆炸，可伤害周围数字球并炸毁荆棘。' },
+        { icon: svgIcon('gacha', 24),    name: '幸运礼盒', unlock: '第 16 关起 · 不计通关数', desc: '击碎直接奖励 +3000 分，并额外赠送 1 颗免费弹珠。' },
+        { icon: svgIcon('string', 24),   name: '琴弦补给', unlock: '第 21 关起 · 不计通关数', desc: '撞击后立即恢复 1 次空中手绘琴弦救球次数。' },
+        { icon: svgIcon('boost', 24),    name: '顺风加速环', unlock: '第 41 关起 · 不计通关数', desc: '弹珠穿过瞬间大幅提速，专门用于冲破蜜蜂减速群。' },
+        { icon: svgIcon('portal', 24),   name: '彩虹传送门', unlock: '第 61 关起 · 不计通关数', desc: '蓝紫入口吸入、顶部粉金出口弹出，绕过障碍直击数字球。' }
       ]
     },
     {
-      title: '⚠️ 挑战障碍', tagText: '挑战障碍', tagCls: 'bg-purple-600 text-white',
+      title: `${svgIcon('warn', 15)} 挑战障碍`, tagText: '挑战障碍', tagCls: 'bg-purple-600 text-white',
       items: [
-        { icon: '🪵', name: '木石挡板', unlock: '第 21 关起', desc: '固定斜向或左右移动的挡板，需利用侧壁折射或控制力度绕行。' },
-        { icon: '🍯', name: '蜂蜜减速带', unlock: '第 41 关起', desc: '弹珠经过时阻力大增、明显减速，建议加大拉拽力度或借加速环突破。' },
-        { icon: '❄️', name: '冰霜护盾', unlock: '第 61 关起 · 计入通关', desc: '包裹在数字球外层的冰壳，会先抵挡一次撞击，破冰后才扣除数字血量。' },
-        { icon: '🎡', name: '旋转风车', unlock: '第 61 关起', desc: '持续旋转的十字木叶挡板，会拨偏弹珠方向，可借传送门越过。' },
-        { icon: '🌵', name: '荆棘刺球', unlock: '第 81 关起', desc: '触碰会扣 500 分、打断连击并削减风铃能量，可利用爆竹或清障弹炸毁。' }
+        { icon: svgIcon('wood', 24),     name: '木石挡板', unlock: '第 21 关起', desc: '固定斜向或左右移动的挡板，需利用侧壁折射或控制力度绕行。' },
+        { icon: svgIcon('bee', 24),      name: '蜜蜂减速群', unlock: '第 41 关起', desc: '来回飞舞的小蜜蜂群（涵盖圆形、圆环、长条、正方形等形态），弹珠穿过时阻力大增，可借加速环突破。' },
+        { icon: svgIcon('frost', 24),    name: '冰霜护盾', unlock: '第 61 关起 · 计入通关', desc: '包裹在数字球外层的冰壳，会先抵挡一次撞击，破冰后才扣除数字血量。' },
+        { icon: svgIcon('windmill', 24), name: '旋转风车', unlock: '第 61 关起', desc: '持续旋转的十字木叶挡板，会拨偏弹珠方向，可借传送门越过。' },
+        { icon: svgIcon('thorn', 24),    name: '荆棘刺球', unlock: '第 81 关起', desc: '触碰会扣 500 分、打断连击并削减风铃能量，可利用爆竹或清障弹炸毁。' }
       ]
     }
   ];
@@ -748,7 +788,7 @@
   }
 
   function showItemTip({ icon, name, tagText, tagCls, unlock, desc }) {
-    document.getElementById('tip-icon').textContent = icon;
+    document.getElementById('tip-icon').innerHTML = icon;
     document.getElementById('tip-name').textContent = name;
     const t = document.getElementById('tip-tag');
     t.textContent = tagText; t.className = `text-[10px] px-2 py-0.5 rounded-full font-extrabold ${tagCls}`;
@@ -1491,8 +1531,31 @@
 
     if (chIdx === 3 || chIdx === 6 || (chIdx === 5 && localInChapter >= 11)) {
       const side = (levelNum % 2 === 0) ? -1 : 1;
-      slowZones.push({ x: 195 + side * 46, y: mapBoardY(256), w: 96, h: 46 });
-      if (diffWave > 0.65 && chIdx === 3) slowZones.push({ x: 195 - side * 66, y: mapBoardY(156), w: 84, h: 42 });
+      const shapes = ['circle', 'bar', 'ring', 'square'];
+      const mainShape = shapes[(levelNum - 1) % shapes.length];
+      const cx = 195 + side * 46, cy = mapBoardY(256);
+      if (mainShape === 'circle') {
+        slowZones.push(createBeeSwarm({ shape: 'circle', x: cx, y: cy, r: 38, seed: levelNum * 11 + 1 }));
+      } else if (mainShape === 'ring') {
+        slowZones.push(createBeeSwarm({ shape: 'ring', x: cx, y: cy, outerR: 48, innerR: 22, seed: levelNum * 11 + 2 }));
+      } else if (mainShape === 'square') {
+        slowZones.push(createBeeSwarm({ shape: 'square', x: cx, y: cy, size: 68, seed: levelNum * 11 + 3 }));
+      } else {
+        slowZones.push(createBeeSwarm({ shape: 'bar', x: cx, y: cy, w: 104, h: 36, angle: side * 0.14, seed: levelNum * 11 + 4 }));
+      }
+      if (diffWave > 0.65 && chIdx === 3) {
+        const subShape = shapes[(levelNum + 1) % shapes.length];
+        const sx = 195 - side * 66, sy = mapBoardY(156);
+        if (subShape === 'circle') {
+          slowZones.push(createBeeSwarm({ shape: 'circle', x: sx, y: sy, r: 32, seed: levelNum * 17 + 5 }));
+        } else if (subShape === 'ring') {
+          slowZones.push(createBeeSwarm({ shape: 'ring', x: sx, y: sy, outerR: 40, innerR: 18, seed: levelNum * 17 + 6 }));
+        } else if (subShape === 'square') {
+          slowZones.push(createBeeSwarm({ shape: 'square', x: sx, y: sy, size: 56, seed: levelNum * 17 + 7 }));
+        } else {
+          slowZones.push(createBeeSwarm({ shape: 'bar', x: sx, y: sy, w: 86, h: 32, angle: -side * 0.12, seed: levelNum * 17 + 8 }));
+        }
+      }
       boostGates.push({ x: 195 - side * 78, y: mapBoardY(258), r: 22 });
     }
     if (chIdx >= 4) portals.push({ ax: 56, ay: mapBoardY(342), bx: 195, by: mapBoardY(108), r: 17 });
@@ -1502,6 +1565,49 @@
     }
 
     return { chapter, balls, pegs, bars, slowZones, boostGates, portals };
+  }
+
+  function createBeeSwarm(cfg) {
+    const seed = cfg.seed || 1;
+    const rng = (k) => {
+      const v = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    let count = 13;
+    if (cfg.shape === 'circle') count = Math.max(11, Math.round(cfg.r * 0.36));
+    else if (cfg.shape === 'ring') count = Math.max(15, Math.round(cfg.outerR * 0.38));
+    else if (cfg.shape === 'square') count = Math.max(13, Math.round(cfg.size * 0.22));
+    else count = Math.max(12, Math.round((cfg.w + cfg.h) * 0.11));
+
+    const bees = [];
+    for (let i = 0; i < count; i++) {
+      bees.push({
+        u: rng(i * 9 + 1),
+        v: rng(i * 9 + 2),
+        phase: rng(i * 9 + 3) * Math.PI * 2,
+        speed: 1.4 + rng(i * 9 + 4) * 1.5,
+        dir: rng(i * 9 + 5) > 0.5 ? 1 : -1,
+        wobble: 0.65 + rng(i * 9 + 6) * 0.85,
+        wingPhase: rng(i * 9 + 7) * Math.PI * 2,
+        scale: 0.72 + rng(i * 9 + 8) * 0.28,
+        axis: i % 2
+      });
+    }
+    return { angle: 0, ...cfg, bees };
+  }
+
+  function isBallInSlowZone(b, sz) {
+    const pad = b.r * 0.35;
+    const dx = b.x - sz.x, dy = b.y - sz.y;
+    if (sz.shape === 'circle') return Math.hypot(dx, dy) <= sz.r + pad;
+    if (sz.shape === 'ring') {
+      const d = Math.hypot(dx, dy);
+      return d <= sz.outerR + pad && d >= Math.max(4, sz.innerR - pad);
+    }
+    if (sz.shape === 'square') return Math.abs(dx) <= sz.size / 2 + pad && Math.abs(dy) <= sz.size / 2 + pad;
+    const ca = Math.cos(-(sz.angle || 0)), sa = Math.sin(-(sz.angle || 0));
+    const lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+    return Math.abs(lx) <= sz.w / 2 + pad && Math.abs(ly) <= sz.h / 2 + pad;
   }
 
   function isTargetPeg(peg) { return peg.type === 'normal' || peg.type === 'ice'; }
@@ -1796,10 +1902,11 @@
         if (b.boostCd > 0) b.boostCd -= subDt;
         b.inSlow = false;
         for (const sz of run.slowZones) {
-          if (Math.abs(b.x - sz.x) < sz.w / 2 + b.r * 0.4 && Math.abs(b.y - sz.y) < sz.h / 2 + b.r * 0.4) {
+          if (isBallInSlowZone(b, sz)) {
             b.inSlow = true;
             const drag = Math.pow(0.24, subDt); b.vx *= drag; b.vy *= drag;
             if (Math.hypot(b.vx, b.vy) < 95) b.vy += 260 * subDt;
+            if (s === 0 && Math.random() < 0.22) addParticles(b.x, b.y, '#fbbf24', 1, 2.0);
           }
         }
         b.vy += gravity * (b.inSlow ? 0.55 : 1.0) * subDt;
@@ -1811,13 +1918,13 @@
           if (b.boostCd <= 0 && Math.hypot(b.x - bg.x, b.y - bg.y) < bg.r + b.r * 0.6) {
             b.boostCd = 0.55; const curS = Math.hypot(b.vx, b.vy) || 1, targetS = Math.min(maxBallSpeed, Math.max(660, curS * 1.45));
             b.vx = (b.vx / curS) * targetS; b.vy = (b.vy / curS) * targetS - 110;
-            playBoostWhoosh(); addParticles(bg.x, bg.y, '#38bdf8', 14, 4.0); addFloatText(bg.x, bg.y - 20, '💨 加速!', '#0284c7');
+            playBoostWhoosh(); addParticles(bg.x, bg.y, '#38bdf8', 14, 4.0); addFloatText(bg.x, bg.y - 20, '加速!', '#0284c7');
           }
         }
         for (const pt of run.portals) {
           if (b.portalCd <= 0 && Math.hypot(b.x - pt.ax, b.y - pt.ay) < pt.r + b.r * 0.5) {
             b.portalCd = 0.85; b.x = pt.bx; b.y = pt.by; b.vx = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 140); b.vy = 260;
-            playPortalWarp(); addParticles(pt.ax, pt.ay, '#a855f7', 12, 3.6); addParticles(pt.bx, pt.by, '#ec4899', 16, 4.2); addFloatText(pt.bx, pt.by - 18, '🌀 传送!', '#9333ea');
+            playPortalWarp(); addParticles(pt.ax, pt.ay, '#a855f7', 12, 3.6); addParticles(pt.bx, pt.by, '#ec4899', 16, 4.2); addFloatText(pt.bx, pt.by - 18, '传送!', '#9333ea');
           }
         }
         if (b.x - b.r < 10) { b.x = 10 + b.r; b.vx = Math.abs(b.vx) * 0.90; b.tiltVel += 0.18; }
@@ -2028,6 +2135,150 @@
     ctx.restore();
   }
 
+  function getBeeLocalPos(sz, bee, t) {
+    if (sz.shape === 'circle') {
+      const rMax = Math.max(8, sz.r - 4.5);
+      const along = Math.sin(t * bee.speed * bee.dir + bee.phase) * rMax * (0.55 + 0.42 * bee.u);
+      const perp = Math.sin(t * bee.speed * 1.43 * bee.wobble + bee.phase * 1.9) * rMax * (0.28 + 0.36 * bee.v);
+      const ca = Math.cos(bee.phase), sa = Math.sin(bee.phase);
+      let lx = along * ca - perp * sa, ly = along * sa + perp * ca;
+      const d = Math.hypot(lx, ly);
+      if (d > rMax) { lx = (lx / d) * rMax; ly = (ly / d) * rMax; }
+      return { x: sz.x + lx, y: sz.y + ly };
+    }
+    if (sz.shape === 'ring') {
+      const band = Math.max(4, sz.outerR - sz.innerR - 6);
+      const baseR = sz.innerR + 3 + band * (0.12 + 0.76 * bee.u);
+      const rad = baseR + Math.sin(t * 2.8 * bee.wobble + bee.phase) * Math.min(4.2, band * 0.25);
+      const ang = bee.phase + t * (0.85 + bee.speed * 0.42) * bee.dir + Math.sin(t * 1.5 + bee.phase) * 0.3;
+      return { x: sz.x + Math.cos(ang) * rad, y: sz.y + Math.sin(ang) * rad };
+    }
+    if (sz.shape === 'square') {
+      const hs = Math.max(8, sz.size / 2 - 4.5);
+      const sweep = Math.sin(t * bee.speed * bee.dir + bee.phase) * hs;
+      const lane = ((bee.u - 0.5) * 2) * (hs * 0.82) + Math.sin(t * 3.0 * bee.wobble + bee.phase) * 3.6;
+      const clampedLane = Math.max(-hs, Math.min(hs, lane));
+      return bee.axis === 0
+        ? { x: sz.x + sweep, y: sz.y + clampedLane }
+        : { x: sz.x + clampedLane, y: sz.y + sweep };
+    }
+    const hw = Math.max(10, sz.w / 2 - 5), hh = Math.max(6, sz.h / 2 - 4);
+    const lx = Math.sin(t * bee.speed * bee.dir + bee.phase) * hw;
+    const ly = Math.max(-hh, Math.min(hh, ((bee.u - 0.5) * 2) * (hh * 0.78) + Math.sin(t * 3.2 * bee.wobble + bee.phase) * Math.min(4.5, hh * 0.35)));
+    const ca = Math.cos(sz.angle || 0), sa = Math.sin(sz.angle || 0);
+    return { x: sz.x + lx * ca - ly * sa, y: sz.y + lx * sa + ly * ca };
+  }
+
+  function drawTinyBee(ctx, x, y, heading, wingPhase, scale, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(heading);
+    ctx.scale(scale, scale);
+    const flap = 0.55 + 0.45 * Math.sin(t * 52 + wingPhase);
+    // 半透明振翅
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    ctx.strokeStyle = 'rgba(14,165,233,0.45)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.ellipse(-0.4, -2.5 * flap, 2.0, 1.15 * flap + 0.35, -0.35, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-0.4, 2.5 * flap, 2.0, 1.15 * flap + 0.35, 0.35, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // 迷你金黄蜂身
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 3.0, 1.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 深棕条纹
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-0.9, -1.65); ctx.lineTo(-0.9, 1.65);
+    ctx.moveTo(0.85, -1.65); ctx.lineTo(0.85, 1.65);
+    ctx.stroke();
+    // 小头部与尾针
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath(); ctx.arc(2.5, 0, 0.95, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2.9, 0); ctx.lineTo(-3.9, 0); ctx.lineWidth = 0.7; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBeeSwarm(ctx, sz, t) {
+    ctx.save();
+    // 柔和花粉暖光底色（无虚线框、无文字）
+    ctx.fillStyle = 'rgba(251,191,36,0.13)';
+    if (sz.shape === 'circle') {
+      const g = ctx.createRadialGradient(sz.x, sz.y, sz.r * 0.15, sz.x, sz.y, sz.r);
+      g.addColorStop(0, 'rgba(253,224,71,0.20)'); g.addColorStop(1, 'rgba(245,158,11,0.06)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(sz.x, sz.y, sz.r, 0, Math.PI * 2); ctx.fill();
+    } else if (sz.shape === 'ring') {
+      ctx.beginPath();
+      ctx.arc(sz.x, sz.y, sz.outerR, 0, Math.PI * 2);
+      ctx.arc(sz.x, sz.y, sz.innerR, 0, Math.PI * 2, true);
+      ctx.fill('evenodd');
+    } else if (sz.shape === 'square') {
+      ctx.beginPath();
+      ctx.roundRect(sz.x - sz.size / 2, sz.y - sz.size / 2, sz.size, sz.size, 12);
+      ctx.fill();
+    } else {
+      ctx.save(); ctx.translate(sz.x, sz.y); ctx.rotate(sz.angle || 0);
+      ctx.beginPath();
+      ctx.roundRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h, Math.min(14, sz.h / 2));
+      ctx.fill();
+      ctx.restore();
+    }
+    // 来回飞动的小蜜蜂群 + 淡淡花粉微粒
+    const bees = sz.bees || [];
+    for (let i = 0; i < bees.length; i++) {
+      const bee = bees[i];
+      const p1 = getBeeLocalPos(sz, bee, t);
+      const p2 = getBeeLocalPos(sz, bee, t + 0.025);
+      const heading = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      if (i % 2 === 0) {
+        const pPrev = getBeeLocalPos(sz, bee, t - 0.055);
+        ctx.fillStyle = 'rgba(245,158,11,0.32)';
+        ctx.beginPath(); ctx.arc(pPrev.x, pPrev.y, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+      drawTinyBee(ctx, p1.x, p1.y, heading, bee.wingPhase, bee.scale, t);
+    }
+    ctx.restore();
+  }
+
+  function drawPegVectorGlyph(ctx, type) {
+    ctx.save();
+    if (type === 'bell') {
+      ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.bezierCurveTo(-4.8, -6.5, -5.8, -1.8, -6.2, 3.2);
+      ctx.lineTo(6.2, 3.2); ctx.bezierCurveTo(5.8, -1.8, 4.8, -6.5, 0, -6.5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 4.8, 2.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (type === 'bomb') {
+      ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(-0.5, 1.5, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(2.4, -2.6); ctx.quadraticCurveTo(4.6, -5.8, 6.8, -4.8); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(7.0, -4.8, 2.0, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'chest') {
+      ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#9d174d'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(-5.6, -3.5, 11.2, 8.8, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.fillRect(-1.5, -3.5, 3, 8.8); ctx.fillRect(-5.6, 0, 11.2, 2.4);
+      ctx.beginPath(); ctx.ellipse(-2.2, -4.8, 2.2, 1.3, -0.3, 0, Math.PI * 2); ctx.ellipse(2.2, -4.8, 2.2, 1.3, 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'mushroom') {
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(-3.4, 1.2, 6.8, 5.8, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-3.6, -2.8, 1.8, 0, Math.PI * 2); ctx.arc(3.5, -3.4, 1.5, 0, Math.PI * 2); ctx.arc(0.4, -5.0, 1.4, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'thorn') {
+      ctx.fillStyle = '#f5d0fe';
+      ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fae8ff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0); ctx.moveTo(0, -4.5); ctx.lineTo(0, 4.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function renderGame() {
     ctx.save();
     if (run && run.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * run.shakeIntensity * 2, (Math.random() - 0.5) * run.shakeIntensity * 2);
@@ -2046,15 +2297,15 @@
     if (!run) { ctx.restore(); return; }
 
     for (const sz of run.slowZones) {
-      ctx.save(); ctx.fillStyle = 'rgba(245,158,11,0.28)'; ctx.strokeStyle = 'rgba(217,119,6,0.72)'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.roundRect(sz.x - sz.w/2, sz.y - sz.h/2, sz.w, sz.h, 16); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#92400e'; ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍯 减速', sz.x, sz.y); ctx.restore();
+      drawBeeSwarm(ctx, sz, globalTime);
     }
     for (const bg of run.boostGates) {
       ctx.save(); ctx.translate(bg.x, bg.y); ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, bg.r, 0, Math.PI*2); ctx.stroke();
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, bg.r - 5, globalTime*4, globalTime*4 + Math.PI*1.4); ctx.stroke();
       ctx.fillStyle = 'rgba(186,230,253,0.45)'; ctx.beginPath(); ctx.arc(0, 0, bg.r - 3, 0, Math.PI*2); ctx.fill();
-      ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💨', 0, 1); ctx.restore();
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(0, -2.5); ctx.lineTo(6, 4); ctx.moveTo(-4.5, -1); ctx.lineTo(0, -6); ctx.lineTo(4.5, -1); ctx.stroke();
+      ctx.restore();
     }
     for (const pt of run.portals) {
       ctx.save(); ctx.strokeStyle = 'rgba(168,85,247,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
@@ -2062,7 +2313,8 @@
       [[pt.ax, pt.ay, '#9333ea', '进'], [pt.bx, pt.by, '#ec4899', '出']].forEach(([px, py, col, lbl]) => {
         ctx.save(); ctx.translate(px, py); ctx.fillStyle = col + '33'; ctx.beginPath(); ctx.arc(0, 0, pt.r + 3, 0, Math.PI*2); ctx.fill();
         ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, pt.r, globalTime*3, globalTime*3 + Math.PI*1.65); ctx.stroke();
-        ctx.fillStyle = col; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`🌀${lbl}`, 0, 1); ctx.restore();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, -globalTime*4, -globalTime*4 + Math.PI*1.3); ctx.stroke();
+        ctx.fillStyle = col; ctx.font = '900 10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, 0, 1); ctx.restore();
       });
       ctx.restore();
     }
@@ -2084,12 +2336,12 @@
         ctx.fillStyle = '#581c87'; ctx.beginPath();
         for (let i = 0; i < 20; i++) { const rad = i%2===0 ? peg.r+4 : peg.r-4, a = (i/20)*Math.PI*2 + globalTime*0.8; if (i===0) ctx.moveTo(Math.cos(a)*rad, Math.sin(a)*rad); else ctx.lineTo(Math.cos(a)*rad, Math.sin(a)*rad); }
         ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌵', 0, 1);
+        drawPegVectorGlyph(ctx, 'thorn');
       } else if (peg.type === 'mushroom') {
         ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.beginPath(); ctx.arc(0, 0, peg.r + 4 + Math.sin(globalTime*6)*1.5, 0, Math.PI*2); ctx.fill();
         const mg = ctx.createRadialGradient(-5, -5, 2, 0, 0, peg.r); mg.addColorStop(0, '#ffedd5'); mg.addColorStop(0.35, '#ef4444'); mg.addColorStop(1, '#991b1b');
         ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0, 0, peg.r, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.stroke();
-        ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍄', 0, 1);
+        drawPegVectorGlyph(ctx, 'mushroom');
       } else {
         ctx.fillStyle = 'rgba(71,45,22,0.14)'; ctx.beginPath(); ctx.ellipse(0, peg.r*0.88, peg.r*0.72, peg.r*0.25, 0, 0, Math.PI*2); ctx.fill();
         const pg = ctx.createRadialGradient(-peg.r*0.32, -peg.r*0.32, 2, 0, 0, peg.r); pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.38, peg.color); pg.addColorStop(1, 'rgba(30,41,59,0.35)');
@@ -2097,9 +2349,13 @@
         if (peg.type === 'split') { ctx.moveTo(0, -peg.r); ctx.lineTo(peg.r, 0); ctx.lineTo(0, peg.r); ctx.lineTo(-peg.r, 0); ctx.closePath(); } else ctx.arc(0, 0, peg.r, 0, Math.PI*2);
         ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
         if (peg.shield > 0) { ctx.strokeStyle = '#38bdf8'; ctx.fillStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, peg.r+3, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 12px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(40,20,10,0.55)'; ctx.lineWidth = 2.6;
-        const lbl = peg.type === 'bell' ? '🔔' : peg.type === 'bomb' ? '🧨' : peg.type === 'split' ? '×2' : peg.type === 'chest' ? '🎁' : peg.type === 'string_refill' ? '〰+' : String(peg.hp);
-        if (!['🔔','🧨','🎁'].includes(lbl)) ctx.strokeText(lbl, 0, 1); ctx.fillText(lbl, 0, 1);
+        if (peg.type === 'bell' || peg.type === 'bomb' || peg.type === 'chest') {
+          drawPegVectorGlyph(ctx, peg.type);
+        } else {
+          ctx.fillStyle = '#ffffff'; ctx.font = '900 12px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(40,20,10,0.55)'; ctx.lineWidth = 2.6;
+          const lbl = peg.type === 'split' ? '×2' : peg.type === 'string_refill' ? '弦+' : String(peg.hp);
+          ctx.strokeText(lbl, 0, 1); ctx.fillText(lbl, 0, 1);
+        }
       }
       ctx.restore();
     }
