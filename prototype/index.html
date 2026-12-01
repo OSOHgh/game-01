@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>水晶叮当 · Crystal Chime 原型</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overscroll-behavior: none;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px -15px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, #1b1934 0%, #241f42 45%, #191830 100%);
+      color: #f8fafc;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.32), rgba(244, 114, 182, 0.28));
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+    .float-slow { animation: floatSlow 3s ease-in-out infinite; }
+    @keyframes popIn {
+      0% { transform: scale(0.72); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes shineSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(260%) skewX(-22deg); }
+    }
+    .pack-shine::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+      animation: shineSweep 2.8s ease-in-out infinite;
+    }
+    .shelf-wood {
+      background: linear-gradient(180deg, #5c4338 0%, #3f2d25 55%, #2a1d17 100%);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,220,190,0.25);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen flex flex-col items-center justify-start py-3 px-2 sm:py-5">
+
+  <!-- 顶部极简说明栏 -->
+  <div class="w-full max-w-[410px] mb-2.5 flex items-center justify-between px-1 text-xs text-[var(--muted-foreground)]">
+    <div class="flex items-center gap-1.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-pink-400"></span>
+      <span class="font-medium text-[var(--foreground)]">水晶叮当 · MVP 交互原型</span>
+    </div>
+    <button id="btn-sound" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+      🔊 音效开
+    </button>
+  </div>
+
+  <!-- 主游戏容器（竖屏 iOS 比例） -->
+  <div class="game-shell flex flex-col" id="app-shell">
+
+    <!-- 顶部状态条 -->
+    <div class="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2 z-10 border-b border-white/10 bg-black/15">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full glass-panel flex items-center justify-center overflow-hidden relative" id="header-pet-wrap">
+          <canvas id="header-pet-canvas" width="44" height="44" class="w-8 h-8"></canvas>
+        </div>
+        <div class="leading-tight">
+          <div class="text-xs font-semibold text-white flex items-center gap-1">
+            <span id="header-pet-name">豆豆</span>
+            <span id="header-pet-rarity" class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/30 text-sky-200 font-bold">N</span>
+          </div>
+          <div class="text-[11px] text-purple-200/75" id="header-pet-perk">均衡弹射 · 清脆玻璃</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="glass-panel px-2.5 py-1 rounded-full flex items-center gap-1.5">
+          <span class="text-amber-300 text-xs">✦</span>
+          <span class="text-xs font-bold tabular-nums text-amber-100" id="ui-stardust">120</span>
+        </div>
+        <div class="glass-panel px-2.5 py-1 rounded-full flex items-center gap-1">
+          <span class="text-pink-300 text-xs">★</span>
+          <span class="text-xs font-bold tabular-nums text-white" id="ui-highscore">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 视图 1：弹珠主玩法 ============ -->
+    <div id="view-play" class="relative flex flex-col">
+      <!-- 局内数据条 -->
+      <div class="px-3.5 py-2 flex items-center justify-between text-xs bg-black/10">
+        <div class="flex items-center gap-3">
+          <div>
+            <span class="text-purple-200/60">波次</span>
+            <span class="ml-1 font-bold text-white tabular-nums" id="hud-wave">1/5</span>
+          </div>
+          <div>
+            <span class="text-purple-200/60">得分</span>
+            <span class="ml-1 font-bold text-amber-200 tabular-nums" id="hud-score">0</span>
+          </div>
+          <div>
+            <span class="text-purple-200/60">剩余球</span>
+            <span class="ml-1 font-bold text-sky-200 tabular-nums" id="hud-balls">5</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1" title="手绘跳板次数">
+            <span class="text-pink-300">〰</span>
+            <span class="font-bold text-pink-200 tabular-nums" id="hud-strings">2</span>
+          </div>
+          <button id="btn-restart" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[11px] text-white/90 transition cursor-pointer">
+            重开
+          </button>
+        </div>
+      </div>
+
+      <!-- Fever 狂热进度条 -->
+      <div class="px-3.5 pb-1.5 bg-black/10">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span class="text-purple-200/75 flex items-center gap-1">
+            <span>🔔</span>
+            <span id="hud-fever-label">风铃充能 · 敲响金铃进入狂热</span>
+          </span>
+          <span class="font-bold text-pink-300 tabular-nums" id="hud-combo"></span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="hud-fever-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-violet-400 transition-all duration-200"></div>
+        </div>
+      </div>
+
+      <!-- 活跃肉鸽流派标签栏 -->
+      <div id="hud-buffs" class="px-3.5 pb-1.5 flex flex-wrap gap-1 min-h-[22px] bg-black/10"></div>
+
+      <!-- 游戏主画布 -->
+      <div class="relative w-full flex justify-center bg-[#15132b]">
+        <canvas id="game-canvas" width="390" height="520" class="w-full h-auto block touch-none cursor-crosshair"></canvas>
+
+        <!-- 玩法轻提示浮条 -->
+        <div id="play-hint" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] text-white/90 whitespace-nowrap transition-opacity duration-300">
+          按住拖拽瞄准发射 · 飞行中划屏画跳板救球
+        </div>
+
+        <!-- 三选一肉鸽弹窗 -->
+        <div id="modal-upgrade" class="hidden absolute inset-0 bg-[#120f26]/85 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4">
+          <div class="text-center mb-3 pop-in">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[11px] font-semibold mb-1">
+              ✨ 波次清空 · 叮当法则三选一
+            </div>
+            <h3 class="text-base font-bold text-white">选择一个流派强化</h3>
+          </div>
+          <div id="upgrade-cards" class="w-full space-y-2.5"></div>
+        </div>
+
+        <!-- 结算弹窗 -->
+        <div id="modal-gameover" class="hidden absolute inset-0 bg-[#120f26]/88 backdrop-blur-md z-20 flex flex-col items-center justify-center p-5 text-center">
+          <div class="pop-in w-full glass-panel rounded-2xl p-5">
+            <div class="text-2xl mb-1" id="go-emoji">🌟</div>
+            <h3 class="text-lg font-bold text-white mb-1" id="go-title">本局完成！</h3>
+            <p class="text-xs text-purple-200/75 mb-4" id="go-sub">水晶球弹跳出美妙的旋律</p>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+              <div class="rounded-xl bg-black/25 p-2.5 border border-white/10">
+                <div class="text-[11px] text-purple-200/65">最终得分</div>
+                <div class="text-lg font-bold text-amber-200 tabular-nums" id="go-score">0</div>
+              </div>
+              <div class="rounded-xl bg-black/25 p-2.5 border border-white/10">
+                <div class="text-[11px] text-purple-200/65">收获星砂</div>
+                <div class="text-lg font-bold text-pink-300 tabular-nums" id="go-stardust">+0</div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btn-go-gacha" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-bold text-xs shadow-lg cursor-pointer hover:brightness-110 transition">
+                去撕盲盒卡包 ✦
+              </button>
+              <button id="btn-go-again" class="flex-1 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/15 cursor-pointer transition">
+                再来一局
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 视图 2：盲盒抽卡包 ============ -->
+    <div id="view-gacha" class="hidden flex flex-col items-center justify-between px-4 py-4 min-h-[598px] bg-gradient-to-b from-[#1d1838] via-[#271d4a] to-[#17152e] relative overflow-hidden">
+      <div class="w-full text-center z-10">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-amber-200 mb-1.5">
+          <span>🎁 水晶球盲盒卡包</span>
+          <span class="text-white/40">|</span>
+          <span>60 ✦ / 包</span>
+        </div>
+        <h2 class="text-base font-bold text-white">横向划开封口 · 拆出专属小动物</h2>
+        <p class="text-xs text-purple-200/70 mt-0.5">N 55% · SR 33% · SSR 12%（重复自动升星光环）</p>
+      </div>
+
+      <!-- 卡包交互区 -->
+      <div class="relative w-full flex-1 flex flex-col items-center justify-center my-2 z-10">
+        <!-- 未撕开的盲盒卡包 -->
+        <div id="gacha-pack-stage" class="flex flex-col items-center">
+          <div id="pack-card" class="relative w-52 h-72 rounded-2xl overflow-hidden shadow-2xl border border-white/25 float-slow pack-shine cursor-grab active:cursor-grabbing"
+               style="background: linear-gradient(145deg, #6366f1 0%, #ec4899 52%, #f59e0b 100%);">
+            <!-- 锯齿撕口线 -->
+            <div class="absolute top-11 inset-x-0 h-8 flex items-center justify-center z-20" id="pack-tear-zone">
+              <div class="w-full border-t-2 border-dashed border-white/80 relative">
+                <div id="pack-tear-progress" class="absolute -top-1 left-0 h-2 bg-amber-300 rounded-full shadow-[0_0_12px_#fde047]" style="width: 0%;"></div>
+              </div>
+              <span class="absolute -top-0.5 right-2 text-[10px] font-bold bg-black/45 px-2 py-0.5 rounded-full text-amber-200">✂ 向右划开</span>
+            </div>
+
+            <!-- 封面装饰 -->
+            <div class="absolute inset-x-3 top-20 bottom-3 rounded-xl bg-black/22 backdrop-blur-sm border border-white/20 flex flex-col items-center justify-center p-3 text-center">
+              <div class="w-24 h-24 rounded-full bg-white/15 border border-white/35 flex items-center justify-center shadow-inner mb-2">
+                <canvas id="pack-preview-canvas" width="96" height="96" class="w-24 h-24"></canvas>
+              </div>
+              <div class="text-sm font-extrabold tracking-wide text-white drop-shadow">CRYSTAL CHIME</div>
+              <div class="text-[11px] text-amber-100/90 mt-0.5">透明水晶萌宠 · 第一弹</div>
+            </div>
+          </div>
+
+          <button id="btn-quick-tear" class="mt-4 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400 text-slate-950 font-bold text-xs shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer">
+            ✦ 60 星砂 · 一键撕开卡包
+          </button>
+          <div id="gacha-msg" class="text-xs text-pink-300 mt-2 h-4"></div>
+        </div>
+
+        <!-- 抽卡结果展示区 -->
+        <div id="gacha-result-stage" class="hidden flex flex-col items-center text-center pop-in w-full">
+          <div id="result-rarity-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wider mb-2">SSR</div>
+          <div class="relative w-44 h-44 flex items-center justify-center mb-2">
+            <div id="result-glow" class="absolute inset-2 rounded-full blur-2xl opacity-70"></div>
+            <canvas id="result-pet-canvas" width="180" height="180" class="w-44 h-44 relative z-10"></canvas>
+          </div>
+          <h3 id="result-pet-name" class="text-lg font-extrabold text-white"></h3>
+          <p id="result-pet-desc" class="text-xs text-purple-200/80 mt-0.5 max-w-[260px]"></p>
+          <div id="result-dup-tag" class="mt-2 px-3 py-1 rounded-full bg-white/10 text-[11px] text-amber-200 font-medium"></div>
+
+          <div class="flex gap-2.5 mt-4 w-full max-w-[280px]">
+            <button id="btn-equip-pulled" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition">
+              立即出战
+            </button>
+            <button id="btn-pull-again" class="flex-1 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/15 cursor-pointer transition">
+              再撕一包 (60✦)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full text-center text-[11px] text-purple-200/55 z-10">
+        提示：游玩弹珠每局可赚取 40~150 星砂，轻松集齐全部萌宠
+      </div>
+    </div>
+
+    <!-- ============ 视图 3：桌面水晶展示柜 ============ -->
+    <div id="view-shelf" class="hidden flex flex-col px-3.5 py-3.5 min-h-[598px] bg-gradient-to-b from-[#231c35] to-[#171429]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-white">桌面水晶球展示柜</h2>
+          <p class="text-[11px] text-purple-200/65">点击水晶球可摇晃把玩 · 选中即可出战</p>
+        </div>
+        <div class="text-xs font-bold text-amber-200 bg-white/10 px-2.5 py-1 rounded-full" id="shelf-count">1 / 8</div>
+      </div>
+
+      <!-- 两层木质陈列架（8 只小动物） -->
+      <div id="shelf-grid" class="grid grid-cols-2 gap-3 flex-1"></div>
+
+      <!-- 当前选中详情条 -->
+      <div class="mt-3 glass-panel rounded-2xl p-3 flex items-center justify-between gap-2" id="shelf-detail">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-bold text-white truncate" id="detail-name">柴犬 · 豆豆</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold" id="detail-rarity">N</span>
+            <span class="text-[11px] text-amber-300" id="detail-stars">★1</span>
+          </div>
+          <div class="text-[11px] text-purple-200/80 mt-0.5" id="detail-perk">天赋：均衡弹射，手感顺滑</div>
+        </div>
+        <button id="btn-shelf-equip" class="shrink-0 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-400 to-pink-400 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition">
+          已出战
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部导航 Tab -->
+    <div class="grid grid-cols-3 gap-1.5 p-2 bg-black/30 border-t border-white/10 z-10">
+      <button class="tab-btn active py-2 rounded-xl border border-transparent text-xs font-semibold text-purple-200/80 flex items-center justify-center gap-1.5 cursor-pointer" data-tab="play">
+        <span>🔮</span><span>开弹</span>
+      </button>
+      <button class="tab-btn py-2 rounded-xl border border-transparent text-xs font-semibold text-purple-200/80 flex items-center justify-center gap-1.5 cursor-pointer relative" data-tab="gacha">
+        <span>🎁</span><span>盲盒包</span>
+        <span id="gacha-dot" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+      </button>
+      <button class="tab-btn py-2 rounded-xl border border-transparent text-xs font-semibold text-purple-200/80 flex items-center justify-center gap-1.5 cursor-pointer" data-tab="shelf">
+        <span>🧸</span><span>展示柜</span>
+      </button>
+    </div>
+
+  </div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. 数据定义：8 只水晶球萌宠 & 6 种局内肉鸽法则
+  // =========================================================
+  const PETS = [
+    {
+      id: 'shiba', name: '柴犬 · 豆豆', shortName: '豆豆', rarity: 'N',
+      glassTint: 'rgba(255, 226, 175, 0.24)', rimColor: '#fde68a', trailColor: '#fbbf24',
+      glitterColor: '#fef3c7', perkText: '均衡弹射 · 清脆玻璃音',
+      pitchOffset: 0, waveType: 'sine',
+      perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, stardustMult: 1.0, extraDmg: 0, splitEvery: 0 }
+    },
+    {
+      id: 'bunny', name: '垂耳兔 · 糯米', shortName: '糯米', rarity: 'N',
+      glassTint: 'rgba(255, 192, 224, 0.26)', rimColor: '#fbcfe8', trailColor: '#f472b6',
+      glitterColor: '#fce7f3', perkText: '撞击得分 +15% · 八音盒音',
+      pitchOffset: 2, waveType: 'triangle',
+      perk: { scoreMult: 1.15, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, stardustMult: 1.0, extraDmg: 0, splitEvery: 0 }
+    },
+    {
+      id: 'ragdoll', name: '布偶猫 · 奶糖', shortName: '奶糖', rarity: 'N',
+      glassTint: 'rgba(186, 230, 253, 0.26)', rimColor: '#bae6fd', trailColor: '#38bdf8',
+      glitterColor: '#e0f2fe', perkText: '滞空轻盈 · 重力 -12%',
+      pitchOffset: 4, waveType: 'sine',
+      perk: { scoreMult: 1.05, stringBonus: 0, radiusBonus: 0, gravityMult: 0.88, stardustMult: 1.0, extraDmg: 0, splitEvery: 0 }
+    },
+    {
+      id: 'capybara', name: '水豚 · 卡皮', shortName: '卡皮', rarity: 'SR',
+      glassTint: 'rgba(253, 186, 116, 0.28)', rimColor: '#fdba74', trailColor: '#fb923c',
+      glitterColor: '#ffedd5', perkText: '佛系护航 · 手绘跳板长 +30%',
+      pitchOffset: -3, waveType: 'triangle',
+      perk: { scoreMult: 1.05, stringBonus: 0.30, radiusBonus: 0, gravityMult: 1.0, stardustMult: 1.1, extraDmg: 0, splitEvery: 0 }
+    },
+    {
+      id: 'penguin', name: '企鹅 · 阿酷', shortName: '阿酷', rarity: 'SR',
+      glassTint: 'rgba(103, 232, 249, 0.28)', rimColor: '#67e8f9', trailColor: '#22d3ee',
+      glitterColor: '#cffafe', perkText: '极光破冰 · 撞击伤害 +1',
+      pitchOffset: 5, waveType: 'sine',
+      perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, stardustMult: 1.0, extraDmg: 1, splitEvery: 0 }
+    },
+    {
+      id: 'panda', name: '熊猫 · 滚滚', shortName: '滚滚', rarity: 'SR',
+      glassTint: 'rgba(167, 243, 208, 0.26)', rimColor: '#6ee7b7', trailColor: '#34d399',
+      glitterColor: '#d1fae5', perkText: '圆润重锤 · 球体范围 +18%',
+      pitchOffset: -2, waveType: 'triangle',
+      perk: { scoreMult: 1.1, stringBonus: 0, radiusBonus: 3.5, gravityMult: 1.04, stardustMult: 1.0, extraDmg: 0, splitEvery: 0 }
+    },
+    {
+      id: 'maneki', name: '招财猫 · 金宝', shortName: '金宝', rarity: 'SSR',
+      glassTint: 'rgba(253, 224, 71, 0.30)', rimColor: '#fde047', trailColor: '#facc15',
+      glitterColor: '#fef08a', perkText: '鎏金星运 · 星砂产出 ×1.8',
+      pitchOffset: 7, waveType: 'sine',
+      perk: { scoreMult: 1.2, stringBonus: 0.1, radiusBonus: 1, gravityMult: 1.0, stardustMult: 1.8, extraDmg: 0, splitEvery: 0 }
+    },
+    {
+      id: 'unicorn', name: '独角兽 · 星语', shortName: '星语', rarity: 'SSR',
+      glassTint: 'rgba(216, 180, 254, 0.32)', rimColor: '#e879f9', trailColor: '#c084fc',
+      glitterColor: '#fae8ff', perkText: '星光回响 · 每 6 连击分裂分身',
+      pitchOffset: 9, waveType: 'sine',
+      perk: { scoreMult: 1.15, stringBonus: 0.1, radiusBonus: 1, gravityMult: 0.96, stardustMult: 1.2, extraDmg: 0, splitEvery: 6 }
+    }
+  ];
+
+  const UPGRADES = [
+    { id: 'echo_split', icon: '🫧', title: '回响分裂', desc: '每连续撞击 5 次自动分裂 1 颗小水晶分身球', tag: '分身流' },
+    { id: 'heavy_ball', icon: '💎', title: '实心巨球', desc: '水晶球体积 +22%，血量 ≤ 2 的钉子直接碾碎穿透', tag: '重锤流' },
+    { id: 'chain_zap', icon: '⚡', title: '静电水晶', desc: '每撞击 3 次向最近 2 个障碍劈出连锁电弧', tag: '元素流' },
+    { id: 'long_string', icon: '〰️', title: '超长琴弦', desc: '手绘跳板长度 +45%，每回合可用次数 +1', tag: '控场流' },
+    { id: 'firework', icon: '🧨', title: '爆竹余波', desc: '任意障碍碎裂时产生范围冲击波，溅射周围目标', tag: '爆破流' },
+    { id: 'magnet_bin', icon: '🧲', title: '磁力接盘', desc: '底部倍率槽变宽并自动吸附靠近的水晶球', tag: '稳赚流' }
+  ];
+
+  const RARITY_STYLES = {
+    N:   { bg: 'bg-sky-500/25', text: 'text-sky-200', glow: '#38bdf8', label: 'N · 清澈玻璃' },
+    SR:  { bg: 'bg-fuchsia-500/25', text: 'text-fuchsia-200', glow: '#e879f9', label: 'SR · 流沙幻彩' },
+    SSR: { bg: 'bg-amber-400/25', text: 'text-amber-200', glow: '#facc15', label: 'SSR · 琉璃星空' }
+  };
+
+  // =========================================================
+  // 2. 存档状态
+  // =========================================================
+  const STORAGE_KEY = 'crystal_chime_mvp_v1';
+  let save = {
+    stardust: 120,
+    highScore: 0,
+    equippedId: 'shiba',
+    owned: { shiba: 1 } // petId -> level/stars
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      save = { ...save, ...parsed, owned: { shiba: 1, ...(parsed.owned || {}) } };
+    }
+  } catch (e) {}
+
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+    updateGlobalHUD();
+  }
+
+  function getPet(id) {
+    return PETS.find(p => p.id === id) || PETS[0];
+  }
+
+  // =========================================================
+  // 3. Web Audio API 程序化水晶风铃音效
+  // =========================================================
+  let audioCtx = null;
+  let soundEnabled = true;
+  // 五声音阶频率表 (C5, D5, E5, G5, A5, C6, D6, E6, G6, A6, C7)
+  const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playChime(comboIdx = 0, pet = getPet(save.equippedId), vol = 0.16) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const baseFreq = PENTATONIC[Math.min(comboIdx, PENTATONIC.length - 1)];
+    const freq = baseFreq * Math.pow(2, (pet.pitchOffset || 0) / 24);
+
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = pet.waveType || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    // 晶莹玻璃泛音
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2.01, now);
+
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(vol * 0.35, now);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+    osc.connect(gain);
+    osc2.connect(g2);
+    g2.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + 0.34);
+    osc2.stop(now + 0.22);
+  }
+
+  function playPluck() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  }
+
+  function playPop(freq = 920) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.09);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  }
+
+  function playTearSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const bufferSize = ctx.sampleRate * 0.26;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(4200, now + 0.24);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function playFanfare(rarity) {
+    const notes = rarity === 'SSR' ? [523, 659, 784, 1046, 1318] : rarity === 'SR' ? [523, 659, 784, 1046] : [523, 659, 784];
+    notes.forEach((n, i) => {
+      setTimeout(() => {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n, now);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.44);
+      }, i * 80);
+    });
+  }
+
+  // =========================================================
+  // 4. 程序化透明水晶球 & 8 只 Q 版小动物渲染引擎
+  // =========================================================
+  function drawAnimalFace(ctx, petId, r, expr, blink) {
+    // 表情: 'idle' | 'hit' | 'fever'
+    const s = r * 0.64; // 动物主体缩放比例
+
+    ctx.save();
+    // 根据不同动物绘制耳朵、头型、花纹、五官
+    if (petId === 'shiba') {
+      // 柴犬
+      drawTriangleEar(ctx, -s * 0.62, -s * 0.55, -s * 0.22, -s * 0.85, -s * 0.82, -s * 0.98, '#e89d54', '#fbd3a8');
+      drawTriangleEar(ctx, s * 0.62, -s * 0.55, s * 0.22, -s * 0.85, s * 0.82, -s * 0.98, '#e89d54', '#fbd3a8');
+      // 头部
+      ctx.fillStyle = '#f2ab61';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.86, s * 0.76, 0, 0, Math.PI * 2); ctx.fill();
+      // 奶油下脸颊
+      ctx.fillStyle = '#fff5e4';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.34, s * 0.68, s * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+      // 经典白豆眉
+      ctx.fillStyle = '#fff5e4';
+      ctx.beginPath(); ctx.ellipse(-s * 0.28, -s * 0.22, s * 0.13, s * 0.08, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.28, -s * 0.22, s * 0.13, s * 0.08, 0.2, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'bunny') {
+      // 垂耳兔
+      ctx.fillStyle = '#fde2ec';
+      ctx.beginPath(); ctx.ellipse(-s * 0.78, s * 0.16, s * 0.26, s * 0.62, 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.78, s * 0.16, s * 0.26, s * 0.62, -0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.ellipse(-s * 0.78, s * 0.22, s * 0.13, s * 0.42, 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.78, s * 0.22, s * 0.13, s * 0.42, -0.22, 0, Math.PI * 2); ctx.fill();
+      // 圆脸
+      ctx.fillStyle = '#fff7fb';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.08, s * 0.8, s * 0.74, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'ragdoll') {
+      // 布偶猫
+      drawTriangleEar(ctx, -s * 0.6, -s * 0.48, -s * 0.2, -s * 0.82, -s * 0.78, -s * 0.96, '#8da2c0', '#fbcfe8');
+      drawTriangleEar(ctx, s * 0.6, -s * 0.48, s * 0.2, -s * 0.82, s * 0.78, -s * 0.96, '#8da2c0', '#fbcfe8');
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.08, s * 0.84, s * 0.74, 0, 0, Math.PI * 2); ctx.fill();
+      // 额头对称海豹色面具
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.ellipse(-s * 0.36, -s * 0.32, s * 0.34, s * 0.26, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.36, -s * 0.32, s * 0.34, s * 0.26, 0.35, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'capybara') {
+      // 佛系水豚
+      ctx.fillStyle = '#8b5a2b';
+      ctx.beginPath(); ctx.arc(-s * 0.64, -s * 0.46, s * 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.64, -s * 0.46, s * 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c0844c';
+      ctx.beginPath(); ctx.roundRect(-s * 0.82, -s * 0.54, s * 1.64, s * 1.28, s * 0.56); ctx.fill();
+      // 头顶小橘子
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.arc(0, -s * 0.68, s * 0.26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.ellipse(s * 0.14, -s * 0.92, s * 0.14, s * 0.07, -0.4, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'penguin') {
+      // 墨镜企鹅
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.84, s * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 0.62, s * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+      // 橘色小嘴
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 0.2, s * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'panda') {
+      // 熊猫团子
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(-s * 0.62, -s * 0.62, s * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.62, -s * 0.62, s * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.86, s * 0.76, 0, 0, Math.PI * 2); ctx.fill();
+      // 黑眼圈
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.ellipse(-s * 0.34, s * 0.02, s * 0.24, s * 0.2, -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.34, s * 0.02, s * 0.24, s * 0.2, 0.25, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'maneki') {
+      // 招财猫
+      drawTriangleEar(ctx, -s * 0.6, -s * 0.48, -s * 0.18, -s * 0.82, -s * 0.78, -s * 0.98, '#fff7ed', '#ef4444');
+      drawTriangleEar(ctx, s * 0.6, -s * 0.48, s * 0.18, -s * 0.82, s * 0.78, -s * 0.98, '#fff7ed', '#ef4444');
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.86, s * 0.74, 0, 0, Math.PI * 2); ctx.fill();
+      // 额头金元宝金币
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, -s * 0.42, s * 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(1, s * 0.06); ctx.stroke();
+      // 红项圈+金铃
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = s * 0.16;
+      ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.72, 0.35 * Math.PI, 0.65 * Math.PI); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(0, s * 0.82, s * 0.15, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'unicorn') {
+      // 星际独角兽
+      ctx.fillStyle = '#f5d0fe';
+      ctx.beginPath(); ctx.ellipse(-s * 0.56, -s * 0.55, s * 0.18, s * 0.34, -0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.56, -s * 0.55, s * 0.18, s * 0.34, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.12, s * 0.8, s * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+      // 彩色刘海
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath(); ctx.arc(-s * 0.22, -s * 0.42, s * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath(); ctx.arc(s * 0.24, -s * 0.40, s * 0.24, 0, Math.PI * 2); ctx.fill();
+      // 螺旋金角
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.08);
+      ctx.lineTo(-s * 0.18, -s * 0.48);
+      ctx.lineTo(s * 0.18, -s * 0.48);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 腮红
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+    ctx.beginPath(); ctx.ellipse(-s * 0.48, s * 0.24, s * 0.16, s * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s * 0.48, s * 0.24, s * 0.16, s * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 眼睛（根据表情状态绘制）
+    const eyeY = s * 0.02;
+    const eyeX = s * 0.32;
+    const isPanda = petId === 'panda';
+
+    if (expr === 'fever') {
+      // 狂热墨镜
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = Math.max(1.2, s * 0.08);
+      ctx.beginPath(); ctx.roundRect(-s * 0.62, eyeY - s * 0.16, s * 0.52, s * 0.32, s * 0.08); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(s * 0.10, eyeY - s * 0.16, s * 0.52, s * 0.32, s * 0.08); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-s * 0.1, eyeY - s * 0.04); ctx.lineTo(s * 0.1, eyeY - s * 0.04); ctx.stroke();
+    } else if (expr === 'hit') {
+      // 撞击 > < 惊呼表情
+      ctx.strokeStyle = isPanda ? '#ffffff' : '#1e293b';
+      ctx.lineWidth = Math.max(1.6, s * 0.11);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-eyeX - s * 0.12, eyeY - s * 0.1);
+      ctx.lineTo(-eyeX + s * 0.08, eyeY);
+      ctx.lineTo(-eyeX - s * 0.12, eyeY + s * 0.1);
+      ctx.moveTo(eyeX + s * 0.12, eyeY - s * 0.1);
+      ctx.lineTo(eyeX - s * 0.08, eyeY);
+      ctx.lineTo(eyeX + s * 0.12, eyeY + s * 0.1);
+      ctx.stroke();
+    } else if (blink || petId === 'capybara') {
+      // 微笑弯眼 / 水豚佛系眯眼
+      ctx.strokeStyle = isPanda ? '#ffffff' : '#1e293b';
+      ctx.lineWidth = Math.max(1.5, s * 0.1);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (petId === 'capybara' && !blink) {
+        ctx.moveTo(-eyeX - s * 0.13, eyeY); ctx.lineTo(-eyeX + s * 0.13, eyeY);
+        ctx.moveTo(eyeX - s * 0.13, eyeY); ctx.lineTo(eyeX + s * 0.13, eyeY);
+      } else {
+        ctx.arc(-eyeX, eyeY + s * 0.04, s * 0.11, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(eyeX, eyeY + s * 0.04, s * 0.11, Math.PI * 1.15, Math.PI * 1.85);
+      }
+      ctx.stroke();
+    } else {
+      // 水灵大眼睛
+      ctx.fillStyle = isPanda ? '#ffffff' : (petId === 'ragdoll' ? '#0284c7' : '#1e293b');
+      ctx.beginPath(); ctx.arc(-eyeX, eyeY, s * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(eyeX, eyeY, s * 0.12, 0, Math.PI * 2); ctx.fill();
+      // 眼睛高光
+      ctx.fillStyle = isPanda ? '#0f172a' : '#ffffff';
+      ctx.beginPath(); ctx.arc(-eyeX - s * 0.04, eyeY - s * 0.04, s * 0.045, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(eyeX - s * 0.04, eyeY - s * 0.04, s * 0.045, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 嘴巴
+    if (petId !== 'penguin') {
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = Math.max(1.2, s * 0.08);
+      ctx.lineCap = 'round';
+      if (expr === 'hit') {
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(0, s * 0.28, s * 0.11, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-s * 0.09, s * 0.22, s * 0.09, 0.15 * Math.PI, 0.9 * Math.PI);
+        ctx.arc(s * 0.09, s * 0.22, s * 0.09, 0.1 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawTriangleEar(ctx, x1, y1, x2, y2, x3, y3, outerColor, innerColor) {
+    ctx.fillStyle = outerColor;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = innerColor;
+    ctx.beginPath();
+    ctx.moveTo(x1 * 0.86 + x3 * 0.14, y1 * 0.86 + y3 * 0.14);
+    ctx.lineTo(x2 * 0.86 + x3 * 0.14, y2 * 0.86 + y3 * 0.14);
+    ctx.lineTo(x3 * 0.88 + (x1 + x2) * 0.06, y3 * 0.88 + (y1 + y2) * 0.06);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 绘制完整“透明水晶球”（玻璃外壳 + 内部小动物不倒翁 + 漂浮星尘 + 菲涅尔高光）
+  function drawCrystalOrb(ctx, x, y, r, pet, opts = {}) {
+    const {
+      tilt = 0,          // 动物不倒翁惯性倾角
+      expr = 'idle',     // 'idle' | 'hit' | 'fever'
+      time = 0,          // 动画时间（秒）
+      shake = 0,         // 内部雪花/星尘活跃度
+      locked = false,    // 展示柜未解锁磨砂态
+      isClone = false    // 是否是分裂小分身
+    } = opts;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 1. 柔和外光晕
+    if (!locked) {
+      const glow = ctx.createRadialGradient(0, 0, r * 0.65, 0, 0, r * 1.45);
+      glow.addColorStop(0, pet.rarity === 'SSR' ? 'rgba(250, 204, 21, 0.34)' : pet.rarity === 'SR' ? 'rgba(232, 121, 249, 0.26)' : 'rgba(186, 230, 253, 0.22)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. 玻璃球内部底层通透渐变
+    const bgGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+    if (locked) {
+      bgGrad.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+      bgGrad.addColorStop(1, 'rgba(30, 41, 59, 0.65)');
+    } else {
+      bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+      bgGrad.addColorStop(0.55, pet.glassTint);
+      bgGrad.addColorStop(1, 'rgba(15, 23, 42, 0.34)');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+    // 裁剪球内空间
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2); ctx.clip();
+
+    // 3. 球内漂浮星尘 / 流沙亮片 (SR/SSR 更闪耀)
+    const flakeCount = pet.rarity === 'SSR' ? 9 : pet.rarity === 'SR' ? 6 : 3;
+    if (!locked) {
+      ctx.fillStyle = pet.glitterColor || '#ffffff';
+      for (let i = 0; i < flakeCount; i++) {
+        const ang = time * (0.9 + (i % 3) * 0.4 + shake * 2.5) + i * 2.1;
+        const dist = r * (0.35 + ((i * 37) % 50) / 100);
+        const fx = Math.cos(ang) * dist;
+        const fy = Math.sin(ang * 0.85 + i) * dist * 0.85;
+        ctx.globalAlpha = 0.45 + 0.4 * Math.sin(time * 3 + i);
+        ctx.beginPath(); ctx.arc(fx, fy, Math.max(1, r * 0.065), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 4. 球内居中正立小动物（不倒翁倾斜）
+    ctx.save();
+    const bobY = Math.sin(time * 3.2) * r * 0.04;
+    ctx.translate(0, bobY);
+    ctx.rotate(Math.max(-0.42, Math.min(0.42, tilt)));
+    if (locked) {
+      ctx.filter = 'brightness(0.18) contrast(0.9)';
+      ctx.globalAlpha = 0.65;
+    }
+    const blink = Math.sin(time * 1.4) > 0.96;
+    drawAnimalFace(ctx, pet.id, r, expr, blink);
+    ctx.restore();
+
+    // 5. 底部内折射月牙反光 (Caustic bounce)
+    const caustic = ctx.createRadialGradient(r * 0.22, r * 0.58, r * 0.05, r * 0.15, r * 0.55, r * 0.65);
+    caustic.addColorStop(0, locked ? 'rgba(255,255,255,0.12)' : 'rgba(255, 255, 255, 0.42)');
+    caustic.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = caustic;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+    // 6. 左上角晶莹玻璃主高光 (Specular crescent)
+    ctx.save();
+    ctx.rotate(-0.55);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.60, r * 0.44, r * 0.19, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    ctx.arc(-r * 0.22, -r * 0.58, r * 0.10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore(); // 结束球内裁剪
+
+    // 7. 外圈菲涅尔玻璃边缘光 (Fresnel Rim)
+    ctx.strokeStyle = locked ? 'rgba(255,255,255,0.22)' : (isClone ? 'rgba(255,255,255,0.75)' : pet.rimColor);
+    ctx.lineWidth = pet.rarity === 'SSR' && !locked ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2); ctx.stroke();
+
+    // SSR 额外流光切面环
+    if (pet.rarity === 'SSR' && !locked && !isClone) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2, time * 1.8, time * 1.8 + 1.2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================
+  // 5. 核心物理弹珠游戏引擎
+  // =========================================================
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;   // 390
+  const H = canvas.height;  // 520
+
+  let run = null;
+  let globalTime = 0;
+
+  // 输入交互状态
+  let pointerDown = false;
+  let pointerMode = null; // 'aim' | 'draw_string'
+  let dragStart = null;
+  let dragCurr = null;
+
+  function createNewRun() {
+    const pet = getPet(save.equippedId);
+    run = {
+      pet,
+      wave: 1,
+      maxWaves: 5,
+      score: 0,
+      stardustEarned: 0,
+      ballsLeft: 5,
+      stringsMax: 2,
+      stringsLeft: 2,
+      combo: 0,
+      hitCounter: 0,
+      feverEnergy: 0,      // 0..100
+      feverTimer: 0,       // 秒
+      buffs: [],           // 已选肉鸽 ID
+      balls: [],
+      pegs: [],
+      strings: [],         // 手绘弹性跳板 [{x1,y1,x2,y2,life,maxLife,pluck}]
+      particles: [],
+      floatTexts: [],
+      zaps: [],            // 静电连线特效
+      bins: [
+        { x: 65,  w: 84, label: '×2 得分', type: 'double', color: '#38bdf8' },
+        { x: 195, w: 84, label: '+1 免费球', type: 'ball', color: '#f472b6' },
+        { x: 325, w: 84, label: '✦ 星砂+15', type: 'dust', color: '#facc15' }
+      ],
+      binOffset: 0,
+      binDir: 1,
+      state: 'ready',      // 'ready' | 'playing' | 'upgrade' | 'gameover'
+      launcherX: W / 2,
+      launcherY: 42
+    };
+    document.getElementById('modal-upgrade').classList.add('hidden');
+    document.getElementById('modal-gameover').classList.add('hidden');
+    generateWave(1);
+    updateRunHUD();
+  }
+
+  function hasBuff(id) {
+    return run && run.buffs.includes(id);
+  }
+
+  function generateWave(waveNum) {
+    run.pegs = [];
+    run.strings = [];
+    run.stringsLeft = run.stringsMax + (hasBuff('long_string') ? 1 : 0);
+
+    const rows = 4 + Math.min(2, Math.floor((waveNum - 1) / 2));
+    const startY = 128;
+    const rowGap = 54;
+    const bellIndices = new Set();
+
+    // 确定对称网格点
+    const slots = [];
+    for (let r = 0; r < rows; r++) {
+      const cols = r % 2 === 0 ? 5 : 4;
+      const margin = r % 2 === 0 ? 54 : 84;
+      const stepX = (W - margin * 2) / (cols - 1);
+      for (let c = 0; c < cols; c++) {
+        slots.push({ x: margin + c * stepX, y: startY + r * rowGap, r, c });
+      }
+    }
+
+    // 随机选 3 个风铃钉、2 个爆竹钉、2 个分裂门
+    const indices = slots.map((_, i) => i).sort(() => Math.random() - 0.5);
+    const bells = new Set(indices.slice(0, 3));
+    const bombs = new Set(indices.slice(3, 5));
+    const splits = new Set(indices.slice(5, 7));
+
+    slots.forEach((pt, idx) => {
+      let type = 'normal';
+      let hp = waveNum + (pt.r % 2) + 1;
+      let color = ['#818cf8', '#f472b6', '#34d399', '#60a5fa', '#fb923c'][(pt.r + pt.c) % 5];
+      let radius = 15;
+
+      if (bells.has(idx)) {
+        type = 'bell'; hp = 2; color = '#facc15'; radius = 16;
+      } else if (bombs.has(idx)) {
+        type = 'bomb'; hp = 1 + Math.floor(waveNum / 2); color = '#fb7185'; radius = 16;
+      } else if (splits.has(idx)) {
+        type = 'split'; hp = 2; color = '#22d3ee'; radius = 15;
+      }
+
+      run.pegs.push({
+        x: pt.x, y: pt.y, r: radius,
+        type, hp, maxHp: hp, color,
+        hitAnim: 0
+      });
+    });
+  }
+
+  function spawnBall(x, y, vx, vy, isClone = false) {
+    const pet = run.pet;
+    const baseR = isClone ? 13 : 19 + pet.perk.radiusBonus + (hasBuff('heavy_ball') ? 4.5 : 0);
+    run.balls.push({
+      x, y, vx, vy,
+      r: baseR,
+      isClone,
+      tilt: 0,
+      tiltVel: 0,
+      expr: run.feverTimer > 0 ? 'fever' : 'idle',
+      exprTimer: 0,
+      trail: []
+    });
+  }
+
+  function addParticles(x, y, color, count = 10, speed = 3.2) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (0.4 + Math.random() * 0.9) * speed;
+      run.particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        r: 2 + Math.random() * 3.2,
+        color,
+        life: 0.45 + Math.random() * 0.35,
+        maxLife: 0.8
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = '#fef08a') {
+    run.floatTexts.push({ x, y, text, color, life: 0.95, vy: -1.1 });
+  }
+
+  function damagePeg(peg, dmg, sourceBall) {
+    if (peg.hp <= 0) return;
+    peg.hp -= dmg;
+    peg.hitAnim = 1.0;
+
+    run.combo++;
+    run.hitCounter++;
+    const mult = (run.feverTimer > 0 ? 2 : 1) * run.pet.perk.scoreMult;
+    const pts = Math.round((15 + run.combo * 4) * mult);
+    run.score += pts;
+
+    const dustGain = Math.random() < 0.45 ? Math.round(2 * run.pet.perk.stardustMult) : 0;
+    if (dustGain > 0) run.stardustEarned += dustGain;
+
+    playChime(Math.min(run.combo - 1, 10), run.pet, sourceBall && sourceBall.isClone ? 0.08 : 0.16);
+    addParticles(peg.x, peg.y, peg.color, peg.hp <= 0 ? 14 : 6, peg.hp <= 0 ? 3.8 : 2.2);
+
+    if (run.combo >= 3) {
+      addFloatText(peg.x, peg.y - 12, `+${pts}`, run.feverTimer > 0 ? '#f472b6' : '#fef08a');
+    }
+
+    // 风铃充能
+    if (peg.type === 'bell') {
+      run.feverEnergy = Math.min(100, run.feverEnergy + 35);
+      addFloatText(peg.x, peg.y - 24, '🔔 叮当充能!', '#fde047');
+      if (run.feverEnergy >= 100 && run.feverTimer <= 0) {
+        triggerFever();
+      }
+    } else {
+      run.feverEnergy = Math.min(100, run.feverEnergy + 4);
+    }
+
+    // 分裂门
+    if (peg.type === 'split' && sourceBall && run.balls.length < 10) {
+      spawnBall(peg.x, peg.y, (Math.random() - 0.5) * 6, -4.5, true);
+      addFloatText(peg.x, peg.y - 22, '🫧 分裂!', '#67e8f9');
+    }
+
+    // 独角兽天赋 / 回响分裂肉鸽
+    const splitThreshold = hasBuff('echo_split') ? 5 : (run.pet.perk.splitEvery || 0);
+    if (splitThreshold > 0 && run.hitCounter % splitThreshold === 0 && sourceBall && run.balls.length < 12) {
+      spawnBall(sourceBall.x, sourceBall.y, -sourceBall.vx * 0.8 + (Math.random() - 0.5) * 3, -Math.abs(sourceBall.vy) * 0.9 - 2, true);
+      addFloatText(sourceBall.x, sourceBall.y - 18, '✨ 回响分身!', '#e879f9');
+    }
+
+    // 静电水晶肉鸽
+    if (hasBuff('chain_zap') && run.hitCounter % 3 === 0) {
+      const others = run.pegs
+        .filter(p => p !== peg && p.hp > 0)
+        .sort((a, b) => Math.hypot(a.x - peg.x, a.y - peg.y) - Math.hypot(b.x - peg.x, b.y - peg.y))
+        .slice(0, 2);
+      others.forEach(t => {
+        run.zaps.push({ x1: peg.x, y1: peg.y, x2: t.x, y2: t.y, life: 0.22 });
+        t.hp -= 1;
+        t.hitAnim = 1;
+        addParticles(t.x, t.y, '#67e8f9', 6, 2.5);
+      });
+    }
+
+    // 碎裂特效 & 爆竹冲击波
+    if (peg.hp <= 0) {
+      playPop(780 + Math.min(run.combo, 8) * 65);
+      if (peg.type === 'bomb' || hasBuff('firework')) {
+        const blastR = peg.type === 'bomb' ? 88 : 58;
+        addParticles(peg.x, peg.y, '#fb7185', 20, 4.8);
+        if (peg.type === 'bomb') addFloatText(peg.x, peg.y - 16, '💥 爆竹轰炸!', '#fb7185');
+        run.pegs.forEach(other => {
+          if (other !== peg && other.hp > 0 && Math.hypot(other.x - peg.x, other.y - peg.y) <= blastR) {
+            other.hp -= peg.type === 'bomb' ? 2 : 1;
+            other.hitAnim = 1;
+            addParticles(other.x, other.y, other.color, 6, 2.6);
+          }
+        });
+      }
+    }
+  }
+
+  function triggerFever() {
+    run.feverTimer = 8.0;
+    run.feverEnergy = 100;
+    playFanfare('SSR');
+    addFloatText(W / 2, 110, '🌟 FEVER 狂热弹珠雨！×2得分', '#fde047');
+    for (let i = 0; i < 2; i++) {
+      spawnBall(W * (0.35 + i * 0.3), 58, (Math.random() - 0.5) * 5, 2.5, true);
+    }
+    run.balls.forEach(b => { b.expr = 'fever'; });
+  }
+
+  function stepPhysics(dt) {
+    if (!run) return;
+
+    // 底部接盘左右移动
+    const maxOffset = 22;
+    run.binOffset += run.binDir * 36 * dt;
+    if (run.binOffset > maxOffset) { run.binOffset = maxOffset; run.binDir = -1; }
+    if (run.binOffset < -maxOffset) { run.binOffset = -maxOffset; run.binDir = 1; }
+
+    // Fever 倒计时
+    if (run.feverTimer > 0) {
+      run.feverTimer = Math.max(0, run.feverTimer - dt);
+      run.feverEnergy = (run.feverTimer / 8.0) * 100;
+      if (run.feverTimer === 0) {
+        run.balls.forEach(b => { if (b.expr === 'fever') b.expr = 'idle'; });
+      }
+    }
+
+    // 钉子受击动画与清理
+    run.pegs.forEach(p => { if (p.hitAnim > 0) p.hitAnim = Math.max(0, p.hitAnim - dt * 4.5); });
+    run.pegs = run.pegs.filter(p => p.hp > 0);
+
+    // 跳板寿命与拨弦震动
+    run.strings.forEach(s => {
+      s.life -= dt;
+      if (s.pluck > 0) s.pluck = Math.max(0, s.pluck - dt * 5);
+    });
+    run.strings = run.strings.filter(s => s.life > 0);
+
+    // 粒子 & 飘字 & 闪电
+    run.particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= dt;
+    });
+    run.particles = run.particles.filter(p => p.life > 0);
+
+    run.floatTexts.forEach(f => { f.y += f.vy; f.life -= dt; });
+    run.floatTexts = run.floatTexts.filter(f => f.life > 0);
+
+    run.zaps.forEach(z => { z.life -= dt; });
+    run.zaps = run.zaps.filter(z => z.life > 0);
+
+    if (run.state !== 'playing') return;
+
+    // 子步长刚体物理（4 substeps 防穿模）
+    const substeps = 4;
+    const subDt = dt / substeps;
+    const gravity = 460 * run.pet.perk.gravityMult;
+
+    for (let s = 0; s < substeps; s++) {
+      for (let i = run.balls.length - 1; i >= 0; i--) {
+        const b = run.balls[i];
+        b.vy += gravity * subDt;
+        // 限速
+        const spd = Math.hypot(b.vx, b.vy);
+        if (spd > 680) {
+          b.vx = (b.vx / spd) * 680;
+          b.vy = (b.vy / spd) * 680;
+        }
+        b.x += b.vx * subDt;
+        b.y += b.vy * subDt;
+
+        // 墙壁弹性碰撞
+        if (b.x - b.r < 8) {
+          b.x = 8 + b.r; b.vx = Math.abs(b.vx) * 0.88;
+          b.tiltVel += 0.16;
+        } else if (b.x + b.r > W - 8) {
+          b.x = W - 8 - b.r; b.vx = -Math.abs(b.vx) * 0.88;
+          b.tiltVel -= 0.16;
+        }
+        if (b.y - b.r < 8) {
+          b.y = 8 + b.r; b.vy = Math.abs(b.vy) * 0.85;
+        }
+
+        // 磁力接盘肉鸽
+        if (hasBuff('magnet_bin') && b.y > H - 140 && b.vy > 0) {
+          const targetX = run.bins[1].x + run.binOffset;
+          b.vx += (targetX - b.x) * 2.4 * subDt;
+        }
+
+        // 与障碍钉碰撞
+        for (const peg of run.pegs) {
+          if (peg.hp <= 0) continue;
+          const dx = b.x - peg.x;
+          const dy = b.y - peg.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.r + peg.r;
+          if (dist < minDist && dist > 0.0001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const dmg = 1 + run.pet.perk.extraDmg;
+            const crushThrough = hasBuff('heavy_ball') && peg.hp <= 2;
+
+            if (!crushThrough) {
+              b.x = peg.x + nx * minDist;
+              b.y = peg.y + ny * minDist;
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot < 0) {
+                const bounce = 0.90;
+                b.vx = (b.vx - (1 + bounce) * dot * nx) + (Math.random() - 0.5) * 14;
+                b.vy = (b.vy - (1 + bounce) * dot * ny);
+                // 保持足够弹跳活力
+                if (Math.hypot(b.vx, b.vy) < 210) {
+                  b.vy -= 120;
+                }
+              }
+            }
+            b.tiltVel += nx * 0.25;
+            if (run.feverTimer <= 0) {
+              b.expr = 'hit';
+              b.exprTimer = 0.26;
+            }
+            damagePeg(peg, dmg, b);
+          }
+        }
+
+        // 与手绘弹性琴弦碰撞
+        for (const str of run.strings) {
+          const hit = collideCircleSegment(b.x, b.y, b.r, str.x1, str.y1, str.x2, str.y2);
+          if (hit) {
+            b.x += hit.nx * hit.pen;
+            b.y += hit.ny * hit.pen;
+            const dot = b.vx * hit.nx + b.vy * hit.ny;
+            if (dot < 0) {
+              // 强力向上弹性反弹！
+              const boost = 1.24;
+              b.vx = (b.vx - 2 * dot * hit.nx) * 1.05;
+              b.vy = Math.min(-360, (b.vy - 2 * dot * hit.ny) * boost);
+              str.pluck = 1.0;
+              str.life = Math.min(str.life, 0.35); // 弹完一次后短暂闪烁消散
+              run.combo++;
+              playPluck();
+              addParticles(hit.cx, hit.cy, '#f472b6', 12, 3.4);
+              addFloatText(hit.cx, hit.cy - 14, '〰 琴弦救球!', '#f472b6');
+            }
+          }
+        }
+
+        // 落入底部倍率接盘
+        if (b.y - b.r > H - 24) {
+          const binWBonus = hasBuff('magnet_bin') ? 16 : 0;
+          for (const bin of run.bins) {
+            const bx = bin.x + run.binOffset;
+            const halfW = (bin.w + binWBonus) / 2;
+            if (Math.abs(b.x - bx) <= halfW) {
+              if (bin.type === 'double') {
+                const bonus = Math.max(60, Math.round(run.combo * 25));
+                run.score += bonus;
+                addFloatText(bx, H - 48, `×2 +${bonus}`, '#38bdf8');
+              } else if (bin.type === 'ball' && !b.isClone) {
+                run.ballsLeft++;
+                addFloatText(bx, H - 48, '+1 免费水晶球!', '#f472b6');
+              } else if (bin.type === 'dust') {
+                const d = Math.round(15 * run.pet.perk.stardustMult);
+                run.stardustEarned += d;
+                addFloatText(bx, H - 48, `✦ +${d} 星砂`, '#fde047');
+              }
+              playPop(1120);
+              addParticles(bx, H - 28, bin.color, 14, 3.6);
+              break;
+            }
+          }
+          run.balls.splice(i, 1);
+        }
+      }
+    }
+
+    // 更新球的拖尾、不倒翁弹性阻尼、表情恢复
+    for (const b of run.balls) {
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > (b.isClone ? 7 : 12)) b.trail.shift();
+
+      // 不倒翁阻尼弹簧回正
+      b.tiltVel += (-b.tilt * 18 - b.tiltVel * 4.5) * dt;
+      b.tilt += b.tiltVel;
+      if (b.exprTimer > 0) {
+        b.exprTimer -= dt;
+        if (b.exprTimer <= 0) b.expr = run.feverTimer > 0 ? 'fever' : 'idle';
+      }
+    }
+
+    // 检查波次是否清空或本发结束
+    if (run.pegs.length === 0) {
+      run.balls = [];
+      run.stardustEarned += Math.round(25 * run.pet.perk.stardustMult);
+      if (run.wave >= run.maxWaves) {
+        finishRun(true);
+      } else {
+        openUpgradeModal();
+      }
+    } else if (run.balls.length === 0) {
+      if (run.ballsLeft <= 0) {
+        finishRun(false);
+      } else {
+        run.state = 'ready';
+        run.combo = 0;
+        run.stringsLeft = run.stringsMax + (hasBuff('long_string') ? 1 : 0);
+      }
+    }
+    updateRunHUD();
+  }
+
+  function collideCircleSegment(cx, cy, r, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1) return null;
+    let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const nearX = x1 + t * dx;
+    const nearY = y1 + t * dy;
+    const distX = cx - nearX;
+    const distY = cy - nearY;
+    const dist = Math.hypot(distX, distY);
+    if (dist < r + 4 && dist > 0.0001) {
+      return { nx: distX / dist, ny: distY / dist, pen: r + 4 - dist, cx: nearX, cy: nearY };
+    }
+    return null;
+  }
+
+  function openUpgradeModal() {
+    run.state = 'upgrade';
+    playFanfare('SR');
+    const pool = UPGRADES.filter(u => !run.buffs.includes(u.id));
+    const choices = (pool.length >= 3 ? pool : UPGRADES).slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const wrap = document.getElementById('upgrade-cards');
+    wrap.innerHTML = '';
+    choices.forEach(u => {
+      const btn = document.createElement('button');
+      btn.className = 'w-full text-left glass-panel hover:bg-white/15 active:scale-[0.98] transition rounded-2xl p-3 flex items-center gap-3 cursor-pointer pop-in';
+      btn.innerHTML = `
+        <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">${u.icon}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm text-white">${u.title}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-pink-500/30 text-pink-200 font-semibold">${u.tag}</span>
+          </div>
+          <div class="text-xs text-purple-200/80 mt-0.5">${u.desc}</div>
+        </div>
+      `;
+      btn.onclick = () => {
+        if (!run.buffs.includes(u.id)) run.buffs.push(u.id);
+        playPop(1046);
+        run.wave++;
+        run.ballsLeft = Math.min(7, run.ballsLeft + 2);
+        run.state = 'ready';
+        run.combo = 0;
+        document.getElementById('modal-upgrade').classList.add('hidden');
+        generateWave(run.wave);
+        updateRunHUD();
+      };
+      wrap.appendChild(btn);
+    });
+    document.getElementById('modal-upgrade').classList.remove('hidden');
+  }
+
+  function finishRun(clearedAll) {
+    run.state = 'gameover';
+    const baseReward = Math.max(30, Math.round(run.score / 45));
+    const totalDust = run.stardustEarned + baseReward + (clearedAll ? 40 : 0);
+    save.stardust += totalDust;
+    if (run.score > save.highScore) save.highScore = run.score;
+    persistSave();
+
+    document.getElementById('go-emoji').textContent = clearedAll ? '👑' : '🔮';
+    document.getElementById('go-title').textContent = clearedAll ? '五波全清 · 水晶大师！' : '本局结算完成';
+    document.getElementById('go-sub').textContent = clearedAll ? '太棒了！带着满满星砂去撕盲盒包吧' : '换只小动物或尝试手绘跳板救球，分数能翻倍！';
+    document.getElementById('go-score').textContent = run.score.toLocaleString();
+    document.getElementById('go-stardust').textContent = `+${totalDust} ✦`;
+    document.getElementById('modal-gameover').classList.remove('hidden');
+    playFanfare(clearedAll ? 'SSR' : 'N');
+  }
+
+  // =========================================================
+  // 6. 画布渲染循环
+  // =========================================================
+  function renderGame() {
+    ctx.clearRect(0, 0, W, H);
+
+    // 柔和星空背景
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    if (run && run.feverTimer > 0) {
+      bg.addColorStop(0, '#2e1647');
+      bg.addColorStop(0.5, '#3b1d5a');
+      bg.addColorStop(1, '#1d1236');
+    } else {
+      bg.addColorStop(0, '#181530');
+      bg.addColorStop(0.6, '#1f1b3d');
+      bg.addColorStop(1, '#141229');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 背景微星点
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let i = 0; i < 24; i++) {
+      const sx = ((i * 83) % (W - 20)) + 10;
+      const sy = ((i * 137) % (H - 40)) + 20;
+      const alpha = 0.15 + 0.25 * Math.sin(globalTime * 2 + i);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); ctx.arc(sx, sy, (i % 2) + 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (!run) return;
+
+    // 顶部发射台光环
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(run.launcherX, run.launcherY, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // 瞄准虚线（含墙壁反射一段预览）
+    if (run.state === 'ready') {
+      drawCrystalOrb(ctx, run.launcherX, run.launcherY, 19 + run.pet.perk.radiusBonus + (hasBuff('heavy_ball') ? 4.5 : 0), run.pet, {
+        time: globalTime,
+        expr: 'idle'
+      });
+
+      if (pointerDown && pointerMode === 'aim' && dragCurr) {
+        let dx = dragCurr.x - run.launcherX;
+        let dy = dragCurr.y - run.launcherY;
+        if (dy < 24) dy = 24;
+        const len = Math.hypot(dx, dy) || 1;
+        const dirX = dx / len, dirY = dy / len;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 7]);
+        ctx.beginPath();
+        ctx.moveTo(run.launcherX, run.launcherY);
+        let px = run.launcherX, py = run.launcherY, vx = dirX, vy = dirY;
+        for (let step = 0; step < 34; step++) {
+          px += vx * 9; py += vy * 9;
+          if (px < 18 || px > W - 18) vx = -vx;
+          ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 绘制障碍钉
+    for (const peg of run.pegs) {
+      const scale = 1 + peg.hitAnim * 0.22;
+      ctx.save();
+      ctx.translate(peg.x, peg.y);
+      ctx.scale(scale, scale);
+
+      // 发光底座
+      const pg = ctx.createRadialGradient(-peg.r * 0.3, -peg.r * 0.3, 2, 0, 0, peg.r);
+      pg.addColorStop(0, '#ffffff');
+      pg.addColorStop(0.35, peg.color);
+      pg.addColorStop(1, 'rgba(15, 23, 42, 0.55)');
+
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      if (peg.type === 'split') {
+        ctx.moveTo(0, -peg.r); ctx.lineTo(peg.r, 0); ctx.lineTo(0, peg.r); ctx.lineTo(-peg.r, 0); ctx.closePath();
+      } else {
+        ctx.arc(0, 0, peg.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // 图标或数字
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (peg.type === 'bell') ctx.fillText('🔔', 0, 1);
+      else if (peg.type === 'bomb') ctx.fillText('🧨', 0, 1);
+      else if (peg.type === 'split') ctx.fillText('×2', 0, 1);
+      else ctx.fillText(String(peg.hp), 0, 1);
+
+      ctx.restore();
+    }
+
+    // 绘制手绘发光弹性琴弦
+    for (const str of run.strings) {
+      ctx.save();
+      const midX = (str.x1 + str.x2) / 2;
+      const midY = (str.y1 + str.y2) / 2 + Math.sin(globalTime * 45) * str.pluck * 10;
+      ctx.strokeStyle = '#f472b6';
+      ctx.shadowColor = '#f472b6';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(str.x1, str.y1);
+      ctx.quadraticCurveTo(midX, midY, str.x2, str.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 正在绘制中的琴弦预览
+    if (pointerDown && pointerMode === 'draw_string' && dragStart && dragCurr) {
+      const seg = clampedStringSegment(dragStart, dragCurr);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 绘制底部移动倍率接盘
+    const binWBonus = hasBuff('magnet_bin') ? 16 : 0;
+    for (const bin of run.bins) {
+      const bx = bin.x + run.binOffset;
+      const bw = bin.w + binWBonus;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.09)';
+      ctx.strokeStyle = bin.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx - bw / 2, H - 34, bw, 26, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bin.label, bx, H - 21);
+      ctx.restore();
+    }
+
+    // 绘制静电连线
+    for (const z of run.zaps) {
+      ctx.save();
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(z.x1, z.y1);
+      ctx.lineTo((z.x1 + z.x2) / 2 + (Math.random() - 0.5) * 14, (z.y1 + z.y2) / 2 + (Math.random() - 0.5) * 14);
+      ctx.lineTo(z.x2, z.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 绘制飞行中的透明水晶球（带星光拖尾）
+    for (const b of run.balls) {
+      // 拖尾
+      if (b.trail.length > 1) {
+        for (let i = 0; i < b.trail.length; i++) {
+          const t = b.trail[i];
+          const ratio = i / b.trail.length;
+          ctx.fillStyle = run.pet.trailColor;
+          ctx.globalAlpha = ratio * 0.36;
+          ctx.beginPath(); ctx.arc(t.x, t.y, b.r * ratio * 0.65, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      drawCrystalOrb(ctx, b.x, b.y, b.r, run.pet, {
+        tilt: b.tilt,
+        expr: b.expr,
+        time: globalTime,
+        shake: Math.min(1.5, Math.hypot(b.vx, b.vy) / 280),
+        isClone: b.isClone
+      });
+    }
+
+    // 粒子
+    for (const p of run.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 飘字
+    for (const f of run.floatTexts) {
+      ctx.globalAlpha = Math.min(1, f.life * 1.4);
+      ctx.fillStyle = f.color;
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function clampedStringSegment(p1, p2) {
+    const maxLen = 96 * (1 + run.pet.perk.stringBonus + (hasBuff('long_string') ? 0.45 : 0));
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const actualLen = Math.min(len, maxLen);
+    return {
+      x1: p1.x, y1: p1.y,
+      x2: p1.x + (dx / len) * actualLen,
+      y2: p1.y + (dy / len) * actualLen
+    };
+  }
+
+  // =========================================================
+  // 7. 画布指针事件（同时支持鼠标和手机触控）
+  // =========================================================
+  function getCanvasPos(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * W,
+      y: ((clientY - rect.top) / rect.height) * H
+    };
+  }
+
+  function onPointerStart(ev) {
+    if (!run || run.state === 'upgrade' || run.state === 'gameover') return;
+    ev.preventDefault();
+    ensureAudio();
+    const pos = getCanvasPos(ev);
+    pointerDown = true;
+    dragStart = pos;
+    dragCurr = pos;
+    document.getElementById('play-hint').style.opacity = '0';
+
+    if (run.state === 'ready') {
+      pointerMode = 'aim';
+    } else if (run.state === 'playing' && run.stringsLeft > 0) {
+      pointerMode = 'draw_string';
+    } else {
+      pointerMode = null;
+    }
+  }
+
+  function onPointerMove(ev) {
+    if (!pointerDown) return;
+    ev.preventDefault();
+    dragCurr = getCanvasPos(ev);
+  }
+
+  function onPointerEnd(ev) {
+    if (!pointerDown) return;
+    ev.preventDefault();
+    if (pointerMode === 'aim' && run.state === 'ready' && dragCurr) {
+      let dx = dragCurr.x - run.launcherX;
+      let dy = dragCurr.y - run.launcherY;
+      if (dy < 24) dy = 24;
+      const len = Math.hypot(dx, dy) || 1;
+      const speed = 430;
+      run.ballsLeft--;
+      run.state = 'playing';
+      spawnBall(run.launcherX, run.launcherY, (dx / len) * speed, (dy / len) * speed, false);
+      playPop(640);
+      updateRunHUD();
+    } else if (pointerMode === 'draw_string' && dragStart && dragCurr && run.stringsLeft > 0) {
+      const dist = Math.hypot(dragCurr.x - dragStart.x, dragCurr.y - dragStart.y);
+      if (dist >= 22) {
+        const seg = clampedStringSegment(dragStart, dragCurr);
+        run.strings.push({ ...seg, life: 4.5, maxLife: 4.5, pluck: 0.4 });
+        if (run.strings.length > 2) run.strings.shift();
+        run.stringsLeft--;
+        playPluck();
+        updateRunHUD();
+      }
+    }
+    pointerDown = false;
+    pointerMode = null;
+    dragStart = null;
+    dragCurr = null;
+  }
+
+  canvas.addEventListener('mousedown', onPointerStart);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerEnd);
+  canvas.addEventListener('touchstart', onPointerStart, { passive: false });
+  canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+  canvas.addEventListener('touchend', onPointerEnd, { passive: false });
+
+  // =========================================================
+  // 8. 盲盒抽卡包交互（真实横向划开 + 结果揭示）
+  // =========================================================
+  const PACK_COST = 60;
+  let lastPulledPet = null;
+  let tearStartX = null;
+
+  function rollGacha() {
+    if (save.stardust < PACK_COST) {
+      document.getElementById('gacha-msg').textContent = '星砂不足 60 ✦，去打一局弹珠即可赚够！';
+      playPop(300);
+      return;
+    }
+    save.stardust -= PACK_COST;
+    document.getElementById('gacha-msg').textContent = '';
+
+    const r = Math.random();
+    const rarity = r < 0.12 ? 'SSR' : r < 0.45 ? 'SR' : 'N';
+    const pool = PETS.filter(p => p.rarity === rarity);
+    const pet = pool[Math.floor(Math.random() * pool.length)];
+    lastPulledPet = pet;
+
+    const isNew = !save.owned[pet.id];
+    save.owned[pet.id] = (save.owned[pet.id] || 0) + 1;
+    persistSave();
+
+    playTearSound();
+    setTimeout(() => playFanfare(pet.rarity), 180);
+
+    // 切换至结果展示
+    document.getElementById('gacha-pack-stage').classList.add('hidden');
+    const resStage = document.getElementById('gacha-result-stage');
+    resStage.classList.remove('hidden');
+
+    const st = RARITY_STYLES[pet.rarity];
+    const badge = document.getElementById('result-rarity-badge');
+    badge.className = `px-3 py-1 rounded-full text-xs font-extrabold tracking-wider mb-2 ${st.bg} ${st.text}`;
+    badge.textContent = st.label;
+
+    document.getElementById('result-glow').style.background = st.glow;
+    document.getElementById('result-pet-name').textContent = pet.name;
+    document.getElementById('result-pet-desc').textContent = pet.perkText;
+    document.getElementById('result-dup-tag').textContent = isNew
+      ? '✨ 新萌宠解锁！已放入桌面水晶展示柜'
+      : `⭐ 重复转化为星光进阶 · 当前 ★${save.owned[pet.id]}`;
+  }
+
+  function resetGachaStage() {
+    document.getElementById('gacha-result-stage').classList.add('hidden');
+    document.getElementById('gacha-pack-stage').classList.remove('hidden');
+    document.getElementById('pack-tear-progress').style.width = '0%';
+  }
+
+  // 划开封口手势监听
+  const packCard = document.getElementById('pack-card');
+  function onTearStart(ev) {
+    ensureAudio();
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    tearStartX = cx;
+  }
+  function onTearMove(ev) {
+    if (tearStartX === null) return;
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const pct = Math.max(0, Math.min(100, ((cx - tearStartX) / 140) * 100));
+    document.getElementById('pack-tear-progress').style.width = `${pct}%`;
+    if (pct >= 88) {
+      tearStartX = null;
+      rollGacha();
+    }
+  }
+  function onTearEnd() {
+    if (tearStartX !== null) {
+      tearStartX = null;
+      document.getElementById('pack-tear-progress').style.width = '0%';
+    }
+  }
+  packCard.addEventListener('mousedown', onTearStart);
+  window.addEventListener('mousemove', onTearMove);
+  window.addEventListener('mouseup', onTearEnd);
+  packCard.addEventListener('touchstart', onTearStart, { passive: true });
+  packCard.addEventListener('touchmove', onTearMove, { passive: true });
+  packCard.addEventListener('touchend', onTearEnd);
+
+  document.getElementById('btn-quick-tear').onclick = () => { ensureAudio(); rollGacha(); };
+  document.getElementById('btn-pull-again').onclick = () => { resetGachaStage(); rollGacha(); };
+  document.getElementById('btn-equip-pulled').onclick = () => {
+    if (lastPulledPet) {
+      save.equippedId = lastPulledPet.id;
+      persistSave();
+      switchTab('play');
+      createNewRun();
+    }
+  };
+
+  // =========================================================
+  // 9. 桌面水晶展示柜（实时把玩摇晃互动）
+  // =========================================================
+  let selectedShelfPetId = save.equippedId;
+  const shelfCanvases = new Map(); // petId -> { canvas, shake, tilt }
+
+  function buildShelf() {
+    const grid = document.getElementById('shelf-grid');
+    grid.innerHTML = '';
+    shelfCanvases.clear();
+
+    const ownedCount = Object.keys(save.owned).length;
+    document.getElementById('shelf-count').textContent = `${ownedCount} / ${PETS.length}`;
+
+    PETS.forEach(pet => {
+      const unlocked = !!save.owned[pet.id];
+      const isEquipped = save.equippedId === pet.id;
+      const isSelected = selectedShelfPetId === pet.id;
+      const st = RARITY_STYLES[pet.rarity];
+
+      const card = document.createElement('div');
+      card.className = `relative rounded-2xl p-2.5 flex flex-col items-center cursor-pointer transition border ${
+        isSelected ? 'bg-white/14 border-pink-400/70 shadow-lg' : 'bg-white/6 border-white/10 hover:bg-white/10'
+      }`;
+
+      card.innerHTML = `
+        <div class="w-full flex items-center justify-between text-[10px] mb-1">
+          <span class="px-1.5 py-0.5 rounded-full font-bold ${st.bg} ${st.text}">${pet.rarity}</span>
+          ${isEquipped ? '<span class="text-emerald-300 font-bold">● 出战中</span>' : unlocked ? `<span class="text-amber-300">★${save.owned[pet.id]}</span>` : '<span class="text-white/40">未解锁</span>'}
+        </div>
+        <canvas width="110" height="110" class="w-24 h-24"></canvas>
+        <div class="w-full h-2.5 rounded-full shelf-wood -mt-2 mb-1.5"></div>
+        <div class="text-xs font-bold ${unlocked ? 'text-white' : 'text-white/45'}">${unlocked ? pet.name : '神秘水晶球'}</div>
+      `;
+
+      const cv = card.querySelector('canvas');
+      const entry = { canvas: cv, ctx: cv.getContext('2d'), shake: 0, tilt: 0 };
+      shelfCanvases.set(pet.id, entry);
+
+      card.onclick = () => {
+        ensureAudio();
+        selectedShelfPetId = pet.id;
+        entry.shake = 1.6;
+        entry.tilt = (Math.random() > 0.5 ? 1 : -1) * 0.36;
+        if (unlocked) playChime(Math.floor(Math.random() * 5), pet, 0.16);
+        else playPop(320);
+        updateShelfSelection();
+      };
+
+      grid.appendChild(card);
+    });
+    updateShelfSelection();
+  }
+
+  function updateShelfSelection() {
+    const pet = getPet(selectedShelfPetId);
+    const unlocked = !!save.owned[pet.id];
+    const isEquipped = save.equippedId === pet.id;
+    const st = RARITY_STYLES[pet.rarity];
+
+    document.getElementById('detail-name').textContent = unlocked ? pet.name : '未解锁的神秘水晶球';
+    const rBadge = document.getElementById('detail-rarity');
+    rBadge.className = `text-[10px] px-1.5 py-0.5 rounded-full font-bold ${st.bg} ${st.text}`;
+    rBadge.textContent = pet.rarity;
+    document.getElementById('detail-stars').textContent = unlocked ? `★${save.owned[pet.id]}` : '';
+    document.getElementById('detail-perk').textContent = unlocked ? `天赋：${pet.perkText}` : '前往「盲盒包」撕卡包即可概率解锁';
+
+    const btn = document.getElementById('btn-shelf-equip');
+    if (!unlocked) {
+      btn.textContent = '去抽卡 ✦';
+      btn.className = 'shrink-0 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-pink-400 text-slate-950 font-bold text-xs cursor-pointer';
+      btn.onclick = () => switchTab('gacha');
+    } else if (isEquipped) {
+      btn.textContent = '出战中 ✓';
+      btn.className = 'shrink-0 px-3.5 py-2 rounded-xl bg-white/15 text-emerald-300 font-bold text-xs cursor-default';
+      btn.onclick = null;
+    } else {
+      btn.textContent = '设为出战';
+      btn.className = 'shrink-0 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-400 to-pink-400 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition';
+      btn.onclick = () => {
+        save.equippedId = pet.id;
+        persistSave();
+        playPop(980);
+        buildShelf();
+        createNewRun();
+      };
+    }
+
+    // 更新卡片边框高亮
+    const cards = document.getElementById('shelf-grid').children;
+    PETS.forEach((p, idx) => {
+      const c = cards[idx];
+      if (!c) return;
+      if (p.id === selectedShelfPetId) {
+        c.classList.add('bg-white/14', 'border-pink-400/70', 'shadow-lg');
+        c.classList.remove('bg-white/6', 'border-white/10');
+      } else {
+        c.classList.remove('bg-white/14', 'border-pink-400/70', 'shadow-lg');
+        c.classList.add('bg-white/6', 'border-white/10');
+      }
+    });
+  }
+
+  // =========================================================
+  // 10. UI 同步、Tab 切换与全局动画帧
+  // =========================================================
+  let currentTab = 'play';
+  function switchTab(tab) {
+    currentTab = tab;
+    ['play', 'gacha', 'shelf'].forEach(t => {
+      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    if (tab === 'gacha') resetGachaStage();
+    if (tab === 'shelf') buildShelf();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => { ensureAudio(); switchTab(btn.dataset.tab); };
+  });
+
+  document.getElementById('btn-restart').onclick = () => { ensureAudio(); createNewRun(); };
+  document.getElementById('btn-go-again').onclick = () => { ensureAudio(); createNewRun(); };
+  document.getElementById('btn-go-gacha').onclick = () => { ensureAudio(); switchTab('gacha'); };
+  document.getElementById('btn-sound').onclick = () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+  };
+
+  function updateGlobalHUD() {
+    const pet = getPet(save.equippedId);
+    const st = RARITY_STYLES[pet.rarity];
+    document.getElementById('header-pet-name').textContent = pet.shortName;
+    const rb = document.getElementById('header-pet-rarity');
+    rb.className = `text-[10px] px-1.5 py-0.5 rounded-full font-bold ${st.bg} ${st.text}`;
+    rb.textContent = pet.rarity;
+    document.getElementById('header-pet-perk').textContent = pet.perkText;
+    document.getElementById('ui-stardust').textContent = save.stardust;
+    document.getElementById('ui-highscore').textContent = save.highScore.toLocaleString();
+    document.getElementById('gacha-dot').classList.toggle('hidden', save.stardust < PACK_COST);
+  }
+
+  function updateRunHUD() {
+    if (!run) return;
+    document.getElementById('hud-wave').textContent = `${run.wave}/${run.maxWaves}`;
+    document.getElementById('hud-score').textContent = run.score.toLocaleString();
+    document.getElementById('hud-balls').textContent = run.ballsLeft;
+    document.getElementById('hud-strings').textContent = run.stringsLeft;
+    document.getElementById('hud-fever-bar').style.width = `${Math.round(run.feverEnergy)}%`;
+    document.getElementById('hud-fever-label').textContent = run.feverTimer > 0
+      ? `🔥 FEVER 狂热中 (${run.feverTimer.toFixed(1)}s)`
+      : '风铃充能 · 敲响金铃进入狂热';
+    document.getElementById('hud-combo').textContent = run.combo >= 2 ? `${run.combo} 连击!` : '';
+
+    const buffEl = document.getElementById('hud-buffs');
+    if (run.buffs.length === 0) {
+      buffEl.innerHTML = '<span class="text-[10px] text-purple-200/45">清完第 1 波解锁局内三选一流派强化</span>';
+    } else {
+      buffEl.innerHTML = run.buffs.map(id => {
+        const u = UPGRADES.find(x => x.id === id);
+        return u ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-purple-100 border border-white/10">${u.icon} ${u.title}</span>` : '';
+      }).join('');
+    }
+  }
+
+  // 小画布实时动画（顶部头像、卡包封面、抽卡结果、展示柜）
+  const headerCtx = document.getElementById('header-pet-canvas').getContext('2d');
+  const packPrevCtx = document.getElementById('pack-preview-canvas').getContext('2d');
+  const resPetCtx = document.getElementById('result-pet-canvas').getContext('2d');
+
+  let lastTs = performance.now();
+  function mainLoop(ts) {
+    const dt = Math.min(0.033, (ts - lastTs) / 1000);
+    lastTs = ts;
+    globalTime += dt;
+
+    // 顶部当前出战水晶球微动画
+    headerCtx.clearRect(0, 0, 44, 44);
+    drawCrystalOrb(headerCtx, 22, 22, 18, getPet(save.equippedId), { time: globalTime });
+
+    if (currentTab === 'play') {
+      stepPhysics(dt);
+      renderGame();
+    } else if (currentTab === 'gacha') {
+      // 封面轮播展示 SSR 水晶球
+      packPrevCtx.clearRect(0, 0, 96, 96);
+      const showcasePet = PETS[Math.floor(globalTime / 2.2) % PETS.length];
+      drawCrystalOrb(packPrevCtx, 48, 48, 38, showcasePet, { time: globalTime, shake: 0.5 });
+
+      if (lastPulledPet && !document.getElementById('gacha-result-stage').classList.contains('hidden')) {
+        resPetCtx.clearRect(0, 0, 180, 180);
+        drawCrystalOrb(resPetCtx, 90, 90, 68, lastPulledPet, {
+          time: globalTime,
+          tilt: Math.sin(globalTime * 3) * 0.12,
+          shake: 0.9,
+          expr: lastPulledPet.rarity === 'SSR' ? 'fever' : 'idle'
+        });
+      }
+    } else if (currentTab === 'shelf') {
+      PETS.forEach(pet => {
+        const entry = shelfCanvases.get(pet.id);
+        if (!entry) return;
+        entry.shake = Math.max(0, entry.shake - dt * 1.4);
+        entry.tilt *= Math.pow(0.08, dt);
+        entry.ctx.clearRect(0, 0, 110, 110);
+        drawCrystalOrb(entry.ctx, 55, 52, 38, pet, {
+          time: globalTime + pet.id.length,
+          shake: entry.shake,
+          tilt: entry.tilt,
+          locked: !save.owned[pet.id],
+          expr: entry.shake > 0.6 ? 'hit' : 'idle'
+        });
+      });
+    }
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  // 初始化启动
+  updateGlobalHUD();
+  createNewRun();
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>
