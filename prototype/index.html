@@ -10,154 +10,66 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      min-height: 100lvh;
+      margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100lvh;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      overscroll-behavior: none;
-      overflow: hidden;
+      overscroll-behavior: none; overflow: hidden;
       background-color: var(--background, transparent);
     }
 
     .viewport-host {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100lvh;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+      position: fixed; inset: 0; width: 100vw; height: 100lvh; height: 100%;
+      display: flex; align-items: center; justify-content: center; padding: 10px;
     }
     .phone-frame {
-      width: 100%;
-      max-width: 440px;
-      height: min(94dvh, 880px);
-      position: relative;
-      border-radius: 32px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      width: 100%; max-width: 440px; height: min(94dvh, 880px);
+      position: relative; border-radius: 32px; overflow: hidden;
+      display: flex; flex-direction: column;
       box-shadow: 0 24px 60px -12px rgba(71, 45, 22, 0.36), 0 0 0 3px rgba(255, 245, 225, 0.8);
-      background: transparent;
-      color: #4a2e1b;
+      background: transparent; color: #4a2e1b;
     }
 
-    /* 移动端真正全屏铺满：无白边、无蓝条、覆盖至灵动岛与底部横条底层 */
     @media (max-width: 540px) {
       html, body { background: transparent !important; }
-      .viewport-host {
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        width: 100%;
-        height: 100%;
-        padding: 0;
-      }
-      .phone-frame {
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        max-width: 100%;
-        width: 100%;
-        height: 100%;
-        border-radius: 0;
-        box-shadow: none;
-      }
+      .viewport-host { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; padding: 0; }
+      .phone-frame { position: fixed; top: 0; left: 0; right: 0; bottom: 0; max-width: 100%; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
     }
     .safe-top { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
     .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 
     /* 3D 糖果立体按键 */
     .candy-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
-      border-radius: 999px;
-      font-weight: 800;
-      cursor: pointer;
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 999px; font-weight: 800; cursor: pointer;
       transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease, filter 0.15s ease;
       overflow: hidden;
     }
     .candy-btn::before {
-      content: "";
-      position: absolute;
-      top: 3px; left: 10%; right: 10%; height: 40%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.08) 100%);
+      content: ""; position: absolute; top: 3px; left: 10%; right: 10%; height: 40%;
+      border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.08) 100%);
       pointer-events: none;
     }
     .candy-btn:active, .candy-btn.is-pressed { transform: translateY(4px) scale(0.95); filter: brightness(1.05); }
 
-    .btn-green {
-      background: linear-gradient(180deg, #5be36b 0%, #22b54b 100%);
-      color: #ffffff; text-shadow: 0 2px 0 rgba(12, 92, 34, 0.65);
-      box-shadow: 0 5px 0 #158034, 0 10px 18px rgba(21, 128, 52, 0.36);
-    }
-    .btn-green:active, .btn-green.is-pressed { box-shadow: 0 1px 0 #158034, 0 3px 8px rgba(21, 128, 52, 0.28); }
-
-    .btn-amber {
-      background: linear-gradient(180deg, #ffd859 0%, #f59e0b 100%);
-      color: #5c2d06; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-      box-shadow: 0 5px 0 #b45309, 0 8px 14px rgba(180, 83, 9, 0.3);
-    }
-    .btn-amber:active, .btn-amber.is-pressed { box-shadow: 0 1px 0 #b45309, 0 2px 6px rgba(180, 83, 9, 0.24); }
-
-    .btn-pink {
-      background: linear-gradient(180deg, #ff85b3 0%, #ec4899 100%);
-      color: #ffffff; text-shadow: 0 2px 0 rgba(157, 23, 77, 0.55);
-      box-shadow: 0 5px 0 #be185d, 0 8px 14px rgba(190, 24, 93, 0.3);
-    }
-    .btn-pink:active, .btn-pink.is-pressed { box-shadow: 0 1px 0 #be185d, 0 2px 6px rgba(190, 24, 93, 0.24); }
-
-    .btn-sky {
-      background: linear-gradient(180deg, #67d8ff 0%, #0ea5e9 100%);
-      color: #ffffff; text-shadow: 0 2px 0 rgba(3, 105, 161, 0.55);
-      box-shadow: 0 5px 0 #0369a1, 0 8px 14px rgba(3, 105, 161, 0.28);
-    }
-    .btn-sky:active, .btn-sky.is-pressed { box-shadow: 0 1px 0 #0369a1, 0 2px 6px rgba(3, 105, 161, 0.22); }
-
-    .btn-wood {
-      background: linear-gradient(180deg, #e7b97c 0%, #b8783c 100%);
-      color: #fffaf0; text-shadow: 0 1.5px 0 rgba(88, 45, 12, 0.7);
-      box-shadow: 0 4px 0 #7c481c, 0 6px 10px rgba(88, 45, 12, 0.26);
-    }
-    .btn-wood:active, .btn-wood.is-pressed { box-shadow: 0 1px 0 #7c481c, 0 2px 5px rgba(88, 45, 12, 0.2); }
+    .btn-green { background: linear-gradient(180deg, #5be36b 0%, #22b54b 100%); color: #fff; text-shadow: 0 2px 0 rgba(12,92,34,0.65); box-shadow: 0 5px 0 #158034, 0 10px 18px rgba(21,128,52,0.36); }
+    .btn-green:active, .btn-green.is-pressed { box-shadow: 0 1px 0 #158034, 0 3px 8px rgba(21,128,52,0.28); }
+    .btn-amber { background: linear-gradient(180deg, #ffd859 0%, #f59e0b 100%); color: #5c2d06; text-shadow: 0 1px 0 rgba(255,255,255,0.55); box-shadow: 0 5px 0 #b45309, 0 8px 14px rgba(180,83,9,0.3); }
+    .btn-amber:active, .btn-amber.is-pressed { box-shadow: 0 1px 0 #b45309, 0 2px 6px rgba(180,83,9,0.24); }
+    .btn-pink { background: linear-gradient(180deg, #ff85b3 0%, #ec4899 100%); color: #fff; text-shadow: 0 2px 0 rgba(157,23,77,0.55); box-shadow: 0 5px 0 #be185d, 0 8px 14px rgba(190,24,93,0.3); }
+    .btn-pink:active, .btn-pink.is-pressed { box-shadow: 0 1px 0 #be185d, 0 2px 6px rgba(190,24,93,0.24); }
+    .btn-sky { background: linear-gradient(180deg, #67d8ff 0%, #0ea5e9 100%); color: #fff; text-shadow: 0 2px 0 rgba(3,105,161,0.55); box-shadow: 0 5px 0 #0369a1, 0 8px 14px rgba(3,105,161,0.28); }
+    .btn-sky:active, .btn-sky.is-pressed { box-shadow: 0 1px 0 #0369a1, 0 2px 6px rgba(3,105,161,0.22); }
+    .btn-wood { background: linear-gradient(180deg, #e7b97c 0%, #b8783c 100%); color: #fffaf0; text-shadow: 0 1.5px 0 rgba(88,45,12,0.7); box-shadow: 0 4px 0 #7c481c, 0 6px 10px rgba(88,45,12,0.26); }
+    .btn-wood:active, .btn-wood.is-pressed { box-shadow: 0 1px 0 #7c481c, 0 2px 5px rgba(88,45,12,0.2); }
 
     .garden-card {
       background: linear-gradient(180deg, #fffdf8 0%, #fef4e2 100%);
-      border: 2.5px solid #e6be8a;
-      box-shadow: 0 5px 0 #cfa068, 0 10px 20px rgba(102, 62, 22, 0.16);
+      border: 2.5px solid #e6be8a; box-shadow: 0 5px 0 #cfa068, 0 10px 20px rgba(102,62,22,0.16);
       border-radius: 22px;
     }
-    .wood-header {
-      background: linear-gradient(180deg, #d79c5c 0%, #b07035 100%);
-      border-bottom: 3px solid #7d491c;
-      box-shadow: 0 4px 12px rgba(92, 50, 14, 0.22);
-    }
-    .pill-resource {
-      background: rgba(65, 38, 16, 0.58);
-      border: 2px solid rgba(255, 240, 200, 0.78);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
-      border-radius: 999px;
-      color: #fffbeb;
-    }
-    .title-logo {
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: #fffef5;
-      -webkit-text-stroke: 2.5px #d95b8c;
-      paint-order: stroke fill;
-      text-shadow: 0 5px 0 #b83b6e, 0 10px 20px rgba(184, 59, 110, 0.32);
-    }
-    .shelf-plank {
-      background: linear-gradient(180deg, #d69d62 0%, #a56934 65%, #7c491e 100%);
-      box-shadow: 0 4px 8px rgba(74, 40, 14, 0.35), inset 0 1px 0 rgba(255, 232, 198, 0.65);
-    }
+    .wood-header { background: linear-gradient(180deg, #d79c5c 0%, #b07035 100%); border-bottom: 3px solid #7d491c; box-shadow: 0 4px 12px rgba(92,50,14,0.22); }
+    .pill-resource { background: rgba(65,38,16,0.58); border: 2px solid rgba(255,240,200,0.78); box-shadow: inset 0 2px 4px rgba(0,0,0,0.25); border-radius: 999px; color: #fffbeb; }
+    .title-logo { font-weight: 900; letter-spacing: 3px; color: #fffef5; -webkit-text-stroke: 2.5px #d95b8c; paint-order: stroke fill; text-shadow: 0 5px 0 #b83b6e, 0 10px 20px rgba(184,59,110,0.32); }
+    .shelf-plank { background: linear-gradient(180deg, #d69d62 0%, #a56934 65%, #7c491e 100%); box-shadow: 0 4px 8px rgba(74,40,14,0.35), inset 0 1px 0 rgba(255,232,198,0.65); }
 
     @keyframes floatSoft { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
     .float-soft { animation: floatSoft 3.2s ease-in-out infinite; }
@@ -166,17 +78,14 @@
     @keyframes starPop { 0% { transform: scale(0) rotate(-35deg); opacity: 0; } 70% { transform: scale(1.25) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
     .star-pop { animation: starPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     @keyframes shineSweep { 0% { transform: translateX(-140%) skewX(-22deg); } 100% { transform: translateX(260%) skewX(-22deg); } }
-    .pack-shine::after {
-      content: ""; position: absolute; inset: 0; width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.52), transparent);
-      animation: shineSweep 2.6s ease-in-out infinite;
-    }
+    .pack-shine::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.52), transparent); animation: shineSweep 2.6s ease-in-out infinite; }
+    @keyframes fadeOutSplash { from { opacity: 1; } to { opacity: 0; } }
+    .splash-fade-out { animation: fadeOutSplash 0.42s ease-out forwards; }
 
     .tap-spark {
       position: fixed; width: 28px; height: 28px; border-radius: 999px;
-      border: 3px solid rgba(255, 235, 130, 0.95); pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.3);
-      animation: sparkOut 0.32s ease-out forwards; z-index: 9999;
+      border: 3px solid rgba(255,235,130,0.95); pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3); animation: sparkOut 0.32s ease-out forwards; z-index: 9999;
     }
     @keyframes sparkOut { to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } }
   </style>
@@ -186,28 +95,65 @@
   <div class="phone-frame" id="app-shell">
 
     <!-- ================================================================ -->
-    <!-- 视图 1：主界面（封面全屏铺满，无顶部遮罩） -->
+    <!-- 视图 0：启动加载界面（10 秒循环动画 + 糖果进度条 + 连贯主界面 BGM） -->
     <!-- ================================================================ -->
-    <section id="view-home" class="relative w-full h-full flex flex-col justify-between overflow-hidden">
+    <section id="view-splash" class="relative w-full h-full flex flex-col items-center justify-between overflow-hidden"
+             style="background: linear-gradient(180deg, #86d6ff 0%, #d8f4ff 48%, #fff4dc 100%);">
+      <!-- 10 秒循环剧场画布 -->
+      <canvas id="splash-canvas" class="absolute inset-0 w-full h-full block pointer-events-none"></canvas>
+
+      <!-- 顶部标题 -->
+      <div class="relative z-10 safe-top mt-6 flex flex-col items-center text-center float-soft">
+        <div class="title-logo text-[42px] leading-none">水晶叮当</div>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <!-- 底部加载进度条区 -->
+      <div class="relative z-10 w-full px-7 safe-bottom pb-8 flex flex-col items-center">
+        <div id="splash-audio-hint" class="mb-3 px-3 py-1 rounded-full bg-white/80 border border-amber-300 text-[11px] font-extrabold text-amber-900 shadow-sm animate-pulse">
+          🎵 轻触屏幕开启背景音乐
+        </div>
+
+        <div class="w-full max-w-[310px]">
+          <div class="flex items-center justify-between text-xs font-black text-amber-950 mb-1.5 px-1">
+            <span id="splash-status">正在擦亮水晶球...</span>
+            <span id="splash-pct" class="tabular-nums text-pink-600">0%</span>
+          </div>
+          <div class="w-full h-4 rounded-full bg-amber-950/20 border-2 border-white shadow-inner overflow-hidden p-0.5">
+            <div id="splash-bar" class="h-full w-0 rounded-full relative overflow-hidden transition-[width] duration-100"
+                 style="background: linear-gradient(90deg, #4ade80 0%, #facc15 55%, #f472b6 100%);">
+              <div class="absolute inset-x-0 top-0 h-1.5 bg-white/50 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 视图 1：主界面 -->
+    <!-- ================================================================ -->
+    <section id="view-home" class="hidden relative w-full h-full flex flex-col justify-between overflow-hidden">
       <img id="home-cover-img" alt="水晶叮当封面" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none" />
       <div class="absolute inset-x-0 bottom-0 h-44 pointer-events-none"
            style="background: linear-gradient(180deg, rgba(48,26,10,0) 0%, rgba(48,26,10,0.42) 100%);"></div>
 
-      <!-- 顶部栏 -->
+      <!-- 顶部栏（新增日常随时可点的「🎓 教程」图标按钮） -->
       <div class="relative z-10 px-3.5 safe-top flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5">
           <div class="pill-resource px-3 py-1 flex items-center gap-1.5 text-xs font-extrabold">
             <span class="text-amber-300 text-sm">✦</span>
             <span id="home-stardust" class="tabular-nums">200</span>
           </div>
-          <button id="btn-open-map" class="candy-btn btn-amber px-3 py-1 text-xs" data-sfx="ui">
+          <button id="btn-open-map" class="candy-btn btn-amber px-2.5 py-1 text-xs" data-sfx="ui">
             <span>🗺️</span>
             <span id="home-maxlevel">1/120</span>
           </button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-home-bgm" class="candy-btn btn-wood w-9 h-9 text-sm" data-sfx="ui">🎵</button>
-          <button id="btn-home-sfx" class="candy-btn btn-wood w-9 h-9 text-sm" data-sfx="ui">🔊</button>
+          <button id="btn-open-tutorial" class="candy-btn btn-sky w-9 h-9 text-sm" data-sfx="ui" title="玩法教程">🎓</button>
+          <button id="btn-home-bgm" class="candy-btn btn-wood w-9 h-9 text-sm" data-sfx="ui" title="背景音乐">🎵</button>
+          <button id="btn-home-sfx" class="candy-btn btn-wood w-9 h-9 text-sm" data-sfx="ui" title="音效">🔊</button>
         </div>
       </div>
 
@@ -257,6 +203,49 @@
         </div>
       </div>
 
+      <!-- 教程关选择弹窗（日常随时点「🎓」可重学任意一步，或从头开始） -->
+      <div id="modal-tutorial-menu" class="hidden absolute inset-0 bg-amber-950/60 z-30 flex items-center justify-center p-4">
+        <div class="garden-card w-full max-w-[340px] p-4 pop-bounce">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-black text-amber-950">🎓 玩法教程关</h3>
+            <button id="btn-tut-menu-close" class="candy-btn btn-wood w-8 h-8 text-xs shrink-0" data-sfx="back">✕</button>
+          </div>
+          <div class="space-y-2 mb-3">
+            <button class="tut-step-btn w-full rounded-2xl p-3 bg-white border-2 border-amber-300 flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition" data-step="1" data-sfx="start">
+              <div class="flex items-center gap-2.5 text-left">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-lg">🚀</span>
+                <div>
+                  <div class="text-xs font-black text-amber-950">第 1 课 · 反向蓄力发射</div>
+                  <div class="text-[10px] font-bold text-amber-800/75">拉距控力度，击碎数字球</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-emerald-600">练习 ▶</span>
+            </button>
+            <button class="tut-step-btn w-full rounded-2xl p-3 bg-white border-2 border-amber-300 flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition" data-step="2" data-sfx="start">
+              <div class="flex items-center gap-2.5 text-left">
+                <span class="w-9 h-9 rounded-xl bg-pink-100 flex items-center justify-center text-lg">〰️</span>
+                <div>
+                  <div class="text-xs font-black text-amber-950">第 2 课 · 空中琴弦救球</div>
+                  <div class="text-[10px] font-bold text-amber-800/75">飞行中划屏画弦，把球弹回</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-emerald-600">练习 ▶</span>
+            </button>
+            <button class="tut-step-btn w-full rounded-2xl p-3 bg-white border-2 border-amber-300 flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition" data-step="3" data-sfx="start">
+              <div class="flex items-center gap-2.5 text-left">
+                <span class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center text-lg">🧨</span>
+                <div>
+                  <div class="text-xs font-black text-amber-950">第 3 课 · 手动清障与机关</div>
+                  <div class="text-[10px] font-bold text-amber-800/75">短按直爆，长按拖动选范围</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-emerald-600">练习 ▶</span>
+            </button>
+          </div>
+          <button id="btn-tut-skip-direct" class="hidden candy-btn btn-wood w-full py-2 text-xs" data-sfx="back">跳过教程，直接闯关</button>
+        </div>
+      </div>
+
       <!-- 开局道具准备弹窗 -->
       <div id="modal-pregame" class="hidden absolute inset-0 bg-amber-950/60 z-30 flex items-center justify-center p-4">
         <div class="garden-card w-full max-w-[355px] p-4 pop-bounce max-h-[86dvh] flex flex-col">
@@ -297,13 +286,12 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 视图 2：局内弹珠关卡（100% 全屏铺满，HUD 悬浮于画布上方无留边） -->
+    <!-- 视图 2：局内弹珠关卡（同时承载正式 120 关 & 3 步交互教程关） -->
     <!-- ================================================================ -->
     <section id="view-play" class="hidden relative w-full h-full overflow-hidden">
-      <!-- 100% 全屏铺满的高清弹珠画布 -->
       <canvas id="game-canvas" class="absolute inset-0 w-full h-full block touch-none cursor-grab active:cursor-grabbing"></canvas>
 
-      <!-- 悬浮顶部局内 HUD（半透明贴合全屏，零黑边/蓝边浪费） -->
+      <!-- 悬浮顶部局内 HUD -->
       <div class="relative z-10 pointer-events-none">
         <div class="wood-header px-3 safe-top pb-1.5 flex items-center justify-between gap-1.5 text-white pointer-events-auto">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -311,7 +299,8 @@
             <div class="text-sm font-black truncate" id="hud-level-num">第 1 关</div>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
+          <!-- 常规局内数值栏 -->
+          <div id="hud-normal-stats" class="flex items-center gap-1 shrink-0">
             <div class="pill-resource px-2 py-0.5 text-center leading-tight">
               <div class="text-[9px] text-amber-200">得分</div>
               <div class="text-xs font-extrabold tabular-nums" id="hud-score">0</div>
@@ -329,10 +318,15 @@
               <div class="text-xs font-extrabold tabular-nums" id="hud-strings">2</div>
             </div>
           </div>
+
+          <!-- 教程模式专用：随时可点击的「跳过教程」按钮 -->
+          <button id="btn-tut-skip" class="hidden candy-btn btn-pink px-3.5 py-1 text-xs shrink-0" data-sfx="back">
+            跳过教程 ⏭
+          </button>
         </div>
 
-        <!-- 极简 Fever 能量条 + 生效道具图标 -->
-        <div class="px-3 py-1 bg-white/70 border-b border-amber-200/70 flex items-center gap-2">
+        <!-- Fever 条（教程模式显示精简步骤任务条） -->
+        <div id="hud-fever-row" class="px-3 py-1 bg-white/75 border-b border-amber-200/70 flex items-center gap-2">
           <span class="text-xs font-black text-amber-700 shrink-0" id="hud-fever-label">🔔</span>
           <div class="flex-1 h-2 rounded-full bg-amber-900/15 overflow-hidden border border-amber-300/70">
             <div id="hud-fever-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-violet-500 transition-all duration-150"></div>
@@ -340,14 +334,18 @@
           <span id="hud-combo" class="text-xs text-pink-600 font-black tabular-nums shrink-0"></span>
           <div id="hud-active-props" class="flex items-center gap-1 shrink-0"></div>
         </div>
+
+        <div id="hud-tut-banner" class="hidden px-3.5 py-1.5 bg-amber-100/95 border-b-2 border-amber-300 text-center text-xs font-black text-amber-950">
+          步骤 1/3：按住屏幕向下拉拽蓄力，松手发射击碎数字球！
+        </div>
       </div>
 
-      <!-- 极简操作提示条 -->
+      <!-- 极简提示条 -->
       <div id="play-hint" class="pointer-events-none absolute top-28 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-amber-950/70 text-amber-50 text-[11px] font-bold whitespace-nowrap transition-opacity duration-300">
         向下拖拽蓄力发射 · 空中划屏画琴弦
       </div>
 
-      <!-- 手动「🧨 开局清障弹」触发按钮（携带时显示于左下角：短按直接爆，长按拖动选位） -->
+      <!-- 手动清障弹按钮 -->
       <button id="btn-manual-bomb" class="hidden candy-btn btn-pink absolute left-3.5 bottom-24 z-20 px-3 py-2 text-xs shadow-xl" data-sfx="ui">
         <span>🧨</span>
         <span id="btn-bomb-label">清障弹 ×1</span>
@@ -375,7 +373,7 @@
           <div class="flex items-center justify-center gap-2 text-3xl mb-1" id="res-stars"></div>
           <h3 class="text-lg font-black text-amber-950 mb-3" id="res-title">通关成功！</h3>
 
-          <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <div id="res-stats-grid" class="grid grid-cols-2 gap-2 mb-2.5">
             <div class="rounded-xl bg-amber-100/90 border border-amber-300 p-2">
               <div class="text-[10px] font-bold text-amber-800">得分</div>
               <div class="text-base font-black text-pink-600 tabular-nums" id="res-score">0</div>
@@ -397,7 +395,7 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 视图 3：盲盒抽卡屋（纯划开抽卡 · 展示后点击任意位置返回待开包态） -->
+    <!-- 视图 3：盲盒抽卡屋 -->
     <!-- ================================================================ -->
     <section id="view-gacha" class="hidden flex flex-col w-full h-full bg-gradient-to-b from-[#fff3d6] via-[#ffe8f2] to-[#e7f7ff]">
       <div class="wood-header px-3.5 safe-top pb-2.5 flex items-center justify-between shrink-0">
@@ -414,7 +412,6 @@
       </div>
 
       <div class="flex-1 flex flex-col items-center justify-center px-4 py-2 safe-bottom relative overflow-hidden">
-        <!-- 待开包状态：纯划开封口抽卡 -->
         <div id="gacha-pack-stage" class="flex flex-col items-center">
           <div id="pack-card" class="relative w-56 rounded-3xl overflow-hidden shadow-2xl border-4 border-white float-soft pack-shine cursor-grab active:cursor-grabbing"
                style="height: 296px; background: linear-gradient(145deg, #ff7eb3 0%, #fbbf24 52%, #38bdf8 100%);">
@@ -424,7 +421,7 @@
               </div>
               <span class="absolute -top-0.5 right-2 text-[11px] font-extrabold bg-amber-950/80 px-2.5 py-0.5 rounded-full text-amber-200">✂ 向右划开</span>
             </div>
-            <div class="absolute inset-x-3 top-22 bottom-3 rounded-2xl bg-white/92 border-2 border-white flex flex-col items-center justify-center p-3 text-center shadow-inner" style="top: 88px;">
+            <div class="absolute inset-x-3 bottom-3 rounded-2xl bg-white/92 border-2 border-white flex flex-col items-center justify-center p-3 text-center shadow-inner" style="top: 88px;">
               <canvas id="pack-preview-canvas" width="112" height="112" class="w-28 h-28"></canvas>
               <div class="text-base font-black text-amber-950 mt-1" id="pack-title-label">水晶萌宠包</div>
               <div class="mt-1 px-3 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-800" id="pack-cost-pill">✦ 60 / 次</div>
@@ -433,7 +430,6 @@
           <div id="gacha-msg" class="text-xs font-bold text-rose-600 mt-3 h-4"></div>
         </div>
 
-        <!-- 抽卡展示界面：无「再来一包」按钮，点击任意位置弹回待开包状态 -->
         <div id="gacha-result-stage" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 cursor-pointer bg-gradient-to-b from-[#fff3d6]/95 via-[#ffe8f2]/95 to-[#e7f7ff]/95">
           <div class="pop-bounce flex flex-col items-center">
             <div id="result-rarity-badge" class="px-4 py-1 rounded-full text-xs font-extrabold mb-2 border-2 border-white shadow">SSR</div>
@@ -453,7 +449,7 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 视图 4：「🎒 藏品」（萌宠 / 发射器(仅盲盒抽取) / 道具） -->
+    <!-- 视图 4：「🎒 藏品」 -->
     <!-- ================================================================ -->
     <section id="view-vault" class="hidden flex flex-col w-full h-full bg-gradient-to-b from-[#fff5de] to-[#fde9ce]">
       <div class="wood-header px-3.5 safe-top pb-2.5 flex items-center justify-between shrink-0">
@@ -470,7 +466,6 @@
         <button id="vtab-props" class="candy-btn btn-pink py-2 text-xs opacity-65" data-sfx="ui">🧩 道具</button>
       </div>
 
-      <!-- 子页 1：萌宠 -->
       <div id="sub-pets" class="flex-1 flex flex-col min-h-0">
         <div id="shelf-grid" class="grid grid-cols-2 gap-2.5 px-3.5 py-1.5 flex-1 overflow-y-auto min-h-0"></div>
         <div class="p-3 safe-bottom bg-amber-100/90 border-t-2 border-amber-300 shrink-0">
@@ -488,10 +483,7 @@
         </div>
       </div>
 
-      <!-- 子页 2：发射器（取消直接购买，统一前往盲盒抽取） -->
       <div id="sub-launchers" class="hidden flex-1 overflow-y-auto min-h-0 px-3.5 py-2 safe-bottom space-y-2.5"></div>
-
-      <!-- 子页 3：道具 -->
       <div id="sub-props" class="hidden flex-1 overflow-y-auto min-h-0 px-3.5 py-2 safe-bottom space-y-2.5"></div>
     </section>
 
@@ -546,15 +538,12 @@
     { id: 'heavy_orb',  icon: '💎', name: '巨型重锤珠', price: 20, unlock: '第11关槽位可用', desc: '本关主球体积增大，血量 ≤ 2 的普通数字球直接穿透碾碎。' },
     { id: 'chain_zap',  icon: '⚡', name: '静电连环芯', price: 25, unlock: '第11关槽位可用', desc: '每累计撞击 3 次，自动向最近 2 个数字球劈出连锁电弧。' },
     { id: 'super_str',  icon: '〰️', name: '超级琴弦包', price: 15, unlock: '第11关槽位可用', desc: '本关空中手绘琴弦次数 +2，且琴弦长度延长 40%。' },
-    { id: 'start_bomb', icon: '🧨', name: '手动清障弹', price: 20, unlock: '第11关槽位可用', desc: '手动投放爆破弹：短按按钮直接引爆，长按拖动可自由选择爆炸位置并预览范围圈。' },
+    { id: 'start_bomb', icon: '🧨', name: '手动清障弹', price: 20, unlock: '第11关槽位可用', desc: '短按按钮直接引爆，长按拖动可自由选择爆炸位置并预览范围圈。' },
     { id: 'magnet_bin', icon: '🧲', name: '幸运磁力盘', price: 15, unlock: '第11关槽位可用', desc: '底部移动奖励接盘加宽，并自动吸附靠近的弹珠。' }
   ];
 
   const CODEX_SECTIONS = [
-    {
-      title: '🧩 开局道具', tagText: '开局道具', tagCls: 'bg-pink-500 text-white',
-      items: PRE_PROPS.map(p => ({ icon: p.icon, name: p.name, unlock: `${p.price}✦ · ${p.unlock}`, desc: p.desc }))
-    },
+    { title: '🧩 开局道具', tagText: '开局道具', tagCls: 'bg-pink-500 text-white', items: PRE_PROPS.map(p => ({ icon: p.icon, name: p.name, unlock: `${p.price}✦ · ${p.unlock}`, desc: p.desc })) },
     {
       title: '✨ 辅助机关', tagText: '辅助机关', tagCls: 'bg-emerald-500 text-white',
       items: [
@@ -606,7 +595,7 @@
   };
 
   // =========================================================
-  // 2. 存档（自动兼容 v4 进度）
+  // 2. 存档（自动兼容历史进度 + 教程完成状态）
   // =========================================================
   const STORAGE_KEY = 'crystal_chime_v4_save';
   let save = {
@@ -614,6 +603,8 @@
     maxLevel: 1,
     selectedLevel: 1,
     sandboxAll: false,
+    tutorialDone: false,
+    tutorialRewarded: false,
     equippedPet: 'shiba',
     equippedLauncher: 'wood',
     ownedPets: { shiba: 1 },
@@ -665,7 +656,7 @@
   document.getElementById('modal-item-tip').onclick = e => { if (e.target.id === 'modal-item-tip') document.getElementById('modal-item-tip').classList.add('hidden'); };
 
   // =========================================================
-  // 3. 音频引擎（双轻快俏皮 BGM + 全 UI/物理 SFX）
+  // 3. 音频引擎（加载界面与主界面共享 'home' BGM，零中断连贯播放！）
   // =========================================================
   let audioCtx = null, sfxEnabled = true, bgmEnabled = true, currentBgmTrack = null, bgmTimer = null, bgmStep = 0;
   const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
@@ -673,6 +664,10 @@
   function ensureAudio() {
     if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && audioCtx.state === 'running') {
+      const hint = document.getElementById('splash-audio-hint');
+      if (hint) hint.style.opacity = '0';
+    }
     return audioCtx;
   }
 
@@ -689,8 +684,11 @@
     osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur + 0.02);
   }
   function startBgm(track) {
+    // 关键：加载界面(splash) 与 主界面(home) 共用 'home' 音轨，切界面时不停止、不重置 bgmStep，保证音乐完全连贯！
     if (currentBgmTrack === track && bgmTimer) return;
-    stopBgm(); currentBgmTrack = track; if (!bgmEnabled) return;
+    stopBgm();
+    currentBgmTrack = track;
+    if (!bgmEnabled) return;
     bgmStep = 0;
     bgmTimer = setInterval(() => {
       if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
@@ -807,10 +805,16 @@
     }, i * 75));
   }
 
+  // 启动即预挂主界面 BGM（桌面端自动出声，移动端首次轻触即刻连贯出声）
   let audioUnlocked = false;
+  try { ensureAudio(); startBgm('home'); } catch (e) {}
+
   document.addEventListener('pointerdown', (e) => {
     ensureAudio();
-    if (!audioUnlocked) { audioUnlocked = true; startBgm(activeScreen === 'play' ? 'play' : 'home'); }
+    if (!audioUnlocked) {
+      audioUnlocked = true;
+      startBgm(activeScreen === 'play' ? 'play' : 'home');
+    }
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     playUISound(btn.dataset.sfx || 'ui');
@@ -993,14 +997,187 @@
   }
 
   // =========================================================
-  // 5. 全屏自适应逻辑坐标系 + 120 关生成器（仅数字球计入通关）
+  // 5. 启动加载界面：10 秒循环剧场动画 + 进度条无缝进入主界面
+  // =========================================================
+  const splashCanvas = document.getElementById('splash-canvas');
+  const sCtx = splashCanvas.getContext('2d');
+  let splashW = 390, splashH = 700;
+  let splashProgress = 0; // 0..100
+  let splashDone = false;
+  const SPLASH_DURATION = 4.0; // 平滑加载约 4 秒，期间 10 秒循环动画丝滑演绎
+
+  function resizeSplashCanvas() {
+    const rect = splashCanvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    splashW = rect.width; splashH = rect.height;
+    splashCanvas.width = Math.round(splashW * dpr);
+    splashCanvas.height = Math.round(splashH * dpr);
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeSplashCanvas();
+  window.addEventListener('resize', resizeSplashCanvas);
+
+  // 10 秒循环小剧场（t ∈ [0, 10)）
+  function renderSplashAnimation(tGlobal) {
+    const t = tGlobal % 10.0;
+    const cx = splashW / 2;
+    const cy = splashH * 0.50;
+    sCtx.clearRect(0, 0, splashW, splashH);
+
+    // 漂浮云朵与樱花花瓣
+    sCtx.fillStyle = 'rgba(255,255,255,0.72)';
+    drawCloud(sCtx, ((tGlobal * 14) % (splashW + 120)) - 60, splashH * 0.22, 0.9);
+    drawCloud(sCtx, ((tGlobal * 9 + splashW * 0.5) % (splashW + 140)) - 70, splashH * 0.32, 0.7);
+
+    // 飘落樱花花瓣
+    for (let i = 0; i < 12; i++) {
+      const px = ((i * 53 + tGlobal * (24 + (i % 4) * 7)) % (splashW + 40)) - 20;
+      const py = ((i * 77 + tGlobal * (32 + (i % 3) * 9)) % (splashH + 40)) - 20;
+      sCtx.save(); sCtx.translate(px, py); sCtx.rotate(tGlobal * 1.4 + i);
+      sCtx.fillStyle = 'rgba(255, 182, 213, 0.85)';
+      sCtx.beginPath(); sCtx.ellipse(0, 0, 6, 3.2, 0, 0, Math.PI * 2); sCtx.fill();
+      sCtx.restore();
+    }
+
+    // 3 颗装饰彩糖球 + 1 颗金色风铃
+    const pegs = [
+      { x: cx - 88, y: cy - 68, col: '#fb7185', hitAt: 3.1, lbl: '1' },
+      { x: cx + 4,  y: cy - 108, col: '#facc15', hitAt: 4.0, lbl: '🔔' },
+      { x: cx + 88, y: cy - 52, col: '#38bdf8', hitAt: 4.8, lbl: '2' }
+    ];
+    pegs.forEach(p => {
+      const dtHit = t - p.hitAt;
+      const pop = (dtHit >= 0 && dtHit < 0.6) ? 1 + Math.sin((dtHit / 0.6) * Math.PI) * 0.35 : 1;
+      sCtx.save(); sCtx.translate(p.x, p.y); sCtx.scale(pop, pop);
+      if (dtHit >= 0 && dtHit < 0.65) {
+        sCtx.strokeStyle = p.col; sCtx.globalAlpha = 1 - dtHit / 0.65; sCtx.lineWidth = 3;
+        sCtx.beginPath(); sCtx.arc(0, 0, 18 + dtHit * 36, 0, Math.PI * 2); sCtx.stroke();
+        sCtx.globalAlpha = 1;
+      }
+      const g = sCtx.createRadialGradient(-5, -5, 2, 0, 0, 18);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.4, p.col); g.addColorStop(1, 'rgba(30,41,59,0.28)');
+      sCtx.fillStyle = g; sCtx.beginPath(); sCtx.arc(0, 0, 18, 0, Math.PI * 2); sCtx.fill();
+      sCtx.strokeStyle = '#fff'; sCtx.lineWidth = 2.2; sCtx.stroke();
+      sCtx.fillStyle = '#fff'; sCtx.font = '900 13px sans-serif'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillText(p.lbl, 0, 1);
+      sCtx.restore();
+    });
+
+    // 底部弹簧发射器
+    const baseLauncherY = cy + 122;
+    let compress = 0, recoil = 0, lAngle = -Math.PI / 2 - 0.34;
+    if (t < 2.3) {
+      compress = Math.min(1, t / 1.9);
+      lAngle = -Math.PI / 2 - 0.34 * Math.min(1, t / 1.6);
+    } else if (t < 2.7) {
+      recoil = 1 - (t - 2.3) / 0.4;
+      lAngle = -Math.PI / 2 - 0.34;
+    } else {
+      lAngle = -Math.PI / 2 - 0.34 * Math.max(0, 1 - (t - 2.7) / 0.8);
+    }
+    drawLauncher(sCtx, cx, baseLauncherY, getLauncher(save.equippedLauncher), {
+      angle: lAngle, compress, recoil, scale: 1.05, time: tGlobal
+    });
+
+    // 5.2s - 7.4s 期间绘制空中救球粉色琴弦！
+    if (t >= 5.1 && t <= 7.6) {
+      const alpha = t < 5.4 ? (t - 5.1) / 0.3 : t > 7.2 ? (7.6 - t) / 0.4 : 1;
+      const pluck = (t >= 5.9 && t <= 6.4) ? Math.sin(((t - 5.9) / 0.5) * Math.PI * 4) * (1 - (t - 5.9) / 0.5) * 14 : 0;
+      sCtx.save(); sCtx.globalAlpha = alpha;
+      sCtx.strokeStyle = '#ec4899'; sCtx.lineWidth = 5; sCtx.lineCap = 'round';
+      sCtx.beginPath(); sCtx.moveTo(cx - 58, cy + 48); sCtx.quadraticCurveTo(cx + 8, cy + 56 + pluck, cx + 76, cy + 36); sCtx.stroke();
+      sCtx.strokeStyle = '#fff'; sCtx.lineWidth = 1.8; sCtx.stroke();
+      sCtx.restore();
+    }
+
+    // 主角柴犬水晶球在 10 秒循环中的流畅轨迹插值
+    const shiba = getPet('shiba'), bunny = getPet('bunny');
+    let bx = cx, by = baseLauncherY - 22, expr = 'idle', tilt = 0;
+
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const smooth = k => k * k * (3 - 2 * k);
+
+    if (t < 2.3) {
+      const pull = compress * 18;
+      bx = cx - Math.cos(lAngle) * (pull - 20);
+      by = baseLauncherY - Math.sin(lAngle) * (pull - 20);
+      expr = compress > 0.78 ? 'fever' : 'idle';
+    } else if (t < 3.1) {
+      const k = (t - 2.3) / 0.8;
+      bx = lerp(cx - 12, pegs[0].x + 12, k);
+      by = lerp(baseLauncherY - 24, pegs[0].y + 24, k) - Math.sin(k * Math.PI) * 28;
+      tilt = -0.25;
+    } else if (t < 4.0) {
+      const k = (t - 3.1) / 0.9;
+      bx = lerp(pegs[0].x + 12, pegs[1].x, k);
+      by = lerp(pegs[0].y + 24, pegs[1].y + 24, k) - Math.sin(k * Math.PI) * 32;
+      expr = k < 0.25 ? 'hit' : 'idle'; tilt = 0.22;
+    } else if (t < 4.8) {
+      const k = (t - 4.0) / 0.8;
+      bx = lerp(pegs[1].x, pegs[2].x - 14, k);
+      by = lerp(pegs[1].y + 24, pegs[2].y + 22, k) - Math.sin(k * Math.PI) * 24;
+      expr = k < 0.3 ? 'hit' : 'fever'; tilt = 0.28;
+    } else if (t < 5.95) {
+      const k = (t - 4.8) / 1.15;
+      bx = lerp(pegs[2].x - 14, cx + 10, k);
+      by = lerp(pegs[2].y + 22, cy + 28, k * k);
+      expr = 'fever'; tilt = -0.18;
+    } else if (t < 7.6) {
+      // 被粉色琴弦高高弹起到中心舞台！
+      const k = smooth((t - 5.95) / 1.65);
+      bx = lerp(cx + 10, cx - 28, k);
+      by = lerp(cy + 28, cy - 12, k) - Math.sin(k * Math.PI) * 55;
+      expr = 'fever'; tilt = Math.sin(k * Math.PI * 2) * 0.2;
+    } else if (t < 9.1) {
+      // 柴犬与垂耳兔双球空中欢聚漂浮
+      bx = cx - 28; by = cy - 12 + Math.sin(tGlobal * 4) * 6;
+      expr = 'idle'; tilt = Math.sin(tGlobal * 3) * 0.1;
+    } else {
+      // 9.1s -> 10.0s 平滑落回发射器准备下一轮 10 秒循环
+      const k = smooth((t - 9.1) / 0.9);
+      bx = lerp(cx - 28, cx, k);
+      by = lerp(cy - 12, baseLauncherY - 22, k);
+    }
+
+    // 6.2s - 9.3s 期间垂耳兔分身水晶球陪伴飞舞
+    if (t >= 6.2 && t <= 9.3) {
+      const kIn = t < 6.8 ? smooth((t - 6.2) / 0.6) : t > 8.8 ? smooth((9.3 - t) / 0.5) : 1;
+      sCtx.save(); sCtx.globalAlpha = kIn;
+      drawCrystalOrb(sCtx, cx + 32, cy - 8 + Math.cos(tGlobal * 4) * 6, 26 * (0.7 + 0.3 * kIn), bunny, { time: tGlobal, tilt: -Math.sin(tGlobal * 3) * 0.12, shake: 0.9 });
+      sCtx.restore();
+    }
+
+    drawCrystalOrb(sCtx, bx, by, 28, shiba, { time: tGlobal, tilt, expr, shake: 1.0 });
+  }
+
+  function updateSplashLoader(dt) {
+    if (splashDone) return;
+    splashProgress = Math.min(100, splashProgress + (100 / SPLASH_DURATION) * dt);
+    const pct = Math.round(splashProgress);
+    document.getElementById('splash-bar').style.width = `${pct}%`;
+    document.getElementById('splash-pct').textContent = `${pct}%`;
+    document.getElementById('splash-status').textContent =
+      pct < 32 ? '正在擦亮水晶球...' :
+      pct < 65 ? '唤醒花园小动物...' :
+      pct < 92 ? '调试弹簧发射器...' : '欢迎来到水晶叮当！';
+
+    if (splashProgress >= 100) {
+      splashDone = true;
+      const splashEl = document.getElementById('view-splash');
+      splashEl.classList.add('splash-fade-out');
+      setTimeout(() => {
+        navigate('home'); // 音乐继续使用 'home' 音轨，连贯无缝不断裂！
+      }, 380);
+    }
+  }
+
+  // =========================================================
+  // 6. 全屏自适应逻辑坐标系 + 120 关 + 3 步交互式教程关
   // =========================================================
   const canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
   const W = 390;
-  let H = 680;             // 动态匹配真实屏幕纵横比，彻底消除留白
-  let TOP_WALL = 104;      // 自动避让悬浮顶部 HUD，保证画布背景直通屏幕最顶端
-  let LAUNCHER_X = W / 2;
-  let LAUNCHER_Y = H - 64;
+  let H = 680, TOP_WALL = 104, LAUNCHER_X = W / 2, LAUNCHER_Y = H - 64;
 
   function resizePlayCanvas() {
     const rect = canvas.getBoundingClientRect();
@@ -1008,29 +1185,73 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     H = Math.max(560, Math.min(860, Math.round(W * (rect.height / rect.width))));
     TOP_WALL = Math.round((window.innerWidth <= 540 ? 112 : 94) * (W / rect.width));
-    LAUNCHER_X = W / 2;
-    LAUNCHER_Y = H - 66;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    LAUNCHER_X = W / 2; LAUNCHER_Y = H - 66;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizePlayCanvas);
 
-  // 将标准布局坐标 (y in 80..360) 优雅映射到当前屏幕的可用游戏区域 [TOP_WALL+14 .. LAUNCHER_Y-110]
   function mapBoardY(baseY) {
     const availTop = TOP_WALL + 22;
     const availSpan = Math.max(260, (LAUNCHER_Y - 108) - availTop);
-    const t = (baseY - 80) / 280; // 0..1
-    return availTop + t * availSpan;
+    return availTop + ((baseY - 80) / 280) * availSpan;
   }
 
   function mulberry32(seed) {
     return function() {
-      let t = seed += 0x6D2B79F5;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      let t = seed += 0x6D2B79F5; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  function makePegObj(x, baseY, type, hp, r = 15) {
+    const palette = ['#fb7185', '#f59e0b', '#34d399', '#38bdf8', '#a78bfa'];
+    return {
+      x, y: mapBoardY(baseY), r, type, hp, maxHp: hp, shield: type === 'ice' ? 1 : 0,
+      color: type === 'bell' ? '#facc15' : type === 'bomb' ? '#fb7185' : type === 'split' ? '#22d3ee' :
+             type === 'mushroom' ? '#ef4444' : type === 'chest' ? '#f59e0b' : type === 'string_refill' ? '#ec4899' :
+             type === 'thorn' ? '#581c87' : type === 'ice' ? '#7dd3fc' : palette[Math.floor(Math.abs(x * 3 + baseY)) % palette.length],
+      hitAnim: 0
+    };
+  }
+
+  // 3 步交互式教程关构造器
+  function buildTutorialLevel(step) {
+    const pegs = [], bars = [], slowZones = [], boostGates = [], portals = [];
+    if (step === 1) {
+      // 第 1 课：反向拉拽蓄力发射，轻松击碎 3 颗数字球
+      pegs.push(makePegObj(130, 175, 'normal', 1, 20));
+      pegs.push(makePegObj(195, 140, 'normal', 1, 20));
+      pegs.push(makePegObj(260, 175, 'normal', 1, 20));
+      return {
+        chapter: CHAPTERS[0], balls: 99, strings: 0, bombCharges: 0,
+        pegs, bars, slowZones, boostGates, portals,
+        banner: '教程 1/3：按住屏幕向下拉拽蓄力，松手发射击碎 3 颗数字球！'
+      };
+    } else if (step === 2) {
+      // 第 2 课：空中划屏画琴弦救球
+      pegs.push(makePegObj(135, 130, 'normal', 1, 19));
+      pegs.push(makePegObj(255, 130, 'normal', 1, 19));
+      pegs.push(makePegObj(195, 205, 'mushroom', 999, 20));
+      return {
+        chapter: CHAPTERS[0], balls: 99, strings: 6, bombCharges: 0,
+        pegs, bars, slowZones, boostGates, portals,
+        banner: '教程 2/3：发射后在球下方划一道线画琴弦，把球弹回去！'
+      };
+    } else {
+      // 第 3 课：手动清障弹（短按直爆 / 长按拖动范围）与机关
+      pegs.push(makePegObj(155, 175, 'normal', 2, 18));
+      pegs.push(makePegObj(195, 145, 'normal', 2, 18));
+      pegs.push(makePegObj(235, 175, 'normal', 2, 18));
+      pegs.push(makePegObj(195, 215, 'bell', 2, 17));
+      const wy = mapBoardY(282);
+      bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 68, h: 11, baseAngle: 0, angle: 0, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
+      return {
+        chapter: CHAPTERS[1], balls: 99, strings: 3, bombCharges: 1,
+        pegs, bars, slowZones, boostGates, portals,
+        banner: '教程 3/3：试试左下角清障弹（短按直爆 / 长按拖动选位）清掉数字球！'
+      };
+    }
   }
 
   function buildLevel120(levelNum) {
@@ -1045,18 +1266,10 @@
 
     const isBoss = (levelNum % 20 === 0);
     const pegs = [], bars = [], slowZones = [], boostGates = [], portals = [];
-    const palette = ['#fb7185', '#f59e0b', '#34d399', '#38bdf8', '#a78bfa'];
-
     const addPeg = (x, baseY, type, hp, r = 15) => {
-      const y = mapBoardY(baseY);
-      if (pegs.some(p => Math.hypot(p.x - x, p.y - y) < p.r + r + 4)) return;
-      pegs.push({
-        x, y, r, type, hp, maxHp: hp, shield: type === 'ice' ? 1 : 0,
-        color: type === 'bell' ? '#facc15' : type === 'bomb' ? '#fb7185' : type === 'split' ? '#22d3ee' :
-               type === 'mushroom' ? '#ef4444' : type === 'chest' ? '#f59e0b' : type === 'string_refill' ? '#ec4899' :
-               type === 'thorn' ? '#581c87' : type === 'ice' ? '#7dd3fc' : palette[Math.floor(Math.abs(x * 3 + baseY)) % palette.length],
-        hitAnim: 0
-      });
+      const obj = makePegObj(x, baseY, type, hp, r);
+      if (pegs.some(p => Math.hypot(p.x - obj.x, p.y - obj.y) < p.r + r + 4)) return;
+      pegs.push(obj);
     };
 
     const fIdx = (levelNum - 1) % 8;
@@ -1144,20 +1357,45 @@
     return { chapter, balls, pegs, bars, slowZones, boostGates, portals };
   }
 
-  // 严格按新规：仅数字球（普通数字球 + 冰霜数字球）计入通关要求，机关不计入！
   function isTargetPeg(peg) { return peg.type === 'normal' || peg.type === 'ice'; }
 
   // =========================================================
-  // 6. 物理引擎与手动清障弹（短按直接爆 / 长按拖动选位+范围圈）
+  // 7. 局内运行状态、教程关启动与物理引擎
   // =========================================================
-  let run = null, globalTime = 0, activeScreen = 'home';
+  let run = null, globalTime = 0, activeScreen = 'splash';
   let pointerDown = false, pointerMode = null, dragStart = null, dragCurr = null;
 
-  // 手动清障弹长按/短按交互状态
   const BOMB_RADIUS = 96;
-  let bombDragging = false;
-  let bombPressTimer = null;
-  let bombAimPos = null; // { x, y } in canvas logical coordinates
+  let bombDragging = false, bombPressTimer = null, bombAimPos = null;
+
+  function startTutorialStep(step) {
+    navigate('play');
+    resizePlayCanvas();
+    const pet = getPet(save.equippedPet), launcher = getLauncher(save.equippedLauncher);
+    const tut = buildTutorialLevel(step);
+    run = {
+      isTutorial: true, tutorialStep: step, tutorialBanner: tut.banner,
+      level: 0, chapter: tut.chapter, pet, launcher, props: [],
+      score: 0, ballsLeft: tut.balls, stringsMax: tut.strings, stringsLeft: tut.strings,
+      bombCharges: tut.bombCharges,
+      combo: 0, hitCounter: 0, feverEnergy: 0, feverTimer: 0,
+      balls: [], pegs: tut.pegs, bars: tut.bars, slowZones: tut.slowZones, boostGates: tut.boostGates, portals: tut.portals,
+      strings: [], particles: [], floatTexts: [], zaps: [],
+      bins: [
+        { x: 68,  w: 84, label: '×2得分', type: 'double', color: '#0ea5e9' },
+        { x: 195, w: 86, label: '+1弹珠', type: 'ball', color: '#ec4899' },
+        { x: 322, w: 84, label: '+2000', type: 'bonus', color: '#f59e0b' }
+      ],
+      binOffset: 0, binDir: 1, launcherAngle: -Math.PI / 2, launcherCompress: 0, launcherRecoil: 0,
+      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, state: 'ready',
+      hasDrawnString: false
+    };
+    bombDragging = false; bombAimPos = null;
+    if (bombPressTimer) { clearTimeout(bombPressTimer); bombPressTimer = null; }
+    ['modal-pause', 'modal-result'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('play-hint').style.opacity = '0';
+    updatePlayHUD();
+  }
 
   function startStage(levelNum, equippedProps = []) {
     resizePlayCanvas();
@@ -1165,6 +1403,7 @@
     const hasP = id => equippedProps.includes(id);
 
     run = {
+      isTutorial: false, tutorialStep: 0,
       level: levelNum, chapter: lvl.chapter, pet, launcher, props: [...equippedProps],
       score: 0, ballsLeft: lvl.balls,
       stringsMax: 2 + (hasP('super_str') ? 2 : 0), stringsLeft: 2 + (hasP('super_str') ? 2 : 0),
@@ -1183,7 +1422,6 @@
 
     bombDragging = false; bombAimPos = null;
     if (bombPressTimer) { clearTimeout(bombPressTimer); bombPressTimer = null; }
-
     ['modal-pause', 'modal-result'].forEach(id => document.getElementById(id).classList.add('hidden'));
     const hint = document.getElementById('play-hint');
     hint.textContent = run.bombCharges > 0 ? '左下角清障弹：短按直爆 / 长按拖动选位' : '向下拖拽蓄力发射 · 空中划屏画琴弦';
@@ -1226,13 +1464,12 @@
     run.pegs = run.pegs.filter(p => p.hp > 0);
     updatePlayHUD();
     if (run.pegs.filter(isTargetPeg).length === 0 && run.state !== 'ended') {
-      if (run.ballsLeft > 0) run.score += run.ballsLeft * 1500;
+      if (!run.isTutorial && run.ballsLeft > 0) run.score += run.ballsLeft * 1500;
       run.balls = [];
       settleStage(true);
     }
   }
 
-  // 手动清障弹按钮交互：短按直接爆（自动选数字球/障碍最密集点），长按拖动自由选位并显示爆炸范围圈！
   const bombBtn = document.getElementById('btn-manual-bomb');
   function findBestAutoBombSpot() {
     const cands = run.pegs.filter(p => isTargetPeg(p) || p.type === 'thorn');
@@ -1244,15 +1481,12 @@
     });
     return { x: best.x, y: best.y };
   }
-
   function onBombBtnDown(ev) {
     if (!run || run.bombCharges <= 0 || run.state === 'paused' || run.state === 'ended') return;
-    ev.preventDefault(); ev.stopPropagation();
-    ensureAudio();
+    ev.preventDefault(); ev.stopPropagation(); ensureAudio();
     document.getElementById('play-hint').style.opacity = '0';
     bombDragging = false;
     const pos = getCanvasPos(ev);
-
     bombPressTimer = setTimeout(() => {
       bombDragging = true;
       bombAimPos = { x: Math.max(24, Math.min(W - 24, pos.x)), y: Math.max(TOP_WALL + 20, Math.min(H - 60, pos.y - 42)) };
@@ -1263,14 +1497,10 @@
     if (!bombPressTimer && !bombDragging) return;
     const pos = getCanvasPos(ev);
     if (!bombDragging) {
-      // 若手指已经明显拖移，立即进入拖动选位模式
       const rect = bombBtn.getBoundingClientRect();
-      const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
-      const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      const cx = ev.touches ? ev.touches[0].clientX : ev.clientX, cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
       if (Math.hypot(cx - (rect.left + rect.width/2), cy - (rect.top + rect.height/2)) > 24) {
-        clearTimeout(bombPressTimer); bombPressTimer = null;
-        bombDragging = true;
-        playPop(720);
+        clearTimeout(bombPressTimer); bombPressTimer = null; bombDragging = true; playPop(720);
       }
     }
     if (bombDragging) {
@@ -1278,34 +1508,22 @@
       bombAimPos = { x: Math.max(24, Math.min(W - 24, pos.x)), y: Math.max(TOP_WALL + 20, Math.min(H - 60, pos.y - 42)) };
     }
   }
-  function onBombBtnUp(ev) {
+  function onBombBtnUp() {
     if (!bombPressTimer && !bombDragging) return;
     if (bombPressTimer) { clearTimeout(bombPressTimer); bombPressTimer = null; }
     if (!run || run.bombCharges <= 0) { bombDragging = false; bombAimPos = null; return; }
-
     if (bombDragging && bombAimPos) {
-      // 长按拖动松手：在所选位置精准爆炸
-      run.bombCharges--;
-      const { x, y } = bombAimPos;
-      bombDragging = false; bombAimPos = null;
-      addFloatText(x, y - 24, '🧨 精准清障!', '#e11d48');
-      explodeAt(x, y, BOMB_RADIUS, 3);
+      run.bombCharges--; const { x, y } = bombAimPos; bombDragging = false; bombAimPos = null;
+      addFloatText(x, y - 24, '🧨 精准清障!', '#e11d48'); explodeAt(x, y, BOMB_RADIUS, 3);
     } else {
-      // 短按直接爆炸！
-      run.bombCharges--;
-      const spot = findBestAutoBombSpot();
-      addFloatText(spot.x, spot.y - 24, '🧨 瞬间清障!', '#e11d48');
-      explodeAt(spot.x, spot.y, BOMB_RADIUS, 3);
+      run.bombCharges--; const spot = findBestAutoBombSpot();
+      addFloatText(spot.x, spot.y - 24, '🧨 瞬间清障!', '#e11d48'); explodeAt(spot.x, spot.y, BOMB_RADIUS, 3);
     }
     updatePlayHUD();
   }
-
-  bombBtn.addEventListener('mousedown', onBombBtnDown);
-  bombBtn.addEventListener('touchstart', onBombBtnDown, { passive: false });
-  window.addEventListener('mousemove', onBombBtnMove);
-  window.addEventListener('touchmove', onBombBtnMove, { passive: false });
-  window.addEventListener('mouseup', onBombBtnUp);
-  window.addEventListener('touchend', onBombBtnUp);
+  bombBtn.addEventListener('mousedown', onBombBtnDown); bombBtn.addEventListener('touchstart', onBombBtnDown, { passive: false });
+  window.addEventListener('mousemove', onBombBtnMove); window.addEventListener('touchmove', onBombBtnMove, { passive: false });
+  window.addEventListener('mouseup', onBombBtnUp); window.addEventListener('touchend', onBombBtnUp);
 
   function hitPeg(peg, dmg, sourceBall) {
     if (peg.hp <= 0) return;
@@ -1331,7 +1549,6 @@
     const fullMult = (sourceBall && sourceBall.isFullPower) ? run.launcher.bonus.fullPowerScore : 1.0;
     const pts = Math.round((280 + run.combo * 85) * (run.feverTimer > 0 ? 2 : 1) * run.pet.perk.scoreMult * fullMult);
     run.score += pts;
-
     playChime(Math.min(run.combo - 1, 10), run.pet, sourceBall && sourceBall.isClone ? 0.08 : 0.15);
     addParticles(peg.x, peg.y, peg.color, peg.hp <= 0 ? 15 : 6, peg.hp <= 0 ? 3.8 : 2.3);
     if (run.combo >= 2) addFloatText(peg.x, peg.y - 14, `+${pts}`, run.feverTimer > 0 ? '#db2777' : '#d97706');
@@ -1383,7 +1600,7 @@
     if (dy > -10) return { valid: false, pullRatio: 0, angle: -Math.PI / 2, speed: 0, wrongDir: true };
     const angle = Math.max(-Math.PI + 0.30, Math.min(-0.30, Math.atan2(dy, dx)));
     const pullRatio = Math.max(0, Math.min(1, (rawDist - 14) / 114));
-    const spdScale = Math.sqrt(H / 560); // 自适应超长屏发射速度，始终轻松触顶
+    const spdScale = Math.sqrt(H / 560);
     return { valid: true, pullRatio, angle, speed: (470 + pullRatio * 410) * spdScale * run.launcher.bonus.powerMult };
   }
 
@@ -1499,7 +1716,7 @@
             if (dot < 0) {
               b.vx = (b.vx - 2 * dot * hit.nx) * 1.05; b.vy = Math.min(-450 * Math.sqrt(H / 560), (b.vy - 2 * dot * hit.ny) * 1.25);
               str.pluck = 1.0; str.life = Math.min(str.life, 0.35); run.combo++; playPluck();
-              addParticles(hit.cx, hit.cy, '#ec4899', 12, 3.5); addFloatText(hit.cx, hit.cy - 14, '〰 救球!', '#db2777');
+              addParticles(hit.cx, hit.cy, '#ec4899', 12, 3.5); addFloatText(hit.cx, hit.cy - 14, '〰 救球成功!', '#db2777');
             }
           }
         }
@@ -1526,13 +1743,64 @@
       if (b.exprTimer > 0) { b.exprTimer -= dt; if (b.exprTimer <= 0) b.expr = run.feverTimer > 0 ? 'fever' : 'idle'; }
       if (Math.hypot(b.vx, b.vy) < 42) { b.lowSpeedTime += dt; if (b.lowSpeedTime > 0.65) { b.vy -= 190; b.vx += (Math.random() - 0.5) * 160; b.lowSpeedTime = 0; } } else b.lowSpeedTime = 0;
     }
-    if (run.pegs.filter(isTargetPeg).length === 0) { if (run.ballsLeft > 0) run.score += run.ballsLeft * 1500; run.balls = []; settleStage(true); }
-    else if (run.balls.length === 0) { if (run.ballsLeft <= 0) settleStage(false); else { run.state = 'ready'; run.combo = 0; run.stringsLeft = run.stringsMax; } }
+    if (run.pegs.filter(isTargetPeg).length === 0) {
+      if (!run.isTutorial && run.ballsLeft > 0) run.score += run.ballsLeft * 1500;
+      run.balls = []; settleStage(true);
+    } else if (run.balls.length === 0) {
+      if (run.isTutorial) {
+        // 教程关永不失败，无限补球补弦安心练习
+        run.ballsLeft = 99; run.stringsLeft = Math.max(run.stringsLeft, run.stringsMax);
+        run.state = 'ready'; run.combo = 0;
+      } else if (run.ballsLeft <= 0) settleStage(false);
+      else { run.state = 'ready'; run.combo = 0; run.stringsLeft = run.stringsMax; }
+    }
     updatePlayHUD();
   }
 
   function settleStage(cleared) {
     run.state = 'ended';
+
+    // 教程关结算流程
+    if (run.isTutorial) {
+      playFanfare('SSR');
+      const step = run.tutorialStep;
+      const isFinalTut = step >= 3;
+      let rewardText = '';
+      if (isFinalTut) {
+        save.tutorialDone = true;
+        if (!save.tutorialRewarded) {
+          save.tutorialRewarded = true;
+          save.stardust += 30;
+          rewardText = '🎁 首次完成教程奖励 +30 ✦ 星砂！';
+        } else {
+          rewardText = '🎉 复习完成，手感更上一层楼！';
+        }
+        persistSave();
+      } else {
+        rewardText = step === 1 ? '👏 掌握了反向蓄力发射！接下来学习空中琴弦救球' : '👏 琴弦救球很丝滑！最后一课学习手动清障弹';
+      }
+
+      document.getElementById('res-stars').innerHTML = '<span>🎓</span><span>⭐</span>';
+      document.getElementById('res-title').textContent = isFinalTut ? '新手教程全部完成！' : `教程 ${step}/3 完成！`;
+      document.getElementById('res-stats-grid').classList.add('hidden');
+      const badge = document.getElementById('res-rule-badge');
+      badge.textContent = rewardText;
+      badge.className = 'mb-4 px-3 py-2 rounded-xl text-xs font-extrabold border bg-emerald-50 border-emerald-300 text-emerald-800';
+
+      const priBtn = document.getElementById('btn-res-primary');
+      if (!isFinalTut) {
+        priBtn.textContent = `进入教程 ${step + 1}/3 ▶`;
+        priBtn.onclick = () => startTutorialStep(step + 1);
+      } else {
+        priBtn.textContent = '开始第 1 关 ▶';
+        priBtn.onclick = () => { run = null; navigate('home'); openPreGameModal(save.selectedLevel); };
+      }
+      document.getElementById('modal-result').classList.remove('hidden');
+      return;
+    }
+
+    // 正式 120 关星砂结算
+    document.getElementById('res-stats-grid').classList.remove('hidden');
     const lvl = run.level, prevBest = save.levelBestScore[lvl] || 0, isReplay = prevBest > 0, isNewRecord = run.score > prevBest;
     const rawDust = Math.floor(run.score / 1000);
     let finalDust = 0, ruleText = '', ruleCls = '';
@@ -1571,8 +1839,42 @@
   }
 
   // =========================================================
-  // 7. 局内全屏画布渲染（含清障弹长按范围圈预览）
+  // 8. 局内画布渲染（含教程动态手势动画引导）
   // =========================================================
+  function renderTutorialGuide() {
+    if (!run || !run.isTutorial || run.state === 'ended' || run.state === 'paused') return;
+    const pulse = (globalTime % 1.6) / 1.6; // 0..1 循环手势
+    ctx.save();
+    if (run.tutorialStep === 1 && run.state === 'ready' && !pointerDown) {
+      // 手指向下拖拽蓄力引导
+      const fy = LAUNCHER_Y - 12 + pulse * 62;
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.78)'; ctx.lineWidth = 4; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(LAUNCHER_X, LAUNCHER_Y - 10); ctx.lineTo(LAUNCHER_X, fy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('👆', LAUNCHER_X + 12, fy + 14);
+    } else if (run.tutorialStep === 2 && run.state === 'playing' && !run.hasDrawnString) {
+      // 空中横向划出琴弦引导
+      const sx = 115, ex = 275, sy = H - 155;
+      const curX = sx + (ex - sx) * pulse;
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.85)'; ctx.lineWidth = 4.5; ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(curX, sy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('👆', curX + 8, sy + 16);
+    } else if (run.tutorialStep === 3 && run.bombCharges > 0 && !bombDragging) {
+      // 指向左下角清障弹按钮并示意可拖向数字球群
+      const sx = 64, sy = H - 110, tx = 195, ty = mapBoardY(170);
+      const curX = sx + (tx - sx) * pulse, curY = sy + (ty - sy) * pulse;
+      ctx.strokeStyle = 'rgba(225, 29, 72, 0.75)'; ctx.lineWidth = 3.5; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(curX, curY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('👆', curX + 8, curY + 12);
+    }
+    ctx.restore();
+  }
+
   function renderGame() {
     ctx.save();
     if (run && run.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * run.shakeIntensity * 2, (Math.random() - 0.5) * run.shakeIntensity * 2);
@@ -1584,7 +1886,6 @@
     drawCloud(ctx, ((globalTime * 10) % (W + 120)) - 60, TOP_WALL + 46, 0.85);
     drawCloud(ctx, ((globalTime * 7 + 190) % (W + 140)) - 70, TOP_WALL + 126, 0.65);
 
-    // 全屏木质边框与顶部拱角导轨
     ctx.strokeStyle = '#c88242'; ctx.lineWidth = 10;
     ctx.beginPath(); ctx.moveTo(5, H); ctx.lineTo(5, TOP_WALL + 48); ctx.lineTo(58, TOP_WALL - 2); ctx.lineTo(W - 58, TOP_WALL - 2); ctx.lineTo(W - 5, TOP_WALL + 48); ctx.lineTo(W - 5, H); ctx.stroke();
     ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
@@ -1625,11 +1926,7 @@
       const inBombRange = bombDragging && bombAimPos && peg.type !== 'mushroom' && Math.hypot(peg.x - bombAimPos.x, peg.y - bombAimPos.y) <= BOMB_RADIUS;
       const sc = 1 + peg.hitAnim * 0.24 + (inBombRange ? 0.10 * Math.sin(globalTime * 16) : 0);
       ctx.save(); ctx.translate(peg.x, peg.y); ctx.scale(sc, sc);
-
-      if (inBombRange) {
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, peg.r + 5, 0, Math.PI * 2); ctx.stroke();
-      }
+      if (inBombRange) { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, peg.r + 5, 0, Math.PI * 2); ctx.stroke(); }
       if (peg.type === 'thorn') {
         ctx.fillStyle = '#581c87'; ctx.beginPath();
         for (let i = 0; i < 20; i++) { const rad = i%2===0 ? peg.r+4 : peg.r-4, a = (i/20)*Math.PI*2 + globalTime*0.8; if (i===0) ctx.moveTo(Math.cos(a)*rad, Math.sin(a)*rad); else ctx.lineTo(Math.cos(a)*rad, Math.sin(a)*rad); }
@@ -1731,34 +2028,27 @@
     }
     ctx.globalAlpha = 1;
 
-    // 长按拖动清障弹：实时绘制醒目的爆炸范围指示圈与准星！
     if (bombDragging && bombAimPos) {
       ctx.save();
-      const { x, y } = bombAimPos;
-      const pulse = 1 + Math.sin(globalTime * 10) * 0.04;
+      const { x, y } = bombAimPos, pulse = 1 + Math.sin(globalTime * 10) * 0.04;
       const rg = ctx.createRadialGradient(x, y, 8, x, y, BOMB_RADIUS * pulse);
-      rg.addColorStop(0, 'rgba(244, 63, 94, 0.34)');
-      rg.addColorStop(0.75, 'rgba(251, 146, 60, 0.22)');
-      rg.addColorStop(1, 'rgba(244, 63, 94, 0.04)');
-      ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(x, y, BOMB_RADIUS * pulse, 0, Math.PI * 2); ctx.fill();
-
+      rg.addColorStop(0, 'rgba(244,63,94,0.34)'); rg.addColorStop(0.75, 'rgba(251,146,60,0.22)'); rg.addColorStop(1, 'rgba(244,63,94,0.04)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, BOMB_RADIUS * pulse, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.arc(x, y, BOMB_RADIUS, globalTime * 1.6, globalTime * 1.6 + Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-
+      ctx.beginPath(); ctx.arc(x, y, BOMB_RADIUS, globalTime * 1.6, globalTime * 1.6 + Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('🧨', x, y + 1);
-      ctx.font = '900 11px sans-serif'; ctx.fillStyle = '#be123c';
-      ctx.fillText('松手引爆', x, y - 28);
+      ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🧨', x, y + 1);
+      ctx.font = '900 11px sans-serif'; ctx.fillStyle = '#be123c'; ctx.fillText('松手引爆', x, y - 28);
       ctx.restore();
     }
+
+    renderTutorialGuide();
 
     if (run.redFlash > 0) { ctx.fillStyle = `rgba(225,29,72,${run.redFlash*0.35})`; ctx.fillRect(0, 0, W, H); }
     ctx.restore();
   }
+
   function drawCloud(ctx, x, y, sc = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.arc(20,-6,26,0,Math.PI*2); ctx.arc(44,0,20,0,Math.PI*2); ctx.fill(); ctx.restore(); }
   function clampedStringSegment(p1, p2) {
     const maxLen = 96 * (1 + run.pet.perk.stringBonus + (hasRunProp('super_str') ? 0.40 : 0));
@@ -1782,10 +2072,11 @@
     if (pointerMode === 'slingshot' && run.state === 'ready') {
       const shot = computeSlingshot(dragStart, dragCurr);
       if (shot && shot.valid) {
-        const isFull = shot.pullRatio >= 0.82; run.ballsLeft--; run.state = 'playing'; run.launcherRecoil = 1.0; run.launcherCompress = 0;
+        const isFull = shot.pullRatio >= 0.82;
+        if (!run.isTutorial) run.ballsLeft--;
+        run.state = 'playing'; run.launcherRecoil = 1.0; run.launcherCompress = 0;
         const sx = LAUNCHER_X + Math.cos(shot.angle)*20, sy = LAUNCHER_Y + Math.sin(shot.angle)*20;
         spawnBall(sx, sy, Math.cos(shot.angle)*shot.speed, Math.sin(shot.angle)*shot.speed, false, isFull);
-        // 新规：全程分身球单局每次发射均自带分身！
         if (hasRunProp('twin_start')) {
           spawnBall(sx, sy, Math.cos(shot.angle + 0.13) * shot.speed * 0.96, Math.sin(shot.angle + 0.13) * shot.speed * 0.96, true, isFull);
           addFloatText(LAUNCHER_X, LAUNCHER_Y - 56, '🫧 分身齐发!', '#0ea5e9');
@@ -1799,7 +2090,7 @@
         const seg = clampedStringSegment(dragStart, dragCurr);
         run.strings.push({ ...seg, life: 4.5, maxLife: 4.5, pluck: 0.45 });
         if (run.strings.length > 2) run.strings.shift();
-        run.stringsLeft--; playPluck(); updatePlayHUD();
+        run.stringsLeft--; run.hasDrawnString = true; playPluck(); updatePlayHUD();
       }
     }
     pointerDown = false; pointerMode = null; dragStart = null; dragCurr = null;
@@ -1808,7 +2099,7 @@
   canvas.addEventListener('touchstart', onCanvasStart, { passive: false }); canvas.addEventListener('touchmove', onCanvasMove, { passive: false }); canvas.addEventListener('touchend', onCanvasEnd, { passive: false });
 
   // =========================================================
-  // 8. 开局准备面板 & 地图
+  // 9. 开局准备、教程弹窗、地图、藏品、图鉴、盲盒
   // =========================================================
   let prepLevel = 1, prepEquipped = [];
   function openPreGameModal(lvl) {
@@ -1884,6 +2175,29 @@
     navigate('play'); startStage(prepLevel, prepEquipped);
   };
 
+  // 教程菜单弹窗逻辑（日常随时点击 🎓 或新手首次点击开始时弹出）
+  function openTutorialMenu(fromFirstStart = false) {
+    document.getElementById('btn-tut-skip-direct').classList.toggle('hidden', !fromFirstStart);
+    document.getElementById('modal-tutorial-menu').classList.remove('hidden');
+  }
+  document.getElementById('btn-open-tutorial').onclick = () => openTutorialMenu(false);
+  document.getElementById('btn-tut-menu-close').onclick = () => document.getElementById('modal-tutorial-menu').classList.add('hidden');
+  document.getElementById('btn-tut-skip-direct').onclick = () => {
+    save.tutorialDone = true; persistSave();
+    document.getElementById('modal-tutorial-menu').classList.add('hidden');
+    openPreGameModal(save.selectedLevel);
+  };
+  document.querySelectorAll('.tut-step-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.getElementById('modal-tutorial-menu').classList.add('hidden');
+      startTutorialStep(Number(btn.dataset.step));
+    };
+  });
+  document.getElementById('btn-tut-skip').onclick = () => {
+    save.tutorialDone = true; persistSave();
+    run = null; navigate('home');
+  };
+
   function renderMapModal() {
     const scrollEl = document.getElementById('map-level-scroll'); scrollEl.innerHTML = '';
     CHAPTERS.forEach(ch => {
@@ -1912,9 +2226,6 @@
   document.getElementById('btn-map-close').onclick = () => document.getElementById('modal-map').classList.add('hidden');
   document.getElementById('btn-toggle-sandbox').onclick = () => { save.sandboxAll = !save.sandboxAll; persistSave(); renderMapModal(); };
 
-  // =========================================================
-  // 9. 藏品（萌宠 / 发射器仅盲盒抽取 / 道具）+ 图鉴 + 盲盒（纯划开+点击任意位置返回）
-  // =========================================================
   let vaultTab = 'pets';
   function switchVaultTab(tab) {
     vaultTab = tab;
@@ -1968,7 +2279,6 @@
     Array.from(document.getElementById('shelf-grid').children).forEach((el, idx) => { el.classList.toggle('ring-4', PETS[idx].id === selectedShelfPetId); el.classList.toggle('ring-pink-400', PETS[idx].id === selectedShelfPetId); });
   }
 
-  // 发射器子页：取消直接购买，未解锁统一引导至发射器盲盒池抽取！
   const launcherCanvases = new Map();
   function buildLaunchers() {
     const wrap = document.getElementById('sub-launchers'); wrap.innerHTML = ''; launcherCanvases.clear();
@@ -1994,10 +2304,7 @@
       const btn = row.querySelector('button');
       if (eq) { btn.textContent = '已装备'; btn.className = 'candy-btn btn-wood shrink-0 px-3 py-2 text-xs opacity-85'; }
       else if (owned) { btn.textContent = '装备'; btn.className = 'candy-btn btn-green shrink-0 px-3.5 py-2 text-xs'; btn.onclick = () => { save.equippedLauncher = l.id; persistSave(); buildLaunchers(); }; }
-      else {
-        btn.textContent = '抽盲盒 🎁'; btn.className = 'candy-btn btn-pink shrink-0 px-3 py-2 text-xs';
-        btn.onclick = () => { setGachaPool('launcher'); navigate('gacha'); };
-      }
+      else { btn.textContent = '抽盲盒 🎁'; btn.className = 'candy-btn btn-pink shrink-0 px-3 py-2 text-xs'; btn.onclick = () => { setGachaPool('launcher'); navigate('gacha'); }; }
       wrap.appendChild(row);
     });
   }
@@ -2046,7 +2353,6 @@
     });
   }
 
-  // 盲盒：纯划开抽卡 + 展示后点击任意位置弹回待开包态
   let gachaPool = 'pet', lastPulled = null, tearStartX = null;
   function setGachaPool(pool) {
     gachaPool = pool; const isPet = pool === 'pet';
@@ -2090,31 +2396,22 @@
     document.getElementById('pack-tear-progress').style.width = '0%';
     document.getElementById('gacha-msg').textContent = '';
   }
-
   const packCard = document.getElementById('pack-card');
   const onTearStart = ev => { ensureAudio(); tearStartX = ev.touches ? ev.touches[0].clientX : ev.clientX; };
   const onTearMove = ev => {
     if (tearStartX === null) return;
-    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
-    const pct = Math.max(0, Math.min(100, ((cx - tearStartX) / 130) * 100));
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX, pct = Math.max(0, Math.min(100, ((cx - tearStartX) / 130) * 100));
     document.getElementById('pack-tear-progress').style.width = `${pct}%`;
     if (pct >= 85) { tearStartX = null; rollGacha(); }
   };
   const onTearEnd = () => { if (tearStartX !== null) { tearStartX = null; document.getElementById('pack-tear-progress').style.width = '0%'; } };
   packCard.addEventListener('mousedown', onTearStart); window.addEventListener('mousemove', onTearMove); window.addEventListener('mouseup', onTearEnd);
   packCard.addEventListener('touchstart', onTearStart, { passive: true }); packCard.addEventListener('touchmove', onTearMove, { passive: true }); packCard.addEventListener('touchend', onTearEnd);
-
-  // 点击展示页任意位置弹回待开包状态，继续用划开动作抽卡！
-  document.getElementById('gacha-result-stage').onclick = () => {
-    playUISound('ui');
-    resetGachaStage();
-  };
-  document.getElementById('btn-equip-pulled').onclick = (e) => {
-    e.stopPropagation();
-    if (!lastPulled) return;
+  document.getElementById('gacha-result-stage').onclick = () => { playUISound('ui'); resetGachaStage(); };
+  document.getElementById('btn-equip-pulled').onclick = e => {
+    e.stopPropagation(); if (!lastPulled) return;
     if (lastPulled.type === 'pet') save.equippedPet = lastPulled.item.id; else save.equippedLauncher = lastPulled.item.id;
-    persistSave();
-    resetGachaStage();
+    persistSave(); resetGachaStage();
   };
   document.getElementById('pool-pet-btn').onclick = () => setGachaPool('pet');
   document.getElementById('pool-launcher-btn').onclick = () => setGachaPool('launcher');
@@ -2124,10 +2421,11 @@
   // =========================================================
   function navigate(screen) {
     activeScreen = screen;
-    ['home', 'play', 'gacha', 'vault', 'codex'].forEach(id => {
+    ['splash', 'home', 'play', 'gacha', 'vault', 'codex'].forEach(id => {
       document.getElementById(`view-${id}`).classList.toggle('hidden', id !== screen);
     });
-    if (audioUnlocked) startBgm(screen === 'play' ? 'play' : 'home');
+    // 加载页和所有局外页统一沿用 'home' BGM，不重新播放；仅进入局内切 'play' BGM
+    startBgm(screen === 'play' ? 'play' : 'home');
     if (screen === 'home') syncOutGameUI();
     if (screen === 'gacha') { syncOutGameUI(); resetGachaStage(); }
     if (screen === 'vault') switchVaultTab(vaultTab);
@@ -2142,16 +2440,23 @@
 
   document.getElementById('btn-lvl-prev').onclick = () => { if (save.selectedLevel > 1) { save.selectedLevel--; persistSave(); } };
   document.getElementById('btn-lvl-next').onclick = () => { const cap = save.sandboxAll ? 120 : save.maxLevel; if (save.selectedLevel < cap) { save.selectedLevel++; persistSave(); } };
-  document.getElementById('btn-start-prep').onclick = () => openPreGameModal(save.selectedLevel);
+  document.getElementById('btn-start-prep').onclick = () => {
+    // 首次未完成教程的新玩家点击开始时温和提示可进入 3 步教程或跳过直接玩
+    if (!save.tutorialDone && save.maxLevel === 1) openTutorialMenu(true);
+    else openPreGameModal(save.selectedLevel);
+  };
 
   document.getElementById('btn-pause').onclick = () => {
     if (!run || run.state === 'ended') return;
     run._prevState = run.state; run.state = 'paused';
-    document.getElementById('pause-sub').textContent = `第 ${run.level} 关`;
+    document.getElementById('pause-sub').textContent = run.isTutorial ? `教程 ${run.tutorialStep}/3` : `第 ${run.level} 关`;
     syncAudioButtons(); document.getElementById('modal-pause').classList.remove('hidden');
   };
   document.getElementById('btn-resume').onclick = () => { document.getElementById('modal-pause').classList.add('hidden'); if (run) run.state = run._prevState || 'ready'; };
-  document.getElementById('btn-retry-stage').onclick = () => startStage(run.level, run.props);
+  document.getElementById('btn-retry-stage').onclick = () => {
+    if (run.isTutorial) startTutorialStep(run.tutorialStep);
+    else startStage(run.level, run.props);
+  };
   document.getElementById('btn-exit-home').onclick = () => { run = null; navigate('home'); };
   document.getElementById('btn-res-home').onclick = () => { run = null; navigate('home'); };
 
@@ -2179,18 +2484,29 @@
 
   function updatePlayHUD() {
     if (!run) return;
-    document.getElementById('hud-level-num').textContent = `第 ${run.level} 关`;
-    document.getElementById('hud-score').textContent = run.score.toLocaleString();
-    document.getElementById('hud-targets').textContent = run.pegs.filter(isTargetPeg).length;
-    document.getElementById('hud-balls').textContent = run.ballsLeft;
-    document.getElementById('hud-strings').textContent = run.stringsLeft;
-    document.getElementById('hud-fever-bar').style.width = `${Math.round(run.feverEnergy)}%`;
-    document.getElementById('hud-fever-label').textContent = run.feverTimer > 0 ? `🔥${run.feverTimer.toFixed(0)}s` : '🔔';
-    document.getElementById('hud-combo').textContent = run.combo >= 2 ? `${run.combo}连击` : '';
-    document.getElementById('hud-active-props').innerHTML = run.props.map(id => {
-      const p = PRE_PROPS.find(x => x.id === id);
-      return p ? `<span class="text-sm leading-none">${p.icon}</span>` : '';
-    }).join('');
+    const isTut = !!run.isTutorial;
+    document.getElementById('hud-normal-stats').classList.toggle('hidden', isTut);
+    document.getElementById('hud-fever-row').classList.toggle('hidden', isTut);
+    document.getElementById('btn-tut-skip').classList.toggle('hidden', !isTut);
+    document.getElementById('hud-tut-banner').classList.toggle('hidden', !isTut);
+
+    if (isTut) {
+      document.getElementById('hud-level-num').textContent = `🎓 教程 ${run.tutorialStep}/3`;
+      document.getElementById('hud-tut-banner').textContent = run.tutorialBanner;
+    } else {
+      document.getElementById('hud-level-num').textContent = `第 ${run.level} 关`;
+      document.getElementById('hud-score').textContent = run.score.toLocaleString();
+      document.getElementById('hud-targets').textContent = run.pegs.filter(isTargetPeg).length;
+      document.getElementById('hud-balls').textContent = run.ballsLeft;
+      document.getElementById('hud-strings').textContent = run.stringsLeft;
+      document.getElementById('hud-fever-bar').style.width = `${Math.round(run.feverEnergy)}%`;
+      document.getElementById('hud-fever-label').textContent = run.feverTimer > 0 ? `🔥${run.feverTimer.toFixed(0)}s` : '🔔';
+      document.getElementById('hud-combo').textContent = run.combo >= 2 ? `${run.combo}连击` : '';
+      document.getElementById('hud-active-props').innerHTML = run.props.map(id => {
+        const p = PRE_PROPS.find(x => x.id === id);
+        return p ? `<span class="text-sm leading-none">${p.icon}</span>` : '';
+      }).join('');
+    }
     bombBtn.classList.toggle('hidden', run.bombCharges <= 0);
     document.getElementById('btn-bomb-label').textContent = `清障弹 ×${run.bombCharges}`;
   }
@@ -2202,7 +2518,10 @@
   let lastTs = performance.now();
   function mainLoop(ts) {
     const dt = Math.min(0.033, (ts - lastTs) / 1000); lastTs = ts; globalTime += dt;
-    if (activeScreen === 'home') {
+    if (activeScreen === 'splash') {
+      renderSplashAnimation(globalTime);
+      updateSplashLoader(dt);
+    } else if (activeScreen === 'home') {
       homeMiniCtx.clearRect(0, 0, 32, 32);
       drawCrystalOrb(homeMiniCtx, 16, 16, 13, getPet(save.equippedPet), { time: globalTime });
     } else if (activeScreen === 'play') {
@@ -2235,8 +2554,9 @@
     requestAnimationFrame(mainLoop);
   }
 
+  // 从启动加载界面开始
   syncOutGameUI();
-  navigate('home');
+  navigate('splash');
   requestAnimationFrame(mainLoop);
 })();
 </script>
