@@ -683,15 +683,15 @@
         { icon: svgIcon('bomb', 24),     name: '爆竹炸弹', unlock: '第 16 关起 · 不计通关数', desc: '击碎后产生大范围爆炸，可伤害周围数字球并炸毁荆棘。' },
         { icon: svgIcon('gacha', 24),    name: '幸运礼盒', unlock: '第 16 关起 · 不计通关数', desc: '击碎直接奖励 +3000 分，并额外赠送 1 颗免费弹珠。' },
         { icon: svgIcon('string', 24),   name: '琴弦补给', unlock: '第 21 关起 · 不计通关数', desc: '撞击后立即恢复 1 次空中手绘琴弦救球次数。' },
-        { icon: svgIcon('boost', 24),    name: '顺风加速环', unlock: '第 41 关起 · 不计通关数', desc: '弹珠穿过瞬间大幅提速，专门用于冲破蜜蜂减速群。' },
-        { icon: svgIcon('portal', 24),   name: '彩虹传送门', unlock: '第 61 关起 · 不计通关数', desc: '蓝紫入口吸入、顶部粉金出口弹出，绕过障碍直击数字球。' }
+        { icon: svgIcon('boost', 24),    name: '顺风气流', unlock: '第 41 关起 · 不计通关数', desc: '流动的顺风轨迹，每关形状与吹拂方向各不相同，弹珠进入即顺风强力加速。' },
+        { icon: svgIcon('portal', 24),   name: '彩虹传送门', unlock: '第 61 关起 · 不计通关数', desc: '流动的彩虹光桥连接入口与出口，每关位置各异，弹珠吸入后沿彩虹光束飞驰传送。' }
       ]
     },
     {
       title: `${svgIcon('warn', 15)} 挑战障碍`, tagText: '挑战障碍', tagCls: 'bg-purple-600 text-white',
       items: [
         { icon: svgIcon('wood', 24),     name: '木石挡板', unlock: '第 21 关起', desc: '固定斜向或左右移动的挡板，需利用侧壁折射或控制力度绕行。' },
-        { icon: svgIcon('bee', 24),      name: '蜜蜂减速群', unlock: '第 41 关起', desc: '来回飞舞的小蜜蜂群（涵盖圆形、圆环、长条、正方形等形态），弹珠穿过时阻力大增，可借加速环突破。' },
+        { icon: svgIcon('bee', 24),      name: '蜜蜂减速群', unlock: '第 41 关起', desc: '来回飞舞的小蜜蜂群（涵盖圆形、圆环、长条、正方形等形态），弹珠穿过时阻力大增，可借顺风气流突破。' },
         { icon: svgIcon('frost', 24),    name: '冰霜护盾', unlock: '第 61 关起 · 计入通关', desc: '包裹在数字球外层的冰壳，会先抵挡一次撞击，破冰后才扣除数字血量。' },
         { icon: svgIcon('windmill', 24), name: '旋转风车', unlock: '第 61 关起', desc: '持续旋转的十字木叶挡板，会拨偏弹珠方向，可借传送门越过。' },
         { icon: svgIcon('thorn', 24),    name: '荆棘刺球', unlock: '第 81 关起', desc: '触碰会扣 500 分、打断连击并削减风铃能量，可利用爆竹或清障弹炸毁。' }
@@ -776,7 +776,7 @@
   }
   const getPet = id => PETS.find(p => p.id === id) || PETS[0];
   const getLauncher = id => LAUNCHERS.find(l => l.id === id) || LAUNCHERS[0];
-  const getChapter = lvl => CHAPTERS[Math.min(5, Math.floor((lvl - 1) / 20))];
+  const getChapter = lvl => CHAPTERS[Math.max(0, Math.min(CHAPTERS.length - 1, Math.floor((lvl - 1) / 20)))];
   const isSsrPetMax = id => { const p = getPet(id); return p.rarity === 'SSR' && (save.ownedPets[id] || 0) >= MAX_STAR; };
   const isSsrLauncherMax = id => { const l = getLauncher(id); return l.rarity === 'SSR' && (save.ownedLaunchers[id] || 0) >= MAX_STAR; };
   function getUnlockedSlotsCount(forLevel) {
@@ -1363,17 +1363,34 @@
   // 6. 全屏自适应逻辑坐标系 + 120 关 + 3 步交互式教程关
   // =========================================================
   const canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      const rad = Math.min(typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + rad, y);
+      this.arcTo(x + w, y, x + w, y + h, rad);
+      this.arcTo(x + w, y + h, x, y + h, rad);
+      this.arcTo(x, y + h, x, y, rad);
+      this.arcTo(x, y, x + w, y, rad);
+      this.closePath();
+      return this;
+    };
+  }
   const W = 390;
-  let H = 680, TOP_WALL = 104, LAUNCHER_X = W / 2, LAUNCHER_Y = H - 64;
+  let H = 680, TOP_WALL = 104, LAUNCHER_X = W / 2, LAUNCHER_Y = H - 64, CANVAS_DPR = 1;
 
   function resizePlayCanvas() {
     const rect = canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
+    const rw = rect.width >= 10 ? rect.width : Math.min(window.innerWidth || 390, 460);
+    const rh = rect.height >= 10 ? rect.height : (window.innerHeight || 720);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    H = Math.max(560, Math.min(860, Math.round(W * (rect.height / rect.width))));
-    TOP_WALL = Math.round((window.innerWidth <= 540 ? 112 : 94) * (W / rect.width));
+    CANVAS_DPR = dpr;
+    H = Math.max(560, Math.min(860, Math.round(W * (rh / Math.max(1, rw)))));
+    TOP_WALL = Math.round((window.innerWidth <= 540 ? 112 : 94) * (W / Math.max(1, rw)));
     LAUNCHER_X = W / 2; LAUNCHER_Y = H - 66;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const nw = Math.round(W * dpr), nh = Math.round(H * dpr);
+    if (canvas.width !== nw || canvas.height !== nh) {
+      canvas.width = nw; canvas.height = nh;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizePlayCanvas);
@@ -1441,6 +1458,102 @@
     }
   }
 
+  function sampleWindStream(ctrlPts, halfWidth, strength, seed) {
+    // ctrlPts: 3点二次贝塞尔 [p0, p1, p2] 或 4点三次贝塞尔 [p0, p1, p2, p3]
+    const steps = 22, pts = [];
+    const evalPt = (u) => {
+      const m = 1 - u;
+      if (ctrlPts.length === 4) {
+        const [p0, p1, p2, p3] = ctrlPts;
+        return {
+          x: m*m*m*p0.x + 3*m*m*u*p1.x + 3*m*u*u*p2.x + u*u*u*p3.x,
+          y: m*m*m*p0.y + 3*m*m*u*p1.y + 3*m*u*u*p2.y + u*u*u*p3.y
+        };
+      }
+      const [p0, p1, p2] = ctrlPts;
+      return {
+        x: m*m*p0.x + 2*m*u*p1.x + u*u*p2.x,
+        y: m*m*p0.y + 2*m*u*p1.y + u*u*p2.y
+      };
+    };
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const p = evalPt(u);
+      const pPrev = evalPt(Math.max(0, u - 0.02));
+      const pNext = evalPt(Math.min(1, u + 0.02));
+      const dx = pNext.x - pPrev.x, dy = pNext.y - pPrev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const tx = dx / len, ty = dy / len;
+      pts.push({ x: p.x, y: p.y, tx, ty, nx: -ty, ny: tx, u });
+    }
+    return { pts, halfWidth, strength, seed };
+  }
+
+  function createRainbowPortal(ax, ay, bx, by, r = 17, seed = 1) {
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const dx = bx - ax, dy = by - ay, dist = Math.hypot(dx, dy) || 1;
+    // 优雅弯曲的彩虹桥控制点（向场地内侧拱起，避免贴边）
+    const nx = -dy / dist, ny = dx / dist;
+    const archDir = (mx > W / 2 ? -1 : 1) * (seed % 2 === 0 ? 1 : -1);
+    const archAmp = Math.min(72, Math.max(32, dist * 0.26));
+    let cx = mx + nx * archAmp * archDir;
+    let cy = my + ny * archAmp * archDir;
+    cx = Math.max(44, Math.min(W - 44, cx));
+    cy = Math.max(TOP_WALL + 26, Math.min(LAUNCHER_Y - 88, cy));
+    // 出口发射方向自动指向场地中下部数字球密集区，绝不撞墙
+    const targetX = bx < W * 0.35 ? bx + 95 : bx > W * 0.65 ? bx - 95 : W / 2 + (seed % 2 === 0 ? 48 : -48);
+    const targetY = by < TOP_WALL + 140 ? by + 115 : by - 45;
+    const exitAngle = Math.atan2(targetY - by, targetX - bx);
+    return { ax, ay, bx, by, cx, cy, r, exitAngle, seed };
+  }
+
+  function distToBarEnvelope(x, y, bar) {
+    if (bar.style === 'windmill') {
+      return Math.hypot(x - bar.baseX, y - bar.baseY) - (bar.w / 2 + bar.h / 2);
+    }
+    if (bar.moveAmp > 0) {
+      const halfSpan = bar.moveAmp + bar.w / 2;
+      const dx = Math.max(0, Math.abs(x - bar.baseX) - halfSpan);
+      const dy = Math.max(0, Math.abs(y - bar.baseY) - bar.h / 2);
+      return Math.hypot(dx, dy);
+    }
+    const ca = Math.cos(-(bar.baseAngle || 0)), sa = Math.sin(-(bar.baseAngle || 0));
+    const lx = (x - bar.baseX) * ca - (y - bar.baseY) * sa;
+    const ly = (x - bar.baseX) * sa + (y - bar.baseY) * ca;
+    const dx = Math.max(0, Math.abs(lx) - bar.w / 2);
+    const dy = Math.max(0, Math.abs(ly) - bar.h / 2);
+    return Math.hypot(dx, dy);
+  }
+
+  function distToBeeSwarmEnvelope(x, y, sz) {
+    const dx = x - sz.x, dy = y - sz.y;
+    if (sz.shape === 'circle') return Math.hypot(dx, dy) - sz.r;
+    if (sz.shape === 'ring') return Math.hypot(dx, dy) - sz.outerR;
+    if (sz.shape === 'square') {
+      const ex = Math.max(0, Math.abs(dx) - sz.size / 2);
+      const ey = Math.max(0, Math.abs(dy) - sz.size / 2);
+      return Math.hypot(ex, ey);
+    }
+    const ca = Math.cos(-(sz.angle || 0)), sa = Math.sin(-(sz.angle || 0));
+    const lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+    const ex = Math.max(0, Math.abs(lx) - sz.w / 2);
+    const ey = Math.max(0, Math.abs(ly) - sz.h / 2);
+    return Math.hypot(ex, ey);
+  }
+
+  function distToWindStream(x, y, ws) {
+    let best = Infinity;
+    for (let i = 0; i < ws.pts.length; i += 2) {
+      const d = Math.hypot(x - ws.pts[i].x, y - ws.pts[i].y) - ws.halfWidth;
+      if (d < best) best = d;
+    }
+    return best;
+  }
+
+  function distToPortalHubs(x, y, pt) {
+    return Math.min(Math.hypot(x - pt.ax, y - pt.ay), Math.hypot(x - pt.bx, y - pt.by)) - pt.r;
+  }
+
   function buildLevel120(levelNum) {
     const rng = mulberry32(levelNum * 7919 + 1337);
     const chapter = getChapter(levelNum), chIdx = chapter.id;
@@ -1453,12 +1566,162 @@
 
     const isBoss = (levelNum % 20 === 0);
     const pegs = [], bars = [], slowZones = [], boostGates = [], portals = [];
-    const addPeg = (x, baseY, type, hp, r = 15) => {
-      const obj = makePegObj(x, baseY, type, hp, r);
-      if (pegs.some(p => Math.hypot(p.x - obj.x, p.y - obj.y) < p.r + r + 4)) return;
-      pegs.push(obj);
+
+    // 统一防重叠/防过近检测器（确保所有机关、障碍、球体之间保持清晰安全间距）
+    const isCircleClear = (x, y, r, minGap = 16) => {
+      if (x < 24 + r || x > W - 24 - r || y < TOP_WALL + 18 + r || y > LAUNCHER_Y - 70 - r) return false;
+      for (const bar of bars) { if (distToBarEnvelope(x, y, bar) < r + minGap) return false; }
+      for (const sz of slowZones) { if (distToBeeSwarmEnvelope(x, y, sz) < r + minGap) return false; }
+      for (const ws of boostGates) { if (distToWindStream(x, y, ws) < r + minGap) return false; }
+      for (const pt of portals) { if (distToPortalHubs(x, y, pt) < r + minGap) return false; }
+      for (const p of pegs) { if (Math.hypot(p.x - x, p.y - y) < p.r + r + Math.max(8, minGap * 0.55)) return false; }
+      return true;
     };
 
+    const isSwarmClear = (sz, minGap = 18) => {
+      const envR = sz.shape === 'circle' ? sz.r : sz.shape === 'ring' ? sz.outerR : sz.shape === 'square' ? sz.size * 0.56 : Math.hypot(sz.w / 2, sz.h / 2);
+      if (sz.x < 24 + envR * 0.7 || sz.x > W - 24 - envR * 0.7 || sz.y < TOP_WALL + 22 + envR * 0.7 || sz.y > LAUNCHER_Y - 78 - envR * 0.7) return false;
+      for (const bar of bars) { if (distToBarEnvelope(sz.x, sz.y, bar) < envR + minGap) return false; }
+      for (const other of slowZones) { if (distToBeeSwarmEnvelope(sz.x, sz.y, other) < envR + minGap) return false; }
+      return true;
+    };
+
+    const isWindClear = (ws, minGap = 16) => {
+      for (let i = 0; i < ws.pts.length; i += 2) {
+        const pt = ws.pts[i];
+        if (!isCircleClear(pt.x, pt.y, ws.halfWidth, minGap)) return false;
+      }
+      return true;
+    };
+
+    // 1. 先布置大型障碍（挡板 / 移动石板 / 旋转风车）
+    if (chIdx >= 2) {
+      const useMovingBar = (levelNum >= 31 && (chIdx === 2 || chIdx === 3 || chIdx === 6));
+      const useWindmill = (chIdx === 4 || (chIdx === 6 && localInChapter >= 10));
+      if (useWindmill) {
+        const wy = mapBoardY(215);
+        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 92, h: 10, baseAngle: 0, angle: 0, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.75 + diffWave * 0.4, phase: 0, style: 'windmill' });
+        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 92, h: 10, baseAngle: Math.PI / 2, angle: Math.PI / 2, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.75 + diffWave * 0.4, phase: 0, style: 'windmill' });
+      } else if (useMovingBar) {
+        const my = mapBoardY(328);
+        bars.push({ baseX: 195, baseY: my, x: 195, y: my, w: 74, h: 11, baseAngle: 0, angle: 0, moveAmp: 50, moveSpeed: 1.3 + diffWave * 0.7, rotSpeed: 0, phase: levelNum, style: 'stone' });
+      } else {
+        const wy = mapBoardY(328);
+        bars.push({ baseX: 102, baseY: wy, x: 102, y: wy, w: 54, h: 10, baseAngle: 0.38, angle: 0.38, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
+        bars.push({ baseX: 288, baseY: wy, x: 288, y: wy, w: 54, h: 10, baseAngle: -0.38, angle: -0.38, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
+      }
+    }
+
+    // 2. 布置多形状蜜蜂减速群 + 流动的风（方向、形状、路径每关变化且互不重叠）
+    const side = (levelNum % 2 === 0) ? -1 : 1;
+    if (chIdx === 3 || chIdx === 6 || (chIdx === 5 && localInChapter >= 11)) {
+      const shapes = ['circle', 'bar', 'ring', 'square'];
+      const mainShape = shapes[(levelNum - 1) % shapes.length];
+      const swarmCandidates = [
+        [195 + side * 78, mapBoardY(246)],
+        [195 + side * 86, mapBoardY(188)],
+        [195 - side * 82, mapBoardY(244)],
+        [195 + side * 70, mapBoardY(152)]
+      ];
+      for (const [cx, cy] of swarmCandidates) {
+        const cfg = mainShape === 'circle' ? { shape: 'circle', x: cx, y: cy, r: 34, seed: levelNum * 11 + 1 }
+                  : mainShape === 'ring'   ? { shape: 'ring', x: cx, y: cy, outerR: 42, innerR: 19, seed: levelNum * 11 + 2 }
+                  : mainShape === 'square' ? { shape: 'square', x: cx, y: cy, size: 60, seed: levelNum * 11 + 3 }
+                  : { shape: 'bar', x: cx, y: cy, w: 90, h: 32, angle: side * 0.16, seed: levelNum * 11 + 4 };
+        const cand = createBeeSwarm(cfg);
+        if (isSwarmClear(cand, 18)) { slowZones.push(cand); break; }
+      }
+      if (diffWave > 0.65 && chIdx === 3) {
+        const subShape = shapes[(levelNum + 1) % shapes.length];
+        const subCandidates = [
+          [195 - side * 84, mapBoardY(144)],
+          [195 + side * 82, mapBoardY(138)],
+          [195, mapBoardY(136)]
+        ];
+        for (const [sx, sy] of subCandidates) {
+          const cfg = subShape === 'circle' ? { shape: 'circle', x: sx, y: sy, r: 28, seed: levelNum * 17 + 5 }
+                    : subShape === 'ring'   ? { shape: 'ring', x: sx, y: sy, outerR: 36, innerR: 16, seed: levelNum * 17 + 6 }
+                    : subShape === 'square' ? { shape: 'square', x: sx, y: sy, size: 50, seed: levelNum * 17 + 7 }
+                    : { shape: 'bar', x: sx, y: sy, w: 76, h: 28, angle: -side * 0.14, seed: levelNum * 17 + 8 };
+          const cand = createBeeSwarm(cfg);
+          if (isSwarmClear(cand, 20)) { slowZones.push(cand); break; }
+        }
+      }
+
+      // 流动的风：6 种不固定路径与加速方向（斜升、拱形、S弯、横风、回旋钩、逆向斜风）
+      const windVariant = (levelNum + Math.floor(rng() * 3)) % 6;
+      const windPresets = [
+        // 0: 左侧斜向右上强风
+        [{ x: 64, y: mapBoardY(286) }, { x: 94, y: mapBoardY(232) }, { x: 146, y: mapBoardY(194) }],
+        // 1: 右侧斜向左上强风
+        [{ x: 326, y: mapBoardY(286) }, { x: 296, y: mapBoardY(232) }, { x: 244, y: mapBoardY(194) }],
+        // 2: S 形曲线上升气流
+        [{ x: 195 - side * 112, y: mapBoardY(292) }, { x: 195 - side * 52, y: mapBoardY(254) }, { x: 195 - side * 118, y: mapBoardY(214) }, { x: 195 - side * 66, y: mapBoardY(174) }],
+        // 3: 横向穿堂顺风
+        [{ x: side > 0 ? 58 : 332, y: mapBoardY(270) }, { x: 195 - side * 44, y: mapBoardY(254) }, { x: side > 0 ? 186 : 204, y: mapBoardY(266) }],
+        // 4: 拱形高空托举风
+        [{ x: 195 - side * 124, y: mapBoardY(224) }, { x: 195 - side * 96, y: mapBoardY(156) }, { x: 195 - side * 34, y: mapBoardY(134) }],
+        // 5: 回旋弯钩风
+        [{ x: 195 - side * 108, y: mapBoardY(296) }, { x: 195 - side * 134, y: mapBoardY(242) }, { x: 195 - side * 68, y: mapBoardY(218) }]
+      ];
+      for (let k = 0; k < windPresets.length; k++) {
+        const ctrl = windPresets[(windVariant + k) % windPresets.length];
+        const ws = sampleWindStream(ctrl, 16, 1.48, levelNum * 29 + k);
+        if (isWindClear(ws, 16)) { boostGates.push(ws); break; }
+      }
+    }
+
+    // 3. 布置流动的彩虹传送门（每关不同的入口和出口位置，避开所有已有障碍/风带）
+    if (chIdx >= 4) {
+      const portalPresets = [
+        [58,  mapBoardY(336), 316, mapBoardY(118)], // 左下 → 右上
+        [332, mapBoardY(336), 74,  mapBoardY(118)], // 右下 → 左上
+        [56,  mapBoardY(270), 210, mapBoardY(108)], // 中左 → 顶偏右
+        [334, mapBoardY(270), 180, mapBoardY(108)], // 中右 → 顶偏左
+        [66,  mapBoardY(344), 324, mapBoardY(212)], // 左下 → 中右
+        [324, mapBoardY(344), 66,  mapBoardY(212)]  // 右下 → 中左
+      ];
+      const pIdx = (levelNum - 1) % portalPresets.length;
+      for (let k = 0; k < portalPresets.length; k++) {
+        const [ax, ay, bx, by] = portalPresets[(pIdx + k) % portalPresets.length];
+        if (isCircleClear(ax, ay, 17, 20) && isCircleClear(bx, by, 17, 20) && Math.hypot(bx - ax, by - ay) > 130) {
+          portals.push(createRainbowPortal(ax, ay, bx, by, 17, levelNum * 37 + k));
+          break;
+        }
+      }
+    }
+
+    // 4. 布置荆棘、弹力蘑菇、琴弦补给（全部经过防重叠校验）
+    const addPeg = (x, baseY, type, hp, r = 15, minGap = 14) => {
+      const obj = makePegObj(x, baseY, type, hp, r);
+      if (!isCircleClear(obj.x, obj.y, r, minGap)) return false;
+      pegs.push(obj);
+      return true;
+    };
+
+    if (chIdx === 5 || (chIdx === 6 && localInChapter >= 6)) {
+      const thornCands = [[76, 344], [314, 344], [116, 348], [274, 348]];
+      let placed = 0;
+      const quota = diffWave > 0.5 ? 2 : 1;
+      for (let k = 0; k < thornCands.length && placed < quota; k++) {
+        const [tx, ty] = thornCands[(levelNum + k) % thornCands.length];
+        if (addPeg(tx, ty, 'thorn', 999, 14, 18)) placed++;
+      }
+    }
+    if (levelNum >= 6) {
+      addPeg(195, 86, 'mushroom', 999, 18, 16);
+      if (chIdx >= 3 || isBoss) {
+        addPeg(74, 108, 'mushroom', 999, 16, 16);
+        addPeg(316, 108, 'mushroom', 999, 16, 16);
+      }
+    }
+    if (levelNum >= 21 && levelNum % 2 === 1) {
+      if (!addPeg(195, 346, 'string_refill', 1, 14, 16)) {
+        addPeg(195 + side * 62, 346, 'string_refill', 1, 14, 16);
+      }
+    }
+
+    // 5. 布置阵型数字球与辅助球（避开所有障碍与机关）
     const fIdx = (levelNum - 1) % 8;
     const balls = isBoss ? 8 : (diffWave < 0.75 ? 7 : 8);
     const baseHp = chIdx === 1
@@ -1502,66 +1765,16 @@
       else if (bombSet.has(idx)) { tp = 'bomb'; hp = 2; }
       else if (chestSet.has(idx)) { tp = 'chest'; hp = 2; }
       else if (iceSet.has(idx)) { tp = 'ice'; hp = Math.max(2, baseHp); }
-      if (isBoss && idx === Math.floor(pts.length / 2) && tp === 'normal') { hp += 2; r = 19; }
-      addPeg(x, y, tp, hp, r);
+      if (isBoss && idx === Math.floor(pts.length / 2) && tp === 'normal') { hp += 2; r = 18; }
+      addPeg(x, y, tp, hp, r, 13);
     });
 
-    if (levelNum >= 6) {
-      addPeg(195, 86, 'mushroom', 999, 19);
-      if (chIdx >= 3 || isBoss) { addPeg(74, 108, 'mushroom', 999, 17); addPeg(316, 108, 'mushroom', 999, 17); }
-    }
-    if (levelNum >= 21 && levelNum % 2 === 1) addPeg(195, 344, 'string_refill', 1, 14);
-
-    if (chIdx >= 2) {
-      const useMovingBar = (levelNum >= 31 && (chIdx === 2 || chIdx === 3 || chIdx === 6));
-      const useWindmill = (chIdx === 4 || (chIdx === 6 && localInChapter >= 10));
-      if (useWindmill) {
-        const wy = mapBoardY(215);
-        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 96, h: 10, baseAngle: 0, angle: 0, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.75 + diffWave * 0.4, phase: 0, style: 'windmill' });
-        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 96, h: 10, baseAngle: Math.PI / 2, angle: Math.PI / 2, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.75 + diffWave * 0.4, phase: 0, style: 'windmill' });
-      } else if (useMovingBar) {
-        const my = mapBoardY(326);
-        bars.push({ baseX: 195, baseY: my, x: 195, y: my, w: 76, h: 11, baseAngle: 0, angle: 0, moveAmp: 54, moveSpeed: 1.3 + diffWave * 0.7, rotSpeed: 0, phase: levelNum, style: 'stone' });
-      } else {
-        const wy = mapBoardY(326);
-        bars.push({ baseX: 102, baseY: wy, x: 102, y: wy, w: 56, h: 10, baseAngle: 0.38, angle: 0.38, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
-        bars.push({ baseX: 288, baseY: wy, x: 288, y: wy, w: 56, h: 10, baseAngle: -0.38, angle: -0.38, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
-      }
-    }
-
-    if (chIdx === 3 || chIdx === 6 || (chIdx === 5 && localInChapter >= 11)) {
-      const side = (levelNum % 2 === 0) ? -1 : 1;
-      const shapes = ['circle', 'bar', 'ring', 'square'];
-      const mainShape = shapes[(levelNum - 1) % shapes.length];
-      const cx = 195 + side * 46, cy = mapBoardY(256);
-      if (mainShape === 'circle') {
-        slowZones.push(createBeeSwarm({ shape: 'circle', x: cx, y: cy, r: 38, seed: levelNum * 11 + 1 }));
-      } else if (mainShape === 'ring') {
-        slowZones.push(createBeeSwarm({ shape: 'ring', x: cx, y: cy, outerR: 48, innerR: 22, seed: levelNum * 11 + 2 }));
-      } else if (mainShape === 'square') {
-        slowZones.push(createBeeSwarm({ shape: 'square', x: cx, y: cy, size: 68, seed: levelNum * 11 + 3 }));
-      } else {
-        slowZones.push(createBeeSwarm({ shape: 'bar', x: cx, y: cy, w: 104, h: 36, angle: side * 0.14, seed: levelNum * 11 + 4 }));
-      }
-      if (diffWave > 0.65 && chIdx === 3) {
-        const subShape = shapes[(levelNum + 1) % shapes.length];
-        const sx = 195 - side * 66, sy = mapBoardY(156);
-        if (subShape === 'circle') {
-          slowZones.push(createBeeSwarm({ shape: 'circle', x: sx, y: sy, r: 32, seed: levelNum * 17 + 5 }));
-        } else if (subShape === 'ring') {
-          slowZones.push(createBeeSwarm({ shape: 'ring', x: sx, y: sy, outerR: 40, innerR: 18, seed: levelNum * 17 + 6 }));
-        } else if (subShape === 'square') {
-          slowZones.push(createBeeSwarm({ shape: 'square', x: sx, y: sy, size: 56, seed: levelNum * 17 + 7 }));
-        } else {
-          slowZones.push(createBeeSwarm({ shape: 'bar', x: sx, y: sy, w: 86, h: 32, angle: -side * 0.12, seed: levelNum * 17 + 8 }));
-        }
-      }
-      boostGates.push({ x: 195 - side * 78, y: mapBoardY(258), r: 22 });
-    }
-    if (chIdx >= 4) portals.push({ ax: 56, ay: mapBoardY(342), bx: 195, by: mapBoardY(108), r: 17 });
-    if (chIdx === 5 || (chIdx === 6 && localInChapter >= 6)) {
-      addPeg(74, 344, 'thorn', 999, 14);
-      if (diffWave > 0.5) addPeg(316, 344, 'thorn', 999, 14);
+    // 保底：确保每关至少有 6 个可消除的数字球（在无重叠空位自动补齐）
+    let guardTries = 0;
+    while (pegs.filter(isTargetPeg).length < 6 && guardTries < 60) {
+      guardTries++;
+      const gx = 64 + rng() * 262, gy = 104 + rng() * 210;
+      addPeg(gx, gy, 'normal', Math.max(1, baseHp), 15, 13);
     }
 
     return { chapter, balls, pegs, bars, slowZones, boostGates, portals };
@@ -1680,6 +1893,7 @@
     hint.textContent = run.bombCharges > 0 ? '左下角清障弹：短按直爆 / 长按拖动选位' : '向下拖拽蓄力发射 · 空中划屏画琴弦';
     hint.style.opacity = '1';
     updatePlayHUD();
+    renderGame();
   }
 
   const hasRunProp = id => run && run.props.includes(id);
@@ -1900,6 +2114,44 @@
         const b = run.balls[i];
         if (b.portalCd > 0) b.portalCd -= subDt;
         if (b.boostCd > 0) b.boostCd -= subDt;
+
+        // 彩虹传送门动画中：沿彩虹光桥飞驰，不参与常规碰撞
+        if (b.warping) {
+          const w = b.warping;
+          w.t += subDt / w.duration;
+          const pt = w.portal;
+          if (w.t < 0.18) {
+            const p = w.t / 0.18;
+            b.x = w.startX + (pt.ax - w.startX) * p;
+            b.y = w.startY + (pt.ay - w.startY) * p;
+          } else if (w.t < 0.84) {
+            const u = (w.t - 0.18) / 0.66;
+            const m = 1 - u;
+            b.x = m*m*pt.ax + 2*m*u*pt.cx + u*u*pt.bx;
+            b.y = m*m*pt.ay + 2*m*u*pt.cy + u*u*pt.by;
+            if (s === 0 && Math.random() < 0.72) {
+              const rCols = ['#ff5e7e', '#ff9f43', '#fde047', '#34d399', '#38bdf8', '#a855f7'];
+              addParticles(b.x, b.y, rCols[Math.floor(Math.random() * rCols.length)], 1, 2.2);
+            }
+          } else {
+            b.x = pt.bx; b.y = pt.by;
+          }
+          if (w.t >= 1) {
+            b.x = pt.bx; b.y = pt.by;
+            const launchSpd = Math.max(360, Math.min(maxBallSpeed * 0.86, w.savedSpeed * 1.12));
+            b.vx = Math.cos(pt.exitAngle) * launchSpd;
+            b.vy = Math.sin(pt.exitAngle) * launchSpd;
+            b.portalCd = 0.92;
+            b.warping = null;
+            b.expr = 'fever'; b.exprTimer = 0.45;
+            addParticles(pt.bx, pt.by, '#ec4899', 10, 4.0);
+            addParticles(pt.bx, pt.by, '#38bdf8', 8, 3.6);
+            addParticles(pt.bx, pt.by, '#fde047', 6, 3.2);
+            addFloatText(pt.bx, pt.by - 18, '彩虹传送!', '#9333ea');
+          }
+          continue;
+        }
+
         b.inSlow = false;
         for (const sz of run.slowZones) {
           if (isBallInSlowZone(b, sz)) {
@@ -1914,19 +2166,45 @@
         if (spd > maxBallSpeed) { b.vx = (b.vx / spd) * maxBallSpeed; b.vy = (b.vy / spd) * maxBallSpeed; }
         b.x += b.vx * subDt; b.y += b.vy * subDt;
 
-        for (const bg of run.boostGates) {
-          if (b.boostCd <= 0 && Math.hypot(b.x - bg.x, b.y - bg.y) < bg.r + b.r * 0.6) {
-            b.boostCd = 0.55; const curS = Math.hypot(b.vx, b.vy) || 1, targetS = Math.min(maxBallSpeed, Math.max(660, curS * 1.45));
-            b.vx = (b.vx / curS) * targetS; b.vy = (b.vy / curS) * targetS - 110;
-            playBoostWhoosh(); addParticles(bg.x, bg.y, '#38bdf8', 14, 4.0); addFloatText(bg.x, bg.y - 20, '加速!', '#0284c7');
+        // 流动的风：沿风带局部切线方向持续加速与强力助推
+        for (const ws of run.boostGates) {
+          if (!ws.pts || ws.pts.length === 0) continue;
+          let bestPt = null, bestD = Infinity;
+          for (let k = 0; k < ws.pts.length; k++) {
+            const d = Math.hypot(b.x - ws.pts[k].x, b.y - ws.pts[k].y);
+            if (d < bestD) { bestD = d; bestPt = ws.pts[k]; }
+          }
+          if (bestPt && bestD < ws.halfWidth + b.r * 0.48) {
+            b.vx += bestPt.tx * 1750 * subDt;
+            b.vy += bestPt.ty * 1750 * subDt;
+            if (b.boostCd <= 0) {
+              b.boostCd = 0.52;
+              const curS = Math.hypot(b.vx, b.vy) || 1;
+              const targetS = Math.min(maxBallSpeed, Math.max(580, curS * (ws.strength || 1.48)));
+              b.vx = b.vx * 0.35 + bestPt.tx * targetS * 0.85;
+              b.vy = b.vy * 0.35 + bestPt.ty * targetS * 0.85;
+              playBoostWhoosh();
+              addParticles(b.x, b.y, '#38bdf8', 12, 3.8);
+              addParticles(b.x, b.y, '#e0f2fe', 6, 3.0);
+              addFloatText(b.x, b.y - 18, '顺风加速!', '#0284c7');
+            }
           }
         }
         for (const pt of run.portals) {
-          if (b.portalCd <= 0 && Math.hypot(b.x - pt.ax, b.y - pt.ay) < pt.r + b.r * 0.5) {
-            b.portalCd = 0.85; b.x = pt.bx; b.y = pt.by; b.vx = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 140); b.vy = 260;
-            playPortalWarp(); addParticles(pt.ax, pt.ay, '#a855f7', 12, 3.6); addParticles(pt.bx, pt.by, '#ec4899', 16, 4.2); addFloatText(pt.bx, pt.by - 18, '传送!', '#9333ea');
+          if (b.portalCd <= 0 && Math.hypot(b.x - pt.ax, b.y - pt.ay) < pt.r + b.r * 0.52) {
+            b.warping = {
+              portal: pt, t: 0, duration: 0.30,
+              startX: b.x, startY: b.y,
+              savedSpeed: Math.max(320, Math.hypot(b.vx, b.vy))
+            };
+            b.vx = 0; b.vy = 0;
+            playPortalWarp();
+            addParticles(pt.ax, pt.ay, '#a855f7', 10, 3.4);
+            addParticles(pt.ax, pt.ay, '#fde047', 6, 2.8);
+            break;
           }
         }
+        if (b.warping) continue;
         if (b.x - b.r < 10) { b.x = 10 + b.r; b.vx = Math.abs(b.vx) * 0.90; b.tiltVel += 0.18; }
         else if (b.x + b.r > W - 10) { b.x = W - 10 - b.r; b.vx = -Math.abs(b.vx) * 0.90; b.tiltVel -= 0.18; }
         if (b.y - b.r < TOP_WALL) { b.y = TOP_WALL + b.r; b.vy = Math.abs(b.vy) * 0.88; }
@@ -2279,7 +2557,144 @@
     ctx.restore();
   }
 
+  function drawWindStream(ctx, ws, t) {
+    if (!ws || !ws.pts || ws.pts.length < 2) return;
+    ctx.save();
+    const pts = ws.pts;
+    // 1. 柔和半透明气流底带
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(56,189,248,0.16)';
+    ctx.lineWidth = ws.halfWidth * 1.9;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+
+    // 2. 多股流动风丝（随时间沿加速方向流动）
+    const lanes = [-0.62, -0.22, 0.22, 0.62];
+    for (let l = 0; l < lanes.length; l++) {
+      const off = lanes[l] * ws.halfWidth;
+      ctx.strokeStyle = l % 2 === 0 ? 'rgba(14,165,233,0.58)' : 'rgba(255,255,255,0.78)';
+      ctx.lineWidth = l % 2 === 0 ? 2.1 : 1.5;
+      ctx.setLineDash([16, 14]);
+      ctx.lineDashOffset = -t * (58 + l * 10) - (ws.seed || 0) * 5;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const wave = Math.sin(p.u * 8 - t * 6.5 + l * 1.7) * 2.2;
+        const wx = p.x + p.nx * (off + wave);
+        const wy = p.y + p.ny * (off + wave);
+        if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // 3. 沿风向滑行的极简流风箭头与微光风尘
+    for (let k = 0; k < 3; k++) {
+      const u = ((t * 0.72 + k / 3 + ((ws.seed || 0) % 7) * 0.11) % 1);
+      const idx = Math.min(pts.length - 1, Math.floor(u * (pts.length - 1)));
+      const p = pts[idx];
+      const ang = Math.atan2(p.ty, p.tx);
+      const alpha = Math.sin(u * Math.PI);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.globalAlpha = Math.max(0, alpha * 0.85);
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-4, -4.2); ctx.lineTo(2.5, 0); ctx.lineTo(-4, 4.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawRainbowPortal(ctx, pt, t) {
+    if (!pt) return;
+    ctx.save();
+    // 1. 流动的六色弯曲彩虹光桥
+    const bands = ['#ff5e7e', '#ff9f43', '#fde047', '#34d399', '#38bdf8', '#a855f7'];
+    const steps = 26;
+    const evalCurve = (u) => {
+      const m = 1 - u;
+      return {
+        x: m*m*pt.ax + 2*m*u*pt.cx + u*u*pt.bx,
+        y: m*m*pt.ay + 2*m*u*pt.cy + u*u*pt.by
+      };
+    };
+    const curvePts = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const p = evalCurve(u);
+      const p0 = evalCurve(Math.max(0, u - 0.02)), p1 = evalCurve(Math.min(1, u + 0.02));
+      const dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy) || 1;
+      curvePts.push({ x: p.x, y: p.y, nx: -dy / len, ny: dx / len, u });
+    }
+
+    ctx.lineCap = 'round';
+    // 柔光外晕
+    ctx.strokeStyle = 'rgba(232,121,249,0.16)';
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    curvePts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+
+    // 六道流动彩虹丝带
+    for (let b = 0; b < bands.length; b++) {
+      const lat = (b - 2.5) * 2.1;
+      ctx.strokeStyle = bands[b];
+      ctx.globalAlpha = 0.56;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([22, 10]);
+      ctx.lineDashOffset = -t * 54 - b * 4;
+      ctx.beginPath();
+      for (let i = 0; i < curvePts.length; i++) {
+        const p = curvePts[i];
+        const shimmer = Math.sin(p.u * 7 - t * 5 + b * 0.6) * 1.1;
+        const rx = p.x + p.nx * (lat + shimmer);
+        const ry = p.y + p.ny * (lat + shimmer);
+        if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    // 沿彩虹桥从入口流向出口的流光星珠
+    for (let k = 0; k < 4; k++) {
+      const u = (t * 0.68 + k * 0.25) % 1;
+      const p = evalCurve(u);
+      const col = bands[Math.floor((t * 6 + k) % bands.length)];
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = col; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+
+    // 2. 入口 & 出口旋涡光环（彩色虹环 + 简洁进/出标识）
+    [[pt.ax, pt.ay, '#9333ea', '#38bdf8', '进', 1], [pt.bx, pt.by, '#ec4899', '#fde047', '出', -1]].forEach(([px, py, c1, c2, lbl, dir]) => {
+      ctx.save(); ctx.translate(px, py);
+      const rg = ctx.createRadialGradient(0, 0, 2, 0, 0, pt.r + 5);
+      rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.55, c1 + '55'); rg.addColorStop(1, c2 + '00');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, pt.r + 5, 0, Math.PI * 2); ctx.fill();
+      for (let s = 0; s < 6; s++) {
+        const a0 = t * 2.8 * dir + (s / 6) * Math.PI * 2;
+        ctx.strokeStyle = bands[s]; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(0, 0, pt.r, a0, a0 + Math.PI / 3.4); ctx.stroke();
+      }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, -t * 4 * dir, -t * 4 * dir + Math.PI * 1.35); ctx.stroke();
+      ctx.fillStyle = c1; ctx.font = '900 10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, 0, 1);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
   function renderGame() {
+    ctx.setTransform(CANVAS_DPR, 0, 0, CANVAS_DPR, 0, 0);
     ctx.save();
     if (run && run.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * run.shakeIntensity * 2, (Math.random() - 0.5) * run.shakeIntensity * 2);
     ctx.clearRect(0, 0, W, H);
@@ -2299,24 +2714,11 @@
     for (const sz of run.slowZones) {
       drawBeeSwarm(ctx, sz, globalTime);
     }
-    for (const bg of run.boostGates) {
-      ctx.save(); ctx.translate(bg.x, bg.y); ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, bg.r, 0, Math.PI*2); ctx.stroke();
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, bg.r - 5, globalTime*4, globalTime*4 + Math.PI*1.4); ctx.stroke();
-      ctx.fillStyle = 'rgba(186,230,253,0.45)'; ctx.beginPath(); ctx.arc(0, 0, bg.r - 3, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(0, -2.5); ctx.lineTo(6, 4); ctx.moveTo(-4.5, -1); ctx.lineTo(0, -6); ctx.lineTo(4.5, -1); ctx.stroke();
-      ctx.restore();
+    for (const ws of run.boostGates) {
+      drawWindStream(ctx, ws, globalTime);
     }
     for (const pt of run.portals) {
-      ctx.save(); ctx.strokeStyle = 'rgba(168,85,247,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
-      ctx.beginPath(); ctx.moveTo(pt.ax, pt.ay); ctx.lineTo(pt.bx, pt.by); ctx.stroke(); ctx.setLineDash([]);
-      [[pt.ax, pt.ay, '#9333ea', '进'], [pt.bx, pt.by, '#ec4899', '出']].forEach(([px, py, col, lbl]) => {
-        ctx.save(); ctx.translate(px, py); ctx.fillStyle = col + '33'; ctx.beginPath(); ctx.arc(0, 0, pt.r + 3, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, pt.r, globalTime*3, globalTime*3 + Math.PI*1.65); ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, -globalTime*4, -globalTime*4 + Math.PI*1.3); ctx.stroke();
-        ctx.fillStyle = col; ctx.font = '900 10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, 0, 1); ctx.restore();
-      });
-      ctx.restore();
+      drawRainbowPortal(ctx, pt, globalTime);
     }
     for (const bar of run.bars) {
       ctx.save(); ctx.translate(bar.x, bar.y); ctx.rotate(bar.angle);
@@ -2420,6 +2822,38 @@
     }
     const isRainbowPet = isSsrPetMax(run.pet.id);
     for (const b of run.balls) {
+      if (b.warping) {
+        const w = b.warping;
+        ctx.save();
+        if (w.t < 0.18) {
+          // 入口旋涡收缩吸入
+          const sc = Math.max(0.18, 1 - (w.t / 0.18) * 0.82);
+          ctx.translate(b.x, b.y); ctx.rotate(w.t * 16); ctx.scale(sc, sc);
+          drawCrystalOrb(ctx, 0, 0, b.r, run.pet, { tilt: 0, expr: 'fever', time: globalTime, shake: 1.4, isClone: b.isClone });
+        } else if (w.t < 0.84) {
+          // 沿彩虹光桥飞驰的七彩光球彗星
+          const hue = (globalTime * 520) % 360;
+          const gr = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r * 1.15);
+          gr.addColorStop(0, '#ffffff');
+          gr.addColorStop(0.45, `hsla(${hue}, 98%, 64%, 0.92)`);
+          gr.addColorStop(1, `hsla(${(hue + 90) % 360}, 95%, 60%, 0)`);
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(4, b.r * 0.36), 0, Math.PI * 2); ctx.fill();
+        } else {
+          // 出口弹性膨胀弹出 + 彩虹波纹环
+          const p = (w.t - 0.84) / 0.16;
+          const sc = 0.25 + p * 0.85;
+          ctx.strokeStyle = `hsla(${(globalTime * 420) % 360}, 95%, 62%, ${1 - p})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.7 + p * 1.5), 0, Math.PI * 2); ctx.stroke();
+          ctx.translate(b.x, b.y); ctx.scale(sc, sc);
+          drawCrystalOrb(ctx, 0, 0, b.r, run.pet, { tilt: 0, expr: 'fever', time: globalTime, shake: 1.3, isClone: b.isClone });
+        }
+        ctx.restore();
+        continue;
+      }
       if (b.trail.length > 1) {
         if (isRainbowPet) {
           // 满星 SSR 专属：炫彩七色流光渐变丝带拖尾
@@ -2879,7 +3313,7 @@
     if (screen === 'gacha') { syncOutGameUI(); resetGachaStage(); }
     if (screen === 'vault') switchVaultTab(vaultTab);
     if (screen === 'codex') buildCodex();
-    if (screen === 'play') requestAnimationFrame(resizePlayCanvas);
+    if (screen === 'play') resizePlayCanvas();
   }
 
   document.querySelectorAll('[data-nav]').forEach(btn => btn.onclick = () => navigate(btn.dataset.nav));
@@ -3118,51 +3552,55 @@
 
   let lastTs = performance.now();
   function mainLoop(ts) {
-    const dt = Math.min(0.033, (ts - lastTs) / 1000); lastTs = ts; globalTime += dt;
-    if (activeScreen === 'splash') {
-      renderSplashAnimation(globalTime);
-      updateSplashLoader(dt);
-    } else if (activeScreen === 'home') {
-      const eqPet = getPet(save.equippedPet);
-      homeMiniCtx.clearRect(0, 0, 32, 32);
-      drawCrystalOrb(homeMiniCtx, 16, 16, 13, eqPet, { time: globalTime });
-      homeAvatarCtx.clearRect(0, 0, 32, 32);
-      drawCrystalOrb(homeAvatarCtx, 16, 16, 13, eqPet, { time: globalTime });
-
-      if (!document.getElementById('modal-profile').classList.contains('hidden')) {
-        profilePetCtx.clearRect(0, 0, 96, 96);
-        drawCrystalOrb(profilePetCtx, 48, 48, 36, eqPet, { time: globalTime, tilt: Math.sin(globalTime * 2.6) * 0.1, shake: isSsrPetMax(eqPet.id) ? 1.1 : 0.4, expr: isSsrPetMax(eqPet.id) ? 'fever' : 'idle' });
-        profileLauncherCtx.clearRect(0, 0, 60, 60);
-        drawLauncher(profileLauncherCtx, 30, 36, getLauncher(save.equippedLauncher), { time: globalTime, compress: (Math.sin(globalTime * 3) + 1) * 0.3, scale: 0.68 });
-      }
-    } else if (activeScreen === 'play') {
-      stepPhysics(dt); renderGame();
-    } else if (activeScreen === 'gacha') {
-      packPrevCtx.clearRect(0, 0, 112, 112);
-      if (gachaPool === 'pet') drawCrystalOrb(packPrevCtx, 56, 56, 43, PETS[Math.floor(globalTime/2.2)%PETS.length], { time: globalTime, shake: 0.6 });
-      else drawLauncher(packPrevCtx, 56, 66, LAUNCHERS[Math.floor(globalTime/2.2)%LAUNCHERS.length], { time: globalTime, compress: (Math.sin(globalTime*3)+1)*0.35, scale: 1.2 });
-      if (lastPulled && !document.getElementById('gacha-result-stage').classList.contains('hidden')) {
-        resItemCtx.clearRect(0, 0, 184, 184);
-        if (lastPulled.type === 'pet') drawCrystalOrb(resItemCtx, 92, 92, 66, lastPulled.item, { time: globalTime, tilt: Math.sin(globalTime*3)*0.14, shake: 0.9, expr: lastPulled.item.rarity === 'SSR' ? 'fever' : 'idle' });
-        else drawLauncher(resItemCtx, 92, 112, lastPulled.item, { time: globalTime, compress: (Math.sin(globalTime*3.5)+1)*0.4, scale: 1.9 });
-      }
-    } else if (activeScreen === 'vault') {
-      if (vaultTab === 'pets') {
-        PETS.forEach(pet => {
-          const entry = shelfCanvases.get(pet.id); if (!entry) return;
-          entry.shake = Math.max(0, entry.shake - dt*1.4); entry.tilt *= Math.pow(0.08, dt);
-          entry.ctx.clearRect(0, 0, 104, 104);
-          drawCrystalOrb(entry.ctx, 52, 50, 36, pet, { time: globalTime + pet.id.length, shake: entry.shake, tilt: entry.tilt, locked: !save.ownedPets[pet.id], expr: entry.shake > 0.6 ? 'hit' : 'idle' });
-        });
-      } else if (vaultTab === 'launchers') {
-        LAUNCHERS.forEach(l => {
-          const c = launcherCanvases.get(l.id); if (!c) return;
-          c.clearRect(0, 0, 72, 72);
-          drawLauncher(c, 36, 44, l, { time: globalTime, compress: (Math.sin(globalTime*2.8 + l.id.length)+1)*0.3, scale: 0.85, locked: !save.ownedLaunchers[l.id] });
-        });
-      }
-    }
     requestAnimationFrame(mainLoop);
+    try {
+      const dt = Math.min(0.033, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts; globalTime += dt;
+      if (activeScreen === 'splash') {
+        renderSplashAnimation(globalTime);
+        updateSplashLoader(dt);
+      } else if (activeScreen === 'home') {
+        const eqPet = getPet(save.equippedPet);
+        homeMiniCtx.clearRect(0, 0, 32, 32);
+        drawCrystalOrb(homeMiniCtx, 16, 16, 13, eqPet, { time: globalTime });
+        homeAvatarCtx.clearRect(0, 0, 32, 32);
+        drawCrystalOrb(homeAvatarCtx, 16, 16, 13, eqPet, { time: globalTime });
+
+        if (!document.getElementById('modal-profile').classList.contains('hidden')) {
+          profilePetCtx.clearRect(0, 0, 96, 96);
+          drawCrystalOrb(profilePetCtx, 48, 48, 36, eqPet, { time: globalTime, tilt: Math.sin(globalTime * 2.6) * 0.1, shake: isSsrPetMax(eqPet.id) ? 1.1 : 0.4, expr: isSsrPetMax(eqPet.id) ? 'fever' : 'idle' });
+          profileLauncherCtx.clearRect(0, 0, 60, 60);
+          drawLauncher(profileLauncherCtx, 30, 36, getLauncher(save.equippedLauncher), { time: globalTime, compress: (Math.sin(globalTime * 3) + 1) * 0.3, scale: 0.68 });
+        }
+      } else if (activeScreen === 'play') {
+        stepPhysics(dt); renderGame();
+      } else if (activeScreen === 'gacha') {
+        packPrevCtx.clearRect(0, 0, 112, 112);
+        if (gachaPool === 'pet') drawCrystalOrb(packPrevCtx, 56, 56, 43, PETS[Math.floor(globalTime/2.2)%PETS.length], { time: globalTime, shake: 0.6 });
+        else drawLauncher(packPrevCtx, 56, 66, LAUNCHERS[Math.floor(globalTime/2.2)%LAUNCHERS.length], { time: globalTime, compress: (Math.sin(globalTime*3)+1)*0.35, scale: 1.2 });
+        if (lastPulled && !document.getElementById('gacha-result-stage').classList.contains('hidden')) {
+          resItemCtx.clearRect(0, 0, 184, 184);
+          if (lastPulled.type === 'pet') drawCrystalOrb(resItemCtx, 92, 92, 66, lastPulled.item, { time: globalTime, tilt: Math.sin(globalTime*3)*0.14, shake: 0.9, expr: lastPulled.item.rarity === 'SSR' ? 'fever' : 'idle' });
+          else drawLauncher(resItemCtx, 92, 112, lastPulled.item, { time: globalTime, compress: (Math.sin(globalTime*3.5)+1)*0.4, scale: 1.9 });
+        }
+      } else if (activeScreen === 'vault') {
+        if (vaultTab === 'pets') {
+          PETS.forEach(pet => {
+            const entry = shelfCanvases.get(pet.id); if (!entry) return;
+            entry.shake = Math.max(0, entry.shake - dt*1.4); entry.tilt *= Math.pow(0.08, dt);
+            entry.ctx.clearRect(0, 0, 104, 104);
+            drawCrystalOrb(entry.ctx, 52, 50, 36, pet, { time: globalTime + pet.id.length, shake: entry.shake, tilt: entry.tilt, locked: !save.ownedPets[pet.id], expr: entry.shake > 0.6 ? 'hit' : 'idle' });
+          });
+        } else if (vaultTab === 'launchers') {
+          LAUNCHERS.forEach(l => {
+            const c = launcherCanvases.get(l.id); if (!c) return;
+            c.clearRect(0, 0, 72, 72);
+            drawLauncher(c, 36, 44, l, { time: globalTime, compress: (Math.sin(globalTime*2.8 + l.id.length)+1)*0.3, scale: 0.85, locked: !save.ownedLaunchers[l.id] });
+          });
+        }
+      }
+    } catch (err) {
+      console.error('[CrystalChime mainLoop]', err);
+    }
   }
 
   // 从启动加载界面开始
