@@ -138,22 +138,26 @@
       <div class="absolute inset-x-0 bottom-0 h-44 pointer-events-none"
            style="background: linear-gradient(180deg, rgba(48,26,10,0) 0%, rgba(48,26,10,0.42) 100%);"></div>
 
-      <!-- 顶部栏（新增日常随时可点的「🎓 教程」图标按钮） -->
-      <div class="relative z-10 px-3.5 safe-top flex items-center justify-between gap-1.5">
-        <div class="flex items-center gap-1.5">
-          <div class="pill-resource px-3 py-1 flex items-center gap-1.5 text-xs font-extrabold">
-            <span class="text-amber-300 text-sm">✦</span>
+      <!-- 顶部栏（个人名片入口 + 资源 + 地图 + 教程/音画） -->
+      <div class="relative z-10 px-3 safe-top flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btn-open-profile" class="candy-btn btn-wood pl-1 pr-2.5 py-0.5 text-xs max-w-[118px]" data-sfx="ui" title="个人名片">
+            <canvas id="home-avatar-canvas" width="32" height="32" class="w-6 h-6 rounded-full shrink-0"></canvas>
+            <span id="home-player-name" class="truncate text-[11px] font-black">花园玩家</span>
+          </button>
+          <div class="pill-resource px-2.5 py-1 flex items-center gap-1 text-xs font-extrabold shrink-0">
+            <span class="text-amber-300 text-xs">✦</span>
             <span id="home-stardust" class="tabular-nums">200</span>
           </div>
-          <button id="btn-open-map" class="candy-btn btn-amber px-2.5 py-1 text-xs" data-sfx="ui">
+          <button id="btn-open-map" class="candy-btn btn-amber px-2 py-1 text-[11px] shrink-0" data-sfx="ui">
             <span>🗺️</span>
             <span id="home-maxlevel">1/120</span>
           </button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-open-tutorial" class="candy-btn btn-sky w-9 h-9 text-sm" data-sfx="ui" title="玩法教程">🎓</button>
-          <button id="btn-home-bgm" class="candy-btn btn-wood w-9 h-9 text-sm" data-sfx="ui" title="背景音乐">🎵</button>
-          <button id="btn-home-sfx" class="candy-btn btn-wood w-9 h-9 text-sm" data-sfx="ui" title="音效">🔊</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-open-tutorial" class="candy-btn btn-sky w-8 h-8 text-xs" data-sfx="ui" title="玩法教程">🎓</button>
+          <button id="btn-home-bgm" class="candy-btn btn-wood w-8 h-8 text-xs" data-sfx="ui" title="背景音乐">🎵</button>
+          <button id="btn-home-sfx" class="candy-btn btn-wood w-8 h-8 text-xs" data-sfx="ui" title="音效">🔊</button>
         </div>
       </div>
 
@@ -499,6 +503,92 @@
       <div id="codex-scroll" class="flex-1 overflow-y-auto min-h-0 px-3.5 py-3 safe-bottom space-y-4"></div>
     </section>
 
+    <!-- 个人名片系统弹窗 -->
+    <div id="modal-profile" class="hidden absolute inset-0 bg-amber-950/60 z-40 flex items-center justify-center p-3.5">
+      <div class="garden-card w-full max-w-[368px] p-4 pop-bounce max-h-[90dvh] flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-base font-black text-amber-950">🪪 个人名片</h3>
+          <button id="btn-profile-close" class="candy-btn btn-wood w-8 h-8 text-xs shrink-0" data-sfx="back">✕</button>
+        </div>
+
+        <!-- 精致名片卡面展示 -->
+        <div class="rounded-2xl p-3.5 relative overflow-hidden border-2 border-amber-300 shadow-inner mb-3"
+             style="background: linear-gradient(135deg, #fff9ec 0%, #ffe8f3 55%, #e6f6ff 100%);">
+          <div class="flex items-center gap-3">
+            <!-- 动态水晶球头像 -->
+            <div class="relative w-18 h-18 rounded-2xl bg-white/85 border-2 border-amber-300 flex items-center justify-center shrink-0 shadow" style="width:72px;height:72px;">
+              <canvas id="profile-pet-canvas" width="96" height="96" class="w-16 h-16"></canvas>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <input id="profile-name-input" type="text" maxlength="10" value="花园玩家"
+                       class="w-full min-w-0 bg-white/85 border border-amber-300 rounded-lg px-2 py-0.5 text-sm font-black text-amber-950 focus:outline-none focus:border-pink-400" />
+                <span class="text-[10px] font-extrabold text-amber-700/75 shrink-0" id="profile-uid">#10001</span>
+              </div>
+              <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                <span id="profile-title-badge" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[10px] font-black shadow-sm">🌸 花园萌新</span>
+                <span id="profile-ssr-badge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-500 via-pink-500 to-amber-400 text-white text-[10px] font-black">🌈 满星炫彩</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 展示装备条（实时渲染萌宠特权 + 发射器发光预览） -->
+          <div class="mt-3 pt-2.5 border-t border-amber-200/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-sky-100/90 border border-sky-200 flex items-center justify-center shrink-0">
+                <canvas id="profile-launcher-canvas" width="60" height="60" class="w-11 h-11"></canvas>
+              </div>
+              <div class="min-w-0 leading-tight">
+                <div class="text-[11px] font-black text-amber-950 truncate" id="profile-equip-pet">豆豆 ★1</div>
+                <div class="text-[10px] font-bold text-amber-800/80 truncate" id="profile-equip-launcher">橡木弹簧炮 ★1</div>
+              </div>
+            </div>
+            <button id="btn-profile-poster" class="candy-btn btn-pink px-3 py-1.5 text-[11px] shrink-0" data-sfx="ui">📸 分享名片</button>
+          </div>
+        </div>
+
+        <!-- 4 宫格战绩数据 -->
+        <div class="grid grid-cols-4 gap-1.5 mb-3 text-center">
+          <div class="rounded-xl bg-white/90 border border-amber-200 py-1.5 px-1">
+            <div class="text-[9px] font-bold text-amber-800/75">最高关卡</div>
+            <div class="text-xs font-black text-emerald-600 tabular-nums" id="stat-maxlvl">1</div>
+          </div>
+          <div class="rounded-xl bg-white/90 border border-amber-200 py-1.5 px-1">
+            <div class="text-[9px] font-bold text-amber-800/75">累计星星</div>
+            <div class="text-xs font-black text-amber-600 tabular-nums" id="stat-stars">0</div>
+          </div>
+          <div class="rounded-xl bg-white/90 border border-amber-200 py-1.5 px-1">
+            <div class="text-[9px] font-bold text-amber-800/75">萌宠图鉴</div>
+            <div class="text-xs font-black text-pink-600 tabular-nums" id="stat-pets">1/8</div>
+          </div>
+          <div class="rounded-xl bg-white/90 border border-amber-200 py-1.5 px-1">
+            <div class="text-[9px] font-bold text-amber-800/75">发射器</div>
+            <div class="text-xs font-black text-sky-600 tabular-nums" id="stat-launchers">1/5</div>
+          </div>
+        </div>
+
+        <!-- 称号切换列表 -->
+        <div class="text-[11px] font-black text-amber-950 mb-1.5">🏅 佩戴称号</div>
+        <div id="profile-title-list" class="grid grid-cols-2 gap-1.5 overflow-y-auto max-h-[126px] pr-0.5 mb-2.5"></div>
+
+        <!-- 试玩快捷体验满星 SSR 特效按钮（开启全关试玩时可见，方便验收炫彩拖尾与发光炮） -->
+        <button id="btn-demo-max-ssr" class="hidden candy-btn btn-amber w-full py-2 text-xs" data-sfx="start">
+          ✨ 试玩体验：一键解锁满星 SSR 炫彩拖尾 & 发光发射器
+        </button>
+      </div>
+    </div>
+
+    <!-- 名片分享图预览弹窗 -->
+    <div id="modal-card-poster" class="hidden absolute inset-0 bg-amber-950/70 z-50 flex items-center justify-center p-5">
+      <div class="garden-card w-full max-w-[320px] p-4 text-center pop-bounce">
+        <img id="poster-img" alt="个人名片海报" class="w-full rounded-2xl border-2 border-amber-300 shadow-md mb-3" />
+        <div class="flex gap-2">
+          <a id="btn-poster-download" download="crystal-chime-card.png" class="candy-btn btn-green flex-1 py-2 text-xs no-underline">保存名片 ⬇</a>
+          <button id="btn-poster-close" class="candy-btn btn-wood flex-1 py-2 text-xs" data-sfx="back">关闭</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 全局物品说明小窗 -->
     <div id="modal-item-tip" class="hidden absolute inset-0 bg-amber-950/55 z-50 flex items-center justify-center p-6">
       <div class="garden-card w-full max-w-[290px] p-5 text-center pop-bounce">
@@ -595,8 +685,18 @@
   };
 
   // =========================================================
-  // 2. 存档（自动兼容历史进度 + 教程完成状态）
+  // 2. 存档（自动兼容历史进度 + 教程完成状态 + 个人名片 + 满星判定）
   // =========================================================
+  const MAX_STAR = 5;
+  const PROFILE_TITLES = [
+    { id: 'newbie',    label: '🌸 花园萌新', check: () => true, desc: '默认解锁' },
+    { id: 'graduate',  label: '🎓 弹珠学徒', check: s => !!s.tutorialDone, desc: '完成新手教程' },
+    { id: 'explorer',  label: '🗺️ 秘境旅人', check: s => s.maxLevel >= 21, desc: '抵达第 21 关' },
+    { id: 'collector', label: '🧸 萌宠达人', check: s => Object.keys(s.ownedPets).length >= 5, desc: '拥有 5 只萌宠' },
+    { id: 'ssr_max',   label: '🌈 满星传奇', check: s => PETS.some(p => p.rarity === 'SSR' && (s.ownedPets[p.id] || 0) >= MAX_STAR) || LAUNCHERS.some(l => l.rarity === 'SSR' && (s.ownedLaunchers[l.id] || 0) >= MAX_STAR), desc: '任一 SSR 达满星' },
+    { id: 'master120', label: '👑 星境大师', check: s => s.maxLevel >= 101, desc: '抵达第 101 关' }
+  ];
+
   const STORAGE_KEY = 'crystal_chime_v4_save';
   let save = {
     stardust: 200,
@@ -611,7 +711,8 @@
     ownedLaunchers: { wood: 1 },
     propInventory: { twin_start: 1, start_bomb: 1 },
     levelBestScore: {},
-    levelStars: {}
+    levelStars: {},
+    profile: { name: '花园玩家', uid: Math.floor(10000 + Math.random() * 89999), titleId: 'newbie' }
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('crystal_chime_v3_save');
@@ -623,7 +724,8 @@
         ownedLaunchers: { wood: 1, ...(p.ownedLaunchers || {}) },
         propInventory: { ...(p.propInventory || {}) },
         levelBestScore: { ...(p.levelBestScore || {}) },
-        levelStars: { ...(p.levelStars || {}) }
+        levelStars: { ...(p.levelStars || {}) },
+        profile: { ...save.profile, ...(p.profile || {}) }
       };
     }
   } catch (e) {}
@@ -635,6 +737,8 @@
   const getPet = id => PETS.find(p => p.id === id) || PETS[0];
   const getLauncher = id => LAUNCHERS.find(l => l.id === id) || LAUNCHERS[0];
   const getChapter = lvl => CHAPTERS[Math.min(5, Math.floor((lvl - 1) / 20))];
+  const isSsrPetMax = id => { const p = getPet(id); return p.rarity === 'SSR' && (save.ownedPets[id] || 0) >= MAX_STAR; };
+  const isSsrLauncherMax = id => { const l = getLauncher(id); return l.rarity === 'SSR' && (save.ownedLaunchers[id] || 0) >= MAX_STAR; };
   function getUnlockedSlotsCount(forLevel) {
     const refLevel = save.sandboxAll ? Math.max(save.maxLevel, forLevel) : save.maxLevel;
     if (refLevel >= 101) return 3;
@@ -950,19 +1054,62 @@
     ctx.lineWidth = pet.rarity === 'SSR' && !locked ? 2.4 : 1.8;
     ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, Math.PI*2); ctx.stroke();
     if (pet.rarity === 'SSR' && !locked && !isClone) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 0, r + 2.2, time*2, time*2 + 1.3); ctx.stroke();
+      if (isSsrPetMax(pet.id)) {
+        // SSR 满星专属：七彩流光外环
+        for (let k = 0; k < 6; k++) {
+          const a0 = time * 2.4 + (k / 6) * Math.PI * 2;
+          ctx.strokeStyle = `hsl(${(time * 160 + k * 60) % 360}, 95%, 65%)`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, 0, r + 2.8, a0, a0 + Math.PI / 3.4); ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, r + 2.2, time*2, time*2 + 1.3); ctx.stroke();
+      }
     }
     ctx.restore();
   }
 
   function drawLauncher(ctx, x, y, launcher, opts = {}) {
     const { angle = -Math.PI/2, compress = 0, recoil = 0, scale = 1, time = 0, locked = false } = opts;
+    const isMaxGlow = !locked && isSsrLauncherMax(launcher.id);
     ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
     if (locked) { ctx.filter = 'grayscale(0.9) brightness(0.65)'; ctx.globalAlpha = 0.7; }
+
+    // SSR 发射器满星（★5）专属圣辉发光效果！
+    if (isMaxGlow) {
+      const pulse = 1 + Math.sin(time * 5.2) * 0.12 + compress * 0.25;
+      const hue = (time * 85) % 360;
+      const aura = ctx.createRadialGradient(0, 2, 10, 0, 2, 46 * pulse);
+      aura.addColorStop(0, `hsla(${hue}, 100%, 72%, 0.72)`);
+      aura.addColorStop(0.55, `hsla(${(hue + 55) % 360}, 95%, 65%, 0.36)`);
+      aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(0, 2, 46 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      // 双层旋转星辉光环
+      ctx.strokeStyle = `hsla(${hue}, 100%, 78%, 0.92)`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 4, 31, time * 2.2, time * 2.2 + Math.PI * 1.35); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 4, 35, -time * 1.7, -time * 1.7 + Math.PI * 0.9); ctx.stroke();
+
+      // 环绕闪烁星芒粒子
+      for (let i = 0; i < 6; i++) {
+        const a = time * 1.8 + (i / 6) * Math.PI * 2;
+        const dist = 33 + Math.sin(time * 4 + i) * 4;
+        const sx = Math.cos(a) * dist, sy = 2 + Math.sin(a) * dist;
+        ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, 2.2 + Math.sin(time * 7 + i) * 0.9, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowColor = `hsl(${hue}, 100%, 68%)`;
+      ctx.shadowBlur = 16;
+    }
+
     ctx.fillStyle = launcher.darkColor; ctx.beginPath(); ctx.arc(0, 8, 28, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = launcher.bodyColor; ctx.beginPath(); ctx.arc(0, 4, 24, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = isMaxGlow ? '#fef08a' : '#ffffff'; ctx.lineWidth = isMaxGlow ? 2.8 : 2; ctx.stroke();
     ctx.rotate(angle + Math.PI/2);
     const springLen = 30 - compress * 17 + recoil * 6, pistonY = -12 + compress * 18 - recoil * 6;
     ctx.strokeStyle = launcher.springColor; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
@@ -1737,8 +1884,14 @@
         }
       }
     }
+    const hasRainbowTrail = isSsrPetMax(run.pet.id);
     for (const b of run.balls) {
-      b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > (b.isClone ? 7 : 12)) b.trail.shift();
+      const maxTrail = hasRainbowTrail ? (b.isClone ? 13 : 20) : (b.isClone ? 7 : 12);
+      b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > maxTrail) b.trail.shift();
+      if (hasRainbowTrail && Math.random() < 0.35) {
+        const hue = (globalTime * 220 + b.x) % 360;
+        run.particles.push({ x: b.x + (Math.random()-0.5)*10, y: b.y + (Math.random()-0.5)*10, vx: (Math.random()-0.5)*0.9, vy: (Math.random()-0.5)*0.9, r: 1.8 + Math.random()*2.2, color: `hsl(${hue}, 96%, 66%)`, life: 0.34, maxLife: 0.36 });
+      }
       b.tiltVel += (-b.tilt * 18 - b.tiltVel * 4.5) * dt; b.tilt += b.tiltVel;
       if (b.exprTimer > 0) { b.exprTimer -= dt; if (b.exprTimer <= 0) b.expr = run.feverTimer > 0 ? 'fever' : 'idle'; }
       if (Math.hypot(b.vx, b.vy) < 42) { b.lowSpeedTime += dt; if (b.lowSpeedTime > 0.65) { b.vy -= 190; b.vx += (Math.random() - 0.5) * 160; b.lowSpeedTime = 0; } } else b.lowSpeedTime = 0;
@@ -2009,14 +2162,33 @@
       ctx.save(); ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(z.x1, z.y1); ctx.lineTo((z.x1+z.x2)/2+(Math.random()-0.5)*14, (z.y1+z.y2)/2+(Math.random()-0.5)*14); ctx.lineTo(z.x2, z.y2); ctx.stroke(); ctx.restore();
     }
+    const isRainbowPet = isSsrPetMax(run.pet.id);
     for (const b of run.balls) {
       if (b.trail.length > 1) {
-        for (let i = 0; i < b.trail.length; i++) {
-          const t = b.trail[i], ratio = i / b.trail.length;
-          ctx.fillStyle = b.inSlow ? '#f59e0b' : b.isFullPower ? '#f472b6' : run.pet.trailColor; ctx.globalAlpha = ratio * 0.36;
-          ctx.beginPath(); ctx.arc(t.x, t.y, b.r * ratio * 0.65, 0, Math.PI*2); ctx.fill();
+        if (isRainbowPet) {
+          // 满星 SSR 专属：炫彩七色流光渐变丝带拖尾
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let i = 1; i < b.trail.length; i++) {
+            const p0 = b.trail[i - 1], p1 = b.trail[i], ratio = i / b.trail.length;
+            const hue = (globalTime * 260 + i * 24) % 360;
+            ctx.strokeStyle = `hsla(${hue}, 98%, 62%, ${ratio * 0.72})`;
+            ctx.lineWidth = Math.max(2, b.r * ratio * 1.25);
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            if (i % 3 === 0) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${ratio * 0.9})`;
+              ctx.beginPath(); ctx.arc(p1.x, p1.y, Math.max(1.2, ratio * 3.2), 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.restore();
+        } else {
+          for (let i = 0; i < b.trail.length; i++) {
+            const t = b.trail[i], ratio = i / b.trail.length;
+            ctx.fillStyle = b.inSlow ? '#f59e0b' : b.isFullPower ? '#f472b6' : run.pet.trailColor; ctx.globalAlpha = ratio * 0.36;
+            ctx.beginPath(); ctx.arc(t.x, t.y, b.r * ratio * 0.65, 0, Math.PI*2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
         }
-        ctx.globalAlpha = 1;
       }
       drawCrystalOrb(ctx, b.x, b.y, b.r, run.pet, { tilt: b.tilt, expr: b.expr, time: globalTime, shake: Math.min(1.6, Math.hypot(b.vx, b.vy)/300), isClone: b.isClone });
     }
@@ -2247,17 +2419,18 @@
   function buildShelf() {
     const grid = document.getElementById('shelf-grid'); grid.innerHTML = ''; shelfCanvases.clear();
     PETS.forEach(pet => {
-      const unlocked = !!save.ownedPets[pet.id], isEq = save.equippedPet === pet.id, isSel = selectedShelfPetId === pet.id, st = RARITY_BADGE[pet.rarity];
+      const stars = save.ownedPets[pet.id] || 0, unlocked = stars > 0, isMax = stars >= MAX_STAR;
+      const isEq = save.equippedPet === pet.id, isSel = selectedShelfPetId === pet.id, st = RARITY_BADGE[pet.rarity];
       const card = document.createElement('button'); card.dataset.sfx = 'ui';
       card.className = `garden-card p-2 flex flex-col items-center cursor-pointer transition ${isSel ? 'ring-4 ring-pink-400' : ''}`;
       card.innerHTML = `
         <div class="w-full flex items-center justify-between text-[10px]">
           <span class="px-1.5 py-0.5 rounded-full font-extrabold ${st.bg} ${st.text}">${pet.rarity}</span>
-          ${isEq ? '<span class="text-emerald-600 font-black">出战</span>' : unlocked ? `<span class="text-amber-600 font-extrabold">★${save.ownedPets[pet.id]}</span>` : '<span class="text-amber-900/35">🔒</span>'}
+          ${isEq ? '<span class="text-emerald-600 font-black">出战</span>' : unlocked ? `<span class="${isMax ? 'text-pink-600 font-black' : 'text-amber-600 font-extrabold'}">${isMax ? '★5 MAX' : '★' + stars}</span>` : '<span class="text-amber-900/35">🔒</span>'}
         </div>
         <canvas width="104" height="104" style="width:88px;height:88px;"></canvas>
         <div class="w-full h-2 rounded-full shelf-plank -mt-1.5 mb-1"></div>
-        <div class="text-xs font-extrabold ${unlocked ? 'text-amber-950' : 'text-amber-900/40'}">${unlocked ? pet.shortName : '???'}</div>
+        <div class="text-xs font-extrabold ${unlocked ? 'text-amber-950' : 'text-amber-900/40'}">${unlocked ? (isSsrPetMax(pet.id) ? '🌈 ' + pet.shortName : pet.shortName) : '???'}</div>
       `;
       const entry = { ctx: card.querySelector('canvas').getContext('2d'), shake: 0, tilt: 0 };
       shelfCanvases.set(pet.id, entry);
@@ -2267,11 +2440,12 @@
     updateShelfSelection();
   }
   function updateShelfSelection() {
-    const pet = getPet(selectedShelfPetId), unlocked = !!save.ownedPets[pet.id], isEq = save.equippedPet === pet.id, st = RARITY_BADGE[pet.rarity];
+    const pet = getPet(selectedShelfPetId), stars = save.ownedPets[pet.id] || 0, unlocked = stars > 0, isEq = save.equippedPet === pet.id, st = RARITY_BADGE[pet.rarity];
     document.getElementById('detail-name').textContent = unlocked ? pet.name : '未解锁萌宠';
     const rb = document.getElementById('detail-rarity'); rb.className = `text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${st.bg} ${st.text}`; rb.textContent = pet.rarity;
-    document.getElementById('detail-stars').textContent = unlocked ? `★${save.ownedPets[pet.id]}` : '';
-    document.getElementById('detail-perk').textContent = unlocked ? pet.perkText : '盲盒抽取解锁';
+    document.getElementById('detail-stars').textContent = unlocked ? (stars >= MAX_STAR ? '★5 MAX' : `★${stars}/${MAX_STAR}`) : '';
+    const ssrHint = pet.rarity === 'SSR' ? (stars >= MAX_STAR ? ' · 🌈炫彩拖尾已解锁' : ' · 满5★解锁炫彩拖尾') : '';
+    document.getElementById('detail-perk').textContent = unlocked ? (pet.perkText + ssrHint) : '盲盒抽取解锁';
     const btn = document.getElementById('btn-shelf-equip');
     if (!unlocked) { btn.textContent = '抽盲盒 🎁'; btn.className = 'candy-btn btn-pink shrink-0 px-3.5 py-2 text-xs'; btn.onclick = () => { setGachaPool('pet'); navigate('gacha'); }; }
     else if (isEq) { btn.textContent = '出战中'; btn.className = 'candy-btn btn-wood shrink-0 px-3.5 py-2 text-xs opacity-85'; btn.onclick = null; }
@@ -2283,7 +2457,9 @@
   function buildLaunchers() {
     const wrap = document.getElementById('sub-launchers'); wrap.innerHTML = ''; launcherCanvases.clear();
     LAUNCHERS.forEach(l => {
-      const owned = !!save.ownedLaunchers[l.id], eq = save.equippedLauncher === l.id, st = RARITY_BADGE[l.rarity];
+      const stars = save.ownedLaunchers[l.id] || 0, owned = stars > 0, isMax = stars >= MAX_STAR;
+      const eq = save.equippedLauncher === l.id, st = RARITY_BADGE[l.rarity];
+      const ssrHint = l.rarity === 'SSR' ? (isMax ? ' · ✨圣辉发光已解锁' : ' · 满5★解锁发光') : '';
       const row = document.createElement('div');
       row.className = `garden-card p-2.5 flex items-center gap-3 ${eq ? 'ring-4 ring-emerald-400' : ''}`;
       row.innerHTML = `
@@ -2292,11 +2468,11 @@
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm font-black ${owned ? 'text-amber-950' : 'text-amber-900/50'}">${l.name}</span>
+            <span class="text-sm font-black ${owned ? 'text-amber-950' : 'text-amber-900/50'}">${isSsrLauncherMax(l.id) ? '✨ ' + l.name : l.name}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${st.bg} ${st.text}">${l.rarity}</span>
-            ${owned ? `<span class="text-[11px] font-extrabold text-amber-600">★${save.ownedLaunchers[l.id]}</span>` : ''}
+            ${owned ? `<span class="text-[11px] font-extrabold ${isMax ? 'text-pink-600' : 'text-amber-600'}">${isMax ? '★5 MAX' : '★' + stars}</span>` : ''}
           </div>
-          <div class="text-[11px] font-bold text-amber-800/80 mt-0.5">${owned ? l.desc : '发射器盲盒抽取'}</div>
+          <div class="text-[11px] font-bold text-amber-800/80 mt-0.5">${owned ? (l.desc + ssrHint) : '发射器盲盒抽取'}</div>
         </div>
         <button class="candy-btn shrink-0 px-3 py-2 text-xs"></button>
       `;
@@ -2377,8 +2553,25 @@
     const list = gachaPool === 'pet' ? PETS : LAUNCHERS;
     let pool = list.filter(x => x.rarity === rarity); if (pool.length === 0) pool = list;
     const item = pool[Math.floor(Math.random() * pool.length)]; lastPulled = { type: gachaPool, item };
-    const ownMap = gachaPool === 'pet' ? save.ownedPets : save.ownedLaunchers, isNew = !ownMap[item.id];
-    ownMap[item.id] = (ownMap[item.id] || 0) + 1; persistSave();
+    const ownMap = gachaPool === 'pet' ? save.ownedPets : save.ownedLaunchers;
+    const prevStars = ownMap[item.id] || 0;
+    const isNew = prevStars === 0;
+    let dupText = '';
+    if (isNew) {
+      ownMap[item.id] = 1;
+      dupText = '✨ 新解锁！';
+    } else if (prevStars < MAX_STAR) {
+      ownMap[item.id] = prevStars + 1;
+      if (ownMap[item.id] === MAX_STAR && item.rarity === 'SSR') {
+        dupText = gachaPool === 'pet' ? '🌈 达成满星 ★5！解锁炫彩拖尾！' : '✨ 达成满星 ★5！解锁圣辉发光！';
+      } else {
+        dupText = `⭐ 升星至 ★${ownMap[item.id]}/${MAX_STAR}`;
+      }
+    } else {
+      save.stardust += 25;
+      dupText = '🌟 已满星 MAX · 返还 +25 ✦ 星砂';
+    }
+    persistSave();
     playTearSound(); setTimeout(() => playFanfare(item.rarity), 180);
     document.getElementById('gacha-pack-stage').classList.add('hidden');
     document.getElementById('gacha-result-stage').classList.remove('hidden');
@@ -2388,7 +2581,7 @@
     document.getElementById('result-glow').style.background = st.glow;
     document.getElementById('result-item-name').textContent = item.name;
     document.getElementById('result-item-desc').textContent = gachaPool === 'pet' ? item.perkText : item.desc;
-    document.getElementById('result-dup-tag').textContent = isNew ? '✨ 新解锁！' : `⭐ 升星至 ★${ownMap[item.id]}`;
+    document.getElementById('result-dup-tag').textContent = dupText;
   }
   function resetGachaStage() {
     document.getElementById('gacha-result-stage').classList.add('hidden');
@@ -2467,14 +2660,166 @@
   document.getElementById('btn-pause-bgm').onclick = toggleBgm;
   document.getElementById('btn-pause-sfx').onclick = toggleSfx;
 
+  // =========================================================
+  // 10.5 个人名片系统 + 名片海报生成分享
+  // =========================================================
+  const homeAvatarCtx = document.getElementById('home-avatar-canvas').getContext('2d');
+  const profilePetCtx = document.getElementById('profile-pet-canvas').getContext('2d');
+  const profileLauncherCtx = document.getElementById('profile-launcher-canvas').getContext('2d');
+
+  function getActiveTitleObj() {
+    const found = PROFILE_TITLES.find(t => t.id === save.profile.titleId && t.check(save));
+    return found || PROFILE_TITLES[0];
+  }
+
+  function renderProfileModal() {
+    const pet = getPet(save.equippedPet), launcher = getLauncher(save.equippedLauncher);
+    const petStars = save.ownedPets[pet.id] || 1, lStars = save.ownedLaunchers[launcher.id] || 1;
+    const totalStars = Object.values(save.levelStars).reduce((a, b) => a + b, 0);
+    const titleObj = getActiveTitleObj();
+
+    document.getElementById('profile-name-input').value = save.profile.name || '花园玩家';
+    document.getElementById('profile-uid').textContent = `#${save.profile.uid}`;
+    document.getElementById('profile-title-badge').textContent = titleObj.label;
+
+    const ssrBadge = document.getElementById('profile-ssr-badge');
+    const hasMaxSsr = isSsrPetMax(pet.id) || isSsrLauncherMax(launcher.id);
+    ssrBadge.classList.toggle('hidden', !hasMaxSsr);
+    if (isSsrPetMax(pet.id) && isSsrLauncherMax(launcher.id)) ssrBadge.textContent = '🌈 炫彩&圣辉双满星';
+    else if (isSsrPetMax(pet.id)) ssrBadge.textContent = '🌈 满星炫彩拖尾';
+    else if (isSsrLauncherMax(launcher.id)) ssrBadge.textContent = '✨ 满星圣辉发光';
+
+    document.getElementById('profile-equip-pet').textContent = `${pet.name} ${petStars >= MAX_STAR ? '★5 MAX' : '★' + petStars}`;
+    document.getElementById('profile-equip-launcher').textContent = `${launcher.name} ${lStars >= MAX_STAR ? '★5 MAX' : '★' + lStars}`;
+    document.getElementById('stat-maxlvl').textContent = `${save.maxLevel}`;
+    document.getElementById('stat-stars').textContent = `${totalStars}`;
+    document.getElementById('stat-pets').textContent = `${Object.keys(save.ownedPets).length}/${PETS.length}`;
+    document.getElementById('stat-launchers').textContent = `${Object.keys(save.ownedLaunchers).length}/${LAUNCHERS.length}`;
+
+    // 渲染称号切换列表
+    const tList = document.getElementById('profile-title-list');
+    tList.innerHTML = '';
+    PROFILE_TITLES.forEach(t => {
+      const unlocked = t.check(save), isCur = titleObj.id === t.id;
+      const btn = document.createElement('button');
+      btn.dataset.sfx = unlocked ? 'ui' : 'back';
+      btn.className = `rounded-xl px-2 py-1.5 border-2 text-left transition ${
+        isCur ? 'bg-pink-50 border-pink-400 shadow-sm' :
+        unlocked ? 'bg-white border-amber-200 cursor-pointer hover:bg-amber-50' :
+        'bg-amber-900/10 border-amber-900/15 opacity-60 cursor-not-allowed'
+      }`;
+      btn.innerHTML = `
+        <div class="text-[11px] font-black text-amber-950 truncate">${unlocked ? t.label : '🔒 ' + t.label}</div>
+        <div class="text-[9px] font-bold text-amber-800/70 truncate">${isCur ? '佩戴中 ✓' : t.desc}</div>
+      `;
+      if (unlocked) {
+        btn.onclick = () => { save.profile.titleId = t.id; persistSave(); renderProfileModal(); };
+      }
+      tList.appendChild(btn);
+    });
+
+    // 开启全关预览试玩模式时，提供一键满星 SSR 预览体验按钮
+    document.getElementById('btn-demo-max-ssr').classList.toggle('hidden', !save.sandboxAll);
+  }
+
+  function generateProfilePoster() {
+    const pCv = document.createElement('canvas');
+    pCv.width = 540; pCv.height = 760;
+    const pCtx = pCv.getContext('2d');
+    const pet = getPet(save.equippedPet), launcher = getLauncher(save.equippedLauncher);
+    const titleObj = getActiveTitleObj();
+    const totalStars = Object.values(save.levelStars).reduce((a, b) => a + b, 0);
+
+    // 奶油晴空渐变底
+    const bg = pCtx.createLinearGradient(0, 0, 540, 760);
+    bg.addColorStop(0, '#8dd8ff'); bg.addColorStop(0.45, '#fff5e6'); bg.addColorStop(1, '#ffe4f1');
+    pCtx.fillStyle = bg; pCtx.fillRect(0, 0, 540, 760);
+
+    // 精致卡片边框
+    pCtx.fillStyle = 'rgba(255,255,255,0.88)';
+    pCtx.strokeStyle = '#e6be8a'; pCtx.lineWidth = 6;
+    pCtx.beginPath(); pCtx.roundRect(28, 28, 484, 704, 34); pCtx.fill(); pCtx.stroke();
+
+    // 顶部徽标
+    pCtx.fillStyle = '#d95b8c'; pCtx.font = '900 32px -apple-system, sans-serif'; pCtx.textAlign = 'center';
+    pCtx.fillText('🔮 水晶叮当 · 个人名片', 270, 92);
+
+    // 居中高清透明水晶球与满星发光发射器
+    drawCrystalOrb(pCtx, 200, 240, 86, pet, { time: globalTime, shake: 1.0, expr: isSsrPetMax(pet.id) ? 'fever' : 'idle' });
+    drawLauncher(pCtx, 365, 265, launcher, { time: globalTime, compress: 0.35, scale: 1.7 });
+
+    // 玩家昵称、ID 与称号
+    pCtx.fillStyle = '#4a2e1b'; pCtx.font = '900 34px -apple-system, sans-serif';
+    pCtx.fillText(save.profile.name || '花园玩家', 270, 392);
+    pCtx.fillStyle = '#9a6b42'; pCtx.font = '700 18px -apple-system, sans-serif';
+    pCtx.fillText(`ID #${save.profile.uid}   ·   ${titleObj.label}`, 270, 428);
+
+    // 满星炫彩 / 圣辉勋章
+    if (isSsrPetMax(pet.id) || isSsrLauncherMax(launcher.id)) {
+      const pill = pCtx.createLinearGradient(130, 448, 410, 484);
+      pill.addColorStop(0, '#8b5cf6'); pill.addColorStop(0.5, '#ec4899'); pill.addColorStop(1, '#f59e0b');
+      pCtx.fillStyle = pill; pCtx.beginPath(); pCtx.roundRect(130, 448, 280, 36, 18); pCtx.fill();
+      pCtx.fillStyle = '#ffffff'; pCtx.font = '900 16px -apple-system, sans-serif';
+      const lbl = (isSsrPetMax(pet.id) && isSsrLauncherMax(launcher.id)) ? '🌈 炫彩拖尾 & ✨ 圣辉发光' : isSsrPetMax(pet.id) ? '🌈 满星 SSR 炫彩拖尾' : '✨ 满星 SSR 圣辉发光';
+      pCtx.fillText(lbl, 270, 472);
+    }
+
+    // 4 格战绩框
+    const stats = [
+      ['最高关卡', `第 ${save.maxLevel} 关`, '#059669'],
+      ['累计星星', `${totalStars} ⭐`, '#d97706'],
+      ['萌宠图鉴', `${Object.keys(save.ownedPets).length} / ${PETS.length}`, '#db2777'],
+      ['发射器库', `${Object.keys(save.ownedLaunchers).length} / ${LAUNCHERS.length}`, '#0284c7']
+    ];
+    stats.forEach(([k, v, col], idx) => {
+      const colIdx = idx % 2, rowIdx = Math.floor(idx / 2);
+      const bx = 58 + colIdx * 220, by = 508 + rowIdx * 92;
+      pCtx.fillStyle = '#fff9ee'; pCtx.strokeStyle = '#f3d5a5'; pCtx.lineWidth = 3;
+      pCtx.beginPath(); pCtx.roundRect(bx, by, 204, 76, 18); pCtx.fill(); pCtx.stroke();
+      pCtx.fillStyle = '#8b6240'; pCtx.font = '700 15px -apple-system, sans-serif'; pCtx.fillText(k, bx + 102, by + 28);
+      pCtx.fillStyle = col; pCtx.font = '900 24px -apple-system, sans-serif'; pCtx.fillText(v, bx + 102, by + 58);
+    });
+
+    pCtx.fillStyle = '#b08968'; pCtx.font = '700 14px -apple-system, sans-serif';
+    pCtx.fillText('CRYSTAL CHIME · 长按保存分享给好友', 270, 710);
+
+    const url = pCv.toDataURL('image/png');
+    document.getElementById('poster-img').src = url;
+    document.getElementById('btn-poster-download').href = url;
+    document.getElementById('modal-card-poster').classList.remove('hidden');
+  }
+
+  document.getElementById('btn-open-profile').onclick = () => { renderProfileModal(); document.getElementById('modal-profile').classList.remove('hidden'); };
+  document.getElementById('btn-profile-close').onclick = () => document.getElementById('modal-profile').classList.add('hidden');
+  document.getElementById('profile-name-input').addEventListener('change', (e) => {
+    const val = (e.target.value || '').trim().slice(0, 10) || '花园玩家';
+    save.profile.name = val;
+    e.target.value = val;
+    persistSave();
+  });
+  document.getElementById('btn-profile-poster').onclick = generateProfilePoster;
+  document.getElementById('btn-poster-close').onclick = () => document.getElementById('modal-card-poster').classList.add('hidden');
+  document.getElementById('btn-demo-max-ssr').onclick = () => {
+    save.ownedPets.unicorn = MAX_STAR;
+    save.ownedPets.maneki = MAX_STAR;
+    save.ownedLaunchers.prism = MAX_STAR;
+    save.equippedPet = 'unicorn';
+    save.equippedLauncher = 'prism';
+    save.profile.titleId = 'ssr_max';
+    persistSave();
+    playFanfare('SSR');
+    renderProfileModal();
+  };
+
   function syncOutGameUI() {
     const pet = getPet(save.equippedPet), launcher = getLauncher(save.equippedLauncher), cap = save.sandboxAll ? 120 : save.maxLevel;
+    document.getElementById('home-player-name').textContent = save.profile.name || '花园玩家';
     document.getElementById('home-stardust').textContent = save.stardust;
     document.getElementById('gacha-stardust').textContent = save.stardust;
     document.getElementById('vault-stardust').textContent = save.stardust;
     document.getElementById('home-maxlevel').textContent = `${save.maxLevel}/120`;
-    document.getElementById('home-pet-label').textContent = pet.shortName;
-    document.getElementById('home-launcher-label').textContent = launcher.name;
+    document.getElementById('home-pet-label').textContent = isSsrPetMax(pet.id) ? `🌈 ${pet.shortName}` : pet.shortName;
+    document.getElementById('home-launcher-label').textContent = isSsrLauncherMax(launcher.id) ? `✨ ${launcher.name}` : launcher.name;
     document.getElementById('btn-start-text').textContent = `▶ 第 ${save.selectedLevel} 关`;
     document.getElementById('btn-lvl-prev').style.opacity = save.selectedLevel > 1 ? '1' : '0.45';
     document.getElementById('btn-lvl-next').style.opacity = save.selectedLevel < cap ? '1' : '0.45';
@@ -2522,8 +2867,18 @@
       renderSplashAnimation(globalTime);
       updateSplashLoader(dt);
     } else if (activeScreen === 'home') {
+      const eqPet = getPet(save.equippedPet);
       homeMiniCtx.clearRect(0, 0, 32, 32);
-      drawCrystalOrb(homeMiniCtx, 16, 16, 13, getPet(save.equippedPet), { time: globalTime });
+      drawCrystalOrb(homeMiniCtx, 16, 16, 13, eqPet, { time: globalTime });
+      homeAvatarCtx.clearRect(0, 0, 32, 32);
+      drawCrystalOrb(homeAvatarCtx, 16, 16, 13, eqPet, { time: globalTime });
+
+      if (!document.getElementById('modal-profile').classList.contains('hidden')) {
+        profilePetCtx.clearRect(0, 0, 96, 96);
+        drawCrystalOrb(profilePetCtx, 48, 48, 36, eqPet, { time: globalTime, tilt: Math.sin(globalTime * 2.6) * 0.1, shake: isSsrPetMax(eqPet.id) ? 1.1 : 0.4, expr: isSsrPetMax(eqPet.id) ? 'fever' : 'idle' });
+        profileLauncherCtx.clearRect(0, 0, 60, 60);
+        drawLauncher(profileLauncherCtx, 30, 36, getLauncher(save.equippedLauncher), { time: globalTime, compress: (Math.sin(globalTime * 3) + 1) * 0.3, scale: 0.68 });
+      }
     } else if (activeScreen === 'play') {
       stepPhysics(dt); renderGame();
     } else if (activeScreen === 'gacha') {
