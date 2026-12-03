@@ -719,7 +719,7 @@
         { icon: svgIcon('bee', 24),      name: '蜜蜂减速群', unlock: '第 41 关起', desc: '来回飞舞的小蜜蜂群（涵盖圆形、圆环、长条、正方形等形态），弹珠穿过时阻力大增，可借顺风气流突破。' },
         { icon: svgIcon('frost', 24),    name: '冰霜护盾', unlock: '第 61 关起 · 计入通关', desc: '包裹在数字球外层的冰壳，会先抵挡一次撞击，破冰后才扣除数字血量。' },
         { icon: svgIcon('windmill', 24), name: '旋转风车', unlock: '第 61 关起', desc: '持续旋转的十字木叶挡板，会拨偏弹珠方向，可借传送门越过。' },
-        { icon: svgIcon('thorn', 24),    name: '荆棘刺球', unlock: '第 81 关起', desc: '触碰会扣 500 分、打断连击并削减风铃能量，可利用烟花或清障弹炸毁。' }
+        { icon: svgIcon('thorn', 24),    name: '荆棘刺球', unlock: '第 81 关起', desc: '触碰会弹开并打断连击（不扣分），荆棘必定出现在烟花爆炸范围内，引爆附近烟花即可一举清除。' }
       ]
     }
   ];
@@ -1649,28 +1649,192 @@
     return Math.min(Math.hypot(x - pt.ax, y - pt.ay), Math.hypot(x - pt.bx, y - pt.by)) - pt.r;
   }
 
+  // =========================================================
+  // 6.5 关卡设计标准数据库（与 data/level_design_db.json 同源）
+  // 锯齿难度循环：10关一周期（精英/BOSS关最难，下一关回落最易）
+  // 全局硬约束：单关 <=2 辅助机关、<=2 挑战障碍、零重叠、荆棘必在烟花爆炸范围内
+  // =========================================================
+  const LEVEL_DB_WAVE_STEPS = [
+    { step: 1,  diffNorm: 0.08, maxObstacles: 1, maxGimmicks: 1 },
+    { step: 2,  diffNorm: 0.18, maxObstacles: 1, maxGimmicks: 1 },
+    { step: 3,  diffNorm: 0.28, maxObstacles: 1, maxGimmicks: 2 },
+    { step: 4,  diffNorm: 0.38, maxObstacles: 1, maxGimmicks: 2 },
+    { step: 5,  diffNorm: 0.50, maxObstacles: 2, maxGimmicks: 2 },
+    { step: 6,  diffNorm: 0.60, maxObstacles: 2, maxGimmicks: 2 },
+    { step: 7,  diffNorm: 0.72, maxObstacles: 2, maxGimmicks: 2 },
+    { step: 8,  diffNorm: 0.82, maxObstacles: 2, maxGimmicks: 2 },
+    { step: 9,  diffNorm: 0.90, maxObstacles: 2, maxGimmicks: 2 },
+    { step: 10, diffNorm: 1.00, maxObstacles: 2, maxGimmicks: 2 }
+  ];
+  const CHAPTER_GIMMICK_POOLS = {
+    1: ['bell', 'mushroom', 'split'],
+    2: ['chest', 'firework', 'bell', 'mushroom', 'split'],
+    3: ['firework', 'split', 'mushroom', 'chest', 'bell'],
+    4: ['wind', 'firework', 'split', 'bell', 'chest'],
+    5: ['portal', 'firework', 'wind', 'split', 'bell'],
+    6: ['portal', 'wind', 'firework', 'split', 'chest', 'bell']
+  };
+  const FORMATION_CATALOG = [
+    { id: 'crescent',      pts: [[94,148],[132,126],[174,116],[216,116],[258,126],[296,148],[138,196],[195,186],[252,196],[195,248]] },
+    { id: 'butterfly',     pts: [[86,128],[136,152],[86,192],[136,222],[96,268],[304,128],[254,152],[304,192],[254,222],[294,268],[195,188]] },
+    { id: 'hourglass',     pts: [[102,116],[150,116],[240,116],[288,116],[146,168],[244,168],[195,212],[146,258],[244,258],[102,302],[288,302]] },
+    { id: 'pagoda',        pts: [[195,108],[148,152],[242,152],[106,202],[195,202],[284,202],[88,258],[156,258],[234,258],[302,258]] },
+    { id: 'twin_pillars',  pts: [[92,118],[138,132],[92,178],[138,192],[92,238],[138,252],[298,118],[252,132],[298,178],[252,192],[298,238],[252,252]] },
+    { id: 'crown',         pts: [[86,136],[142,172],[195,114],[248,172],[304,136],[104,224],[164,234],[226,234],[286,224],[195,286]] },
+    { id: 'honeycomb',     pts: [[148,122],[242,122],[102,174],[195,174],[288,174],[148,226],[242,226],[102,278],[195,278],[288,278]] },
+    { id: 'starburst',     pts: [[195,112],[134,146],[256,146],[86,202],[195,202],[304,202],[134,258],[256,258],[195,296]] },
+    { id: 'fountain',      pts: [[195,120],[152,148],[238,148],[114,192],[195,186],[276,192],[88,248],[152,244],[238,244],[302,248]] },
+    { id: 'bridge',        pts: [[84,186],[126,154],[172,136],[218,136],[264,154],[306,186],[128,238],[195,222],[262,238],[195,284]] },
+    { id: 'spiral_arc',    pts: [[195,110],[256,126],[296,174],[282,234],[228,276],[158,274],[106,232],[98,172],[152,164],[216,196]] },
+    { id: 'diamond_grid',  pts: [[195,108],[140,152],[250,152],[86,198],[195,198],[304,198],[140,244],[250,244],[195,290]] },
+    { id: 'wave_ribbon',   pts: [[84,146],[140,122],[195,146],[250,170],[306,146],[84,234],[140,210],[195,234],[250,258],[306,234]] },
+    { id: 'trident',       pts: [[94,124],[195,116],[296,124],[94,184],[195,176],[296,184],[136,240],[195,244],[254,240],[195,296]] },
+    { id: 'clover',        pts: [[148,128],[242,128],[108,176],[195,164],[282,176],[108,234],[195,246],[282,234],[148,284],[242,284]] },
+    { id: 'lantern',       pts: [[160,114],[230,114],[106,158],[195,154],[284,158],[96,216],[195,212],[294,216],[136,268],[254,268]] },
+    { id: 'vortex_ring',   pts: [[195,110],[262,134],[298,196],[262,258],[195,284],[128,258],[92,196],[128,134],[158,196],[232,196]] },
+    { id: 'cathedral',     pts: [[195,106],[134,132],[256,132],[92,184],[160,184],[230,184],[298,184],[116,246],[195,256],[274,246]] }
+  ];
+  const EARLY_FORMATIONS = {
+    1: [[195,198]],
+    2: [[138,168],[252,168],[195,228]],
+    3: [[110,148],[195,132],[280,148],[132,220],[195,246],[258,220]],
+    4: [[195,128],[124,178],[266,178],[124,244],[266,244],[195,286]],
+    5: [[102,152],[164,132],[226,132],[288,152],[136,228],[195,250],[254,228]],
+    6: [[96,152],[162,134],[228,134],[294,152],[126,232],[195,256],[264,232]],
+    7: [[94,144],[160,128],[230,128],[296,144],[116,218],[195,206],[274,218],[195,278]],
+    8: [[108,136],[195,122],[282,136],[88,208],[160,212],[230,212],[302,208],[195,282]],
+    9: [[98,140],[162,162],[228,162],[292,140],[98,236],[162,260],[228,260],[292,236]]
+  };
+  const BOSS_FORMATIONS = [
+    [[195,108],[282,148],[302,216],[252,278],[138,278],[88,216],[108,148]],
+    [[90,136],[134,116],[88,206],[112,268],[300,136],[256,116],[302,206],[278,268]],
+    [[112,120],[195,106],[278,120],[88,194],[302,194],[118,274],[195,292],[272,274]]
+  ];
+
+  function getLevelBlueprint(levelNum) {
+    const chIdx = Math.min(6, Math.floor((levelNum - 1) / 20) + 1);
+    const waveStep = ((levelNum - 1) % 10) + 1;
+    const isElite = levelNum % 20 === 10;
+    const isBoss = levelNum % 20 === 0;
+    const stepCfg = LEVEL_DB_WAVE_STEPS[waveStep - 1];
+    const mirror = levelNum > 9 && (isElite || isBoss ? (Math.floor(levelNum / 10) % 2 === 0) : (levelNum % 2 === 0));
+
+    let targetQuota, baseHp, balls;
+    if (levelNum <= 9) {
+      targetQuota = EARLY_FORMATIONS[levelNum].length; baseHp = 1; balls = 7;
+    } else if (isBoss) {
+      targetQuota = 7; // 1 BOSS + 6 护卫
+      baseHp = Math.min(4, 1 + Math.floor(chIdx * 0.55));
+      balls = 9;
+    } else if (isElite) {
+      targetQuota = 6; // 1 精英 + 5 护卫
+      baseHp = Math.min(4, 1 + Math.floor(chIdx * 0.55));
+      balls = 8;
+    } else {
+      const stepQuotas = [5, 6, 6, 7, 7, 8, 8, 9, 9];
+      targetQuota = stepQuotas[waveStep - 1] || 7;
+      baseHp = waveStep <= 2 ? 1
+             : waveStep <= 4 ? (chIdx >= 4 ? 2 : 1)
+             : waveStep <= 6 ? Math.min(3, 2 + (chIdx >= 5 ? 1 : 0))
+             : waveStep <= 8 ? Math.min(4, 2 + Math.floor(chIdx / 3))
+             : Math.min(4, 2 + Math.floor((chIdx + 1) / 3));
+      balls = waveStep >= 7 ? 8 : 7;
+    }
+
+    const obstacles = [];
+    const gimmicks = [];
+    if (levelNum >= 21) {
+      const obsCap = stepCfg.maxObstacles;
+      const shapes = ['circle', 'bar', 'ring', 'square'];
+      if (chIdx === 2) {
+        if (levelNum < 31) {
+          obstacles.push({ type: 'wood_bar' });
+          if (obsCap >= 2 && waveStep >= 6) obstacles.push({ type: 'wood_bar' });
+        } else {
+          obstacles.push({ type: 'stone_bar' });
+          if (obsCap >= 2 && waveStep >= 7 && !isBoss) obstacles.push({ type: 'wood_bar' });
+        }
+      } else if (chIdx === 3) {
+        obstacles.push({ type: 'bee_swarm', shape: shapes[(levelNum - 1) % 4] });
+        if (obsCap >= 2) {
+          if (waveStep % 2 === 0 && !isElite && !isBoss) obstacles.push({ type: 'stone_bar' });
+          else obstacles.push({ type: 'bee_swarm', shape: shapes[(levelNum + 1) % 4] });
+        }
+      } else if (chIdx === 4) {
+        if (waveStep === 1 && levelNum === 61) obstacles.push({ type: 'ice_shield', count: 2 });
+        else if (!isElite && !isBoss && waveStep >= 2) obstacles.push({ type: 'windmill' });
+        else obstacles.push({ type: 'stone_bar' });
+        if (obsCap >= 2 && obstacles.length < obsCap) obstacles.push({ type: 'ice_shield', count: 2 });
+      } else if (chIdx === 5) {
+        obstacles.push({ type: 'thorn' });
+        if (obsCap >= 2) {
+          if (waveStep % 3 === 0) obstacles.push({ type: 'thorn' });
+          else if (waveStep % 2 === 0) obstacles.push({ type: 'bee_swarm', shape: shapes[(levelNum - 1) % 4] });
+          else obstacles.push({ type: 'ice_shield', count: 2 });
+        }
+      } else {
+        const comboIdx = (levelNum - 1) % 4;
+        if (comboIdx === 0) {
+          obstacles.push({ type: 'thorn' });
+          if (obsCap >= 2) obstacles.push({ type: 'ice_shield', count: 2 });
+        } else if (comboIdx === 1) {
+          obstacles.push({ type: 'bee_swarm', shape: shapes[(levelNum - 1) % 4] });
+          if (obsCap >= 2) obstacles.push({ type: 'stone_bar' });
+        } else if (comboIdx === 2) {
+          obstacles.push(!isElite && !isBoss ? { type: 'windmill' } : { type: 'stone_bar' });
+          if (obsCap >= 2) obstacles.push({ type: 'thorn' });
+        } else {
+          obstacles.push({ type: 'thorn' });
+          if (obsCap >= 2) obstacles.push({ type: 'bee_swarm', shape: shapes[(levelNum + 2) % 4] });
+        }
+      }
+    }
+
+    const milestoneMap = { 6: 'bell', 11: 'mushroom', 16: 'split', 21: 'chest', 31: 'firework', 61: 'wind', 81: 'portal' };
+    const milestone = milestoneMap[levelNum];
+    const hasThorn = obstacles.some(o => o.type === 'thorn');
+    const gimCap = levelNum <= 5 ? 0 : Math.min(2, Math.max(stepCfg.maxGimmicks, (hasThorn && milestone && milestone !== 'firework') ? 2 : 0));
+    if (hasThorn && gimCap >= 1) gimmicks.push({ type: 'firework', role: 'thorn_breaker' });
+
+    const unlocked = [];
+    if (levelNum >= 6)  unlocked.push('bell');
+    if (levelNum >= 11) unlocked.push('mushroom');
+    if (levelNum >= 16) unlocked.push('split');
+    if (levelNum >= 21) unlocked.push('chest');
+    if (levelNum >= 31) unlocked.push('firework');
+    if (levelNum >= 61) unlocked.push('wind');
+    if (levelNum >= 81) unlocked.push('portal');
+
+    if (milestone && gimmicks.length < gimCap && !gimmicks.some(g => g.type === milestone)) {
+      gimmicks.push({ type: milestone, role: 'milestone_intro' });
+    }
+    const chPool = (CHAPTER_GIMMICK_POOLS[chIdx] || unlocked).filter(g => unlocked.includes(g));
+    const rot = (levelNum * 3 + waveStep) % Math.max(1, chPool.length);
+    for (let i = 0; i < chPool.length && gimmicks.length < gimCap; i++) {
+      const gType = chPool[(rot + i) % chPool.length];
+      if (gimmicks.some(g => g.type === gType)) continue;
+      if (gType === 'wind' && obstacles.filter(o => o.type === 'bee_swarm').length >= 2) continue;
+      gimmicks.push({ type: gType, role: 'synergy' });
+    }
+
+    return { chIdx, waveStep, diffNorm: stepCfg.diffNorm, isElite, isBoss, mirror, balls, targetQuota, baseHp, obstacles, gimmicks };
+  }
+
   function buildLevel120(levelNum) {
     const rng = mulberry32(levelNum * 7919 + 1337);
-    const chapter = getChapter(levelNum), chIdx = chapter.id;
-    const localInChapter = ((levelNum - 1) % 20) + 1;
-    const cyclePos = (levelNum - 1) % 40;
-    const diffWave = cyclePos < 10 ? 0.12 + (cyclePos / 10) * 0.25
-                   : cyclePos < 25 ? 0.38 + ((cyclePos - 10) / 15) * 0.34
-                   : cyclePos < 35 ? 0.72 + ((cyclePos - 25) / 10) * 0.26
-                   : 0.85 + ((cyclePos - 35) / 5) * 0.15;
-
-    const isElite = (levelNum % 20 === 10);
-    const isBoss = (levelNum % 20 === 0);
+    const chapter = getChapter(levelNum);
+    const bp = getLevelBlueprint(levelNum);
+    const { chIdx, diffNorm, isElite, isBoss, mirror, balls, targetQuota, baseHp, obstacles, gimmicks } = bp;
     const pegs = [], bars = [], slowZones = [], boostGates = [], portals = [];
+    const side = (levelNum % 2 === 0) ? -1 : 1;
 
-    // 统一防重叠/防过近检测器（确保所有机关、障碍、球体之间保持清晰安全间距）
-    const isCircleClear = (x, y, r, minGap = 16) => {
+    const isCircleClear = (x, y, r, minGap = 14) => {
       if (x < 24 + r || x > W - 24 - r || y < TOP_WALL + 18 + r || y > LAUNCHER_Y - 70 - r) return false;
       for (const bar of bars) { if (distToBarEnvelope(x, y, bar) < r + minGap) return false; }
       for (const sz of slowZones) { if (distToBeeSwarmEnvelope(x, y, sz) < r + minGap) return false; }
       for (const ws of boostGates) { if (distToWindStream(x, y, ws) < r + minGap) return false; }
       for (const pt of portals) { if (distToPortalHubs(x, y, pt) < r + minGap) return false; }
-      for (const p of pegs) { if (Math.hypot(p.x - x, p.y - y) < p.r + r + Math.max(8, minGap * 0.55)) return false; }
+      for (const p of pegs) { if (Math.hypot(p.x - x, p.y - y) < p.r + r + Math.max(10, minGap * 0.72)) return false; }
       return true;
     };
 
@@ -1679,233 +1843,218 @@
       if (sz.x < 24 + envR * 0.7 || sz.x > W - 24 - envR * 0.7 || sz.y < TOP_WALL + 22 + envR * 0.7 || sz.y > LAUNCHER_Y - 78 - envR * 0.7) return false;
       for (const bar of bars) { if (distToBarEnvelope(sz.x, sz.y, bar) < envR + minGap) return false; }
       for (const other of slowZones) { if (distToBeeSwarmEnvelope(sz.x, sz.y, other) < envR + minGap) return false; }
+      for (const ws of boostGates) { if (distToWindStream(sz.x, sz.y, ws) < envR + minGap + 8) return false; }
       for (const p of pegs) { if (Math.hypot(p.x - sz.x, p.y - sz.y) < p.r + envR + minGap) return false; }
       return true;
     };
 
     const isWindClear = (ws, minGap = 16) => {
       for (let i = 0; i < ws.pts.length; i += 2) {
-        const pt = ws.pts[i];
-        if (!isCircleClear(pt.x, pt.y, ws.halfWidth, minGap)) return false;
+        if (!isCircleClear(ws.pts[i].x, ws.pts[i].y, ws.halfWidth, minGap)) return false;
       }
       return true;
     };
 
     const addPeg = (x, baseY, type, hp, r = 15, minGap = 14, tier = null) => {
       const obj = makePegObj(x, baseY, type, hp, r);
-      if (tier) {
-        obj.tier = tier;
-        obj.color = tier === 'boss' ? '#e11d48' : '#8b5cf6';
-      }
-      if (!isCircleClear(obj.x, obj.y, r, minGap)) return false;
+      if (tier) { obj.tier = tier; obj.color = tier === 'boss' ? '#e11d48' : '#8b5cf6'; }
+      if (!isCircleClear(obj.x, obj.y, r, minGap)) return null;
       pegs.push(obj);
-      return true;
+      return obj;
     };
 
-    // 0. 精英关（10/30/50/70/90/110）与 BOSS 关（20/40/60/80/100/120）优先占据居中核心位
+    const addPegScreen = (x, y, type, hp, r = 15, minGap = 14) => {
+      const obj = {
+        x, y, r, type, hp, maxHp: hp, shield: type === 'ice' ? 1 : 0,
+        color: type === 'bell' ? '#facc15' : type === 'bomb' ? '#fb7185' : type === 'split' ? '#22d3ee' :
+               type === 'mushroom' ? '#ef4444' : type === 'chest' ? '#f59e0b' : type === 'thorn' ? '#581c87' :
+               type === 'ice' ? '#7dd3fc' : '#fb7185',
+        hitAnim: 0
+      };
+      if (!isCircleClear(x, y, r, minGap)) return null;
+      pegs.push(obj);
+      return obj;
+    };
+
+    // 0. 精英关（>2倍体积）与 BOSS 关（>3倍体积）优先居中落位，确保作为每 10 关阶段的绝对巅峰
     if (isBoss) {
-      const bossHp = 12 + Math.floor((levelNum - 1) / 20) * 4;
-      addPeg(195, 194, 'normal', bossHp, 38, 16, 'boss'); // >3倍体积 BOSS 大球
+      addPeg(195, 194, 'normal', 22 + Math.floor((levelNum - 1) / 20) * 6, 38, 16, 'boss');
     } else if (isElite) {
-      const eliteHp = 6 + Math.floor(levelNum / 20) * 3;
-      addPeg(195, 198, 'normal', eliteHp, 28, 16, 'elite'); // >2倍体积 精英大球
+      addPeg(195, 198, 'normal', 15 + Math.floor(levelNum / 20) * 6, 28, 16, 'elite');
     }
 
-    // 1. 布置大型障碍（挡板 / 移动石板 / 旋转风车；精英/BOSS 关避开中心大球改用下沿挡板）
-    if (chIdx >= 2) {
-      const useWindmill = !isBoss && !isElite && (chIdx === 4 || (chIdx === 6 && localInChapter >= 10));
-      const useMovingBar = (levelNum >= 31 && (chIdx === 2 || chIdx === 3 || chIdx === 6 || isBoss || isElite));
-      if (useWindmill) {
-        const wy = mapBoardY(215);
-        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 92, h: 10, baseAngle: 0, angle: 0, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.75 + diffWave * 0.4, phase: 0, style: 'windmill' });
-        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 92, h: 10, baseAngle: Math.PI / 2, angle: Math.PI / 2, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.75 + diffWave * 0.4, phase: 0, style: 'windmill' });
-      } else if (useMovingBar) {
+    // 1. 布置挡板 / 风车类障碍（严格按蓝图 <= 2 障碍执行）
+    let woodCount = 0;
+    for (const obs of obstacles) {
+      if (obs.type === 'windmill') {
+        const wy = mapBoardY(212);
+        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 90, h: 10, baseAngle: 0, angle: 0, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.72 + diffNorm * 0.42, phase: 0, style: 'windmill' });
+        bars.push({ baseX: 195, baseY: wy, x: 195, y: wy, w: 90, h: 10, baseAngle: Math.PI / 2, angle: Math.PI / 2, moveAmp: 0, moveSpeed: 0, rotSpeed: 0.72 + diffNorm * 0.42, phase: 0, style: 'windmill' });
+      } else if (obs.type === 'stone_bar') {
         const my = mapBoardY(328);
-        bars.push({ baseX: 195, baseY: my, x: 195, y: my, w: 74, h: 11, baseAngle: 0, angle: 0, moveAmp: 50, moveSpeed: 1.3 + diffWave * 0.7, rotSpeed: 0, phase: levelNum, style: 'stone' });
-      } else {
-        const wy = mapBoardY(328);
-        bars.push({ baseX: 102, baseY: wy, x: 102, y: wy, w: 54, h: 10, baseAngle: 0.38, angle: 0.38, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
-        bars.push({ baseX: 288, baseY: wy, x: 288, y: wy, w: 54, h: 10, baseAngle: -0.38, angle: -0.38, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
+        bars.push({ baseX: 195, baseY: my, x: 195, y: my, w: 72, h: 11, baseAngle: 0, angle: 0, moveAmp: 48, moveSpeed: 1.25 + diffNorm * 0.75, rotSpeed: 0, phase: levelNum, style: 'stone' });
+      } else if (obs.type === 'wood_bar') {
+        const wy = mapBoardY(324);
+        const wx = woodCount === 0 ? (side > 0 ? 104 : 286) : (side > 0 ? 286 : 104);
+        const wang = wx < 195 ? 0.36 : -0.36;
+        bars.push({ baseX: wx, baseY: wy, x: wx, y: wy, w: 56, h: 10, baseAngle: wang, angle: wang, moveAmp: 0, moveSpeed: 0, rotSpeed: 0, phase: 0, style: 'wood' });
+        woodCount++;
       }
     }
 
-    // 2. 布置多形状蜜蜂减速群（41 关起）
-    const side = (levelNum % 2 === 0) ? -1 : 1;
-    if (chIdx === 3 || chIdx === 6 || (chIdx === 5 && localInChapter >= 11)) {
-      const shapes = ['circle', 'bar', 'ring', 'square'];
-      const mainShape = shapes[(levelNum - 1) % shapes.length];
-      const swarmCandidates = [
-        [195 + side * 88, mapBoardY(258)],
-        [195 + side * 94, mapBoardY(182)],
-        [195 - side * 88, mapBoardY(256)],
-        [195 + side * 80, mapBoardY(148)]
+    // 2. 布置荆棘 + 必配烟花（硬约束：每颗荆棘必然落在附近烟花 96px 爆炸半径内！）
+    const thornNeeded = obstacles.filter(o => o.type === 'thorn').length;
+    let placedFireworkForThorn = false;
+    if (thornNeeded > 0) {
+      const pairCenters = [
+        [195 + side * 86, mapBoardY(298)],
+        [195 - side * 86, mapBoardY(298)],
+        [195 + side * 78, mapBoardY(156)],
+        [195 - side * 78, mapBoardY(156)],
+        [195, mapBoardY(316)]
       ];
-      for (const [cx, cy] of swarmCandidates) {
-        const cfg = mainShape === 'circle' ? { shape: 'circle', x: cx, y: cy, r: 34, seed: levelNum * 11 + 1 }
-                  : mainShape === 'ring'   ? { shape: 'ring', x: cx, y: cy, outerR: 42, innerR: 19, seed: levelNum * 11 + 2 }
-                  : mainShape === 'square' ? { shape: 'square', x: cx, y: cy, size: 60, seed: levelNum * 11 + 3 }
-                  : { shape: 'bar', x: cx, y: cy, w: 88, h: 32, angle: side * 0.16, seed: levelNum * 11 + 4 };
-        const cand = createBeeSwarm(cfg);
-        if (isSwarmClear(cand, 18)) { slowZones.push(cand); break; }
-      }
-      if (diffWave > 0.65 && chIdx === 3 && !isElite && !isBoss) {
-        const subShape = shapes[(levelNum + 1) % shapes.length];
-        const subCandidates = [
-          [195 - side * 86, mapBoardY(144)],
-          [195 + side * 86, mapBoardY(138)],
-          [195, mapBoardY(136)]
-        ];
-        for (const [sx, sy] of subCandidates) {
-          const cfg = subShape === 'circle' ? { shape: 'circle', x: sx, y: sy, r: 28, seed: levelNum * 17 + 5 }
-                    : subShape === 'ring'   ? { shape: 'ring', x: sx, y: sy, outerR: 36, innerR: 16, seed: levelNum * 17 + 6 }
-                    : subShape === 'square' ? { shape: 'square', x: sx, y: sy, size: 50, seed: levelNum * 17 + 7 }
-                    : { shape: 'bar', x: sx, y: sy, w: 74, h: 28, angle: -side * 0.14, seed: levelNum * 17 + 8 };
-          const cand = createBeeSwarm(cfg);
-          if (isSwarmClear(cand, 20)) { slowZones.push(cand); break; }
+      for (const [fx, fy] of pairCenters) {
+        if (!isCircleClear(fx, fy, 15, 16)) continue;
+        // 寻找距离烟花 54~72px（严格 < 96px 爆炸半径，且不重叠）的荆棘位置
+        const angles = [0.25, Math.PI - 0.25, -0.55, Math.PI + 0.55, 1.15, -1.15, Math.PI * 0.5, -Math.PI * 0.5];
+        const validThorns = [];
+        for (const ang of angles) {
+          const tx = fx + Math.cos(ang) * 62, ty = fy + Math.sin(ang) * 62;
+          if (!isCircleClear(tx, ty, 14, 15)) continue;
+          if (validThorns.some(v => Math.hypot(v[0] - tx, v[1] - ty) < 42)) continue;
+          validThorns.push([tx, ty]);
+          if (validThorns.length >= thornNeeded) break;
         }
-      }
-    }
-
-    // 3. 布置流动的风（第 61 关起出现，方向、形状、路径每关不固定）
-    if (levelNum >= 61) {
-      const windVariant = (levelNum + Math.floor(rng() * 3)) % 6;
-      const windPresets = [
-        [{ x: 64, y: mapBoardY(286) }, { x: 94, y: mapBoardY(232) }, { x: 146, y: mapBoardY(194) }],
-        [{ x: 326, y: mapBoardY(286) }, { x: 296, y: mapBoardY(232) }, { x: 244, y: mapBoardY(194) }],
-        [{ x: 195 - side * 116, y: mapBoardY(292) }, { x: 195 - side * 66, y: mapBoardY(254) }, { x: 195 - side * 120, y: mapBoardY(214) }, { x: 195 - side * 74, y: mapBoardY(174) }],
-        [{ x: side > 0 ? 56 : 334, y: mapBoardY(274) }, { x: 195 - side * 52, y: mapBoardY(260) }, { x: side > 0 ? 176 : 214, y: mapBoardY(270) }],
-        [{ x: 195 - side * 124, y: mapBoardY(224) }, { x: 195 - side * 96, y: mapBoardY(156) }, { x: 195 - side * 38, y: mapBoardY(134) }],
-        [{ x: 195 - side * 110, y: mapBoardY(296) }, { x: 195 - side * 134, y: mapBoardY(242) }, { x: 195 - side * 74, y: mapBoardY(218) }]
-      ];
-      for (let k = 0; k < windPresets.length; k++) {
-        const ctrl = windPresets[(windVariant + k) % windPresets.length];
-        const ws = sampleWindStream(ctrl, 16, 1.48, levelNum * 29 + k);
-        if (isWindClear(ws, 16)) { boostGates.push(ws); break; }
-      }
-    }
-
-    // 4. 布置流动的彩虹传送门（第 81 关起出现，每关不同出入口）
-    if (levelNum >= 81) {
-      const portalPresets = [
-        [58,  mapBoardY(336), 316, mapBoardY(118)],
-        [332, mapBoardY(336), 74,  mapBoardY(118)],
-        [56,  mapBoardY(270), 210, mapBoardY(108)],
-        [334, mapBoardY(270), 180, mapBoardY(108)],
-        [66,  mapBoardY(344), 324, mapBoardY(212)],
-        [324, mapBoardY(344), 66,  mapBoardY(212)]
-      ];
-      const pIdx = (levelNum - 1) % portalPresets.length;
-      for (let k = 0; k < portalPresets.length; k++) {
-        const [ax, ay, bx, by] = portalPresets[(pIdx + k) % portalPresets.length];
-        if (isCircleClear(ax, ay, 17, 20) && isCircleClear(bx, by, 17, 20) && Math.hypot(bx - ax, by - ay) > 130) {
-          portals.push(createRainbowPortal(ax, ay, bx, by, 17, levelNum * 37 + k));
+        if (validThorns.length >= thornNeeded) {
+          addPegScreen(fx, fy, 'bomb', 2, 15, 14);
+          validThorns.forEach(([tx, ty]) => addPegScreen(tx, ty, 'thorn', 999, 14, 14));
+          placedFireworkForThorn = true;
           break;
         }
       }
     }
 
-    // 5. 布置荆棘（81 关起）与弹力蘑菇（11 关起）；已取消琴弦补给
-    if (chIdx === 5 || (chIdx === 6 && localInChapter >= 6)) {
-      const thornCands = [[76, 344], [314, 344], [116, 348], [274, 348]];
-      let placed = 0;
-      const quota = diffWave > 0.5 ? 2 : 1;
-      for (let k = 0; k < thornCands.length && placed < quota; k++) {
-        const [tx, ty] = thornCands[(levelNum + k) % thornCands.length];
-        if (addPeg(tx, ty, 'thorn', 999, 14, 18)) placed++;
-      }
-    }
-    if (levelNum >= 11) {
-      addPeg(195, 102, 'mushroom', 999, 17, 14);
-      if (chIdx >= 3 || isBoss) {
-        addPeg(74, 114, 'mushroom', 999, 16, 14);
-        addPeg(316, 114, 'mushroom', 999, 16, 14);
+    // 3. 布置蜜蜂减速群（多形态轮换，严格 <= 2 障碍且与风带分道）
+    const swarmSlots = [
+      [195 + side * 86, mapBoardY(246)],
+      [195 - side * 86, mapBoardY(152)],
+      [195 + side * 90, mapBoardY(172)],
+      [195 - side * 84, mapBoardY(248)]
+    ];
+    let swarmIdx = 0;
+    for (const obs of obstacles) {
+      if (obs.type !== 'bee_swarm') continue;
+      const sh = obs.shape || 'circle';
+      for (let k = 0; k < swarmSlots.length; k++) {
+        const [cx, cy] = swarmSlots[(swarmIdx + k) % swarmSlots.length];
+        const isSub = swarmIdx > 0;
+        const cfg = sh === 'circle' ? { shape: 'circle', x: cx, y: cy, r: isSub ? 28 : 34, seed: levelNum * 13 + swarmIdx }
+                  : sh === 'ring'   ? { shape: 'ring', x: cx, y: cy, outerR: isSub ? 36 : 42, innerR: isSub ? 16 : 19, seed: levelNum * 13 + swarmIdx }
+                  : sh === 'square' ? { shape: 'square', x: cx, y: cy, size: isSub ? 50 : 58, seed: levelNum * 13 + swarmIdx }
+                  : { shape: 'bar', x: cx, y: cy, w: isSub ? 74 : 86, h: isSub ? 28 : 32, angle: (isSub ? -side : side) * 0.16, seed: levelNum * 13 + swarmIdx };
+        const cand = createBeeSwarm(cfg);
+        if (isSwarmClear(cand, 18)) { slowZones.push(cand); swarmIdx++; break; }
       }
     }
 
-    // 6. 布置阵型数字球与辅助机关（1~9 关超顺滑入门，10/20 精英与 BOSS 关）
-    const balls = isBoss ? 9 : isElite ? 8 : (diffWave < 0.75 ? 7 : 8);
+    // 4. 布置独立空间型辅助机关（顺风气流 / 彩虹传送门 / 弹力蘑菇，严格按蓝图 <= 2 机关）
+    const boardGimmicks = [];
+    for (const g of gimmicks) {
+      if (g.type === 'firework' && placedFireworkForThorn) continue; // 已经作为荆棘解药烟花放置
+      if (g.type === 'wind') {
+        const windVariant = (levelNum + Math.floor(rng() * 3)) % 6;
+        const windPresets = [
+          [{ x: 64, y: mapBoardY(286) }, { x: 94, y: mapBoardY(232) }, { x: 146, y: mapBoardY(194) }],
+          [{ x: 326, y: mapBoardY(286) }, { x: 296, y: mapBoardY(232) }, { x: 244, y: mapBoardY(194) }],
+          [{ x: 195 - side * 116, y: mapBoardY(292) }, { x: 195 - side * 66, y: mapBoardY(254) }, { x: 195 - side * 120, y: mapBoardY(214) }, { x: 195 - side * 74, y: mapBoardY(174) }],
+          [{ x: side > 0 ? 56 : 334, y: mapBoardY(274) }, { x: 195 - side * 52, y: mapBoardY(260) }, { x: side > 0 ? 176 : 214, y: mapBoardY(270) }],
+          [{ x: 195 - side * 124, y: mapBoardY(224) }, { x: 195 - side * 96, y: mapBoardY(156) }, { x: 195 - side * 38, y: mapBoardY(134) }],
+          [{ x: 195 - side * 110, y: mapBoardY(296) }, { x: 195 - side * 134, y: mapBoardY(242) }, { x: 195 - side * 74, y: mapBoardY(218) }]
+        ];
+        for (let k = 0; k < windPresets.length; k++) {
+          const ws = sampleWindStream(windPresets[(windVariant + k) % windPresets.length], 15, 1.48, levelNum * 29 + k);
+          if (isWindClear(ws, 16)) { boostGates.push(ws); break; }
+        }
+      } else if (g.type === 'portal') {
+        const portalPresets = [
+          [58,  mapBoardY(336), 316, mapBoardY(118)],
+          [332, mapBoardY(336), 74,  mapBoardY(118)],
+          [56,  mapBoardY(270), 210, mapBoardY(108)],
+          [334, mapBoardY(270), 180, mapBoardY(108)],
+          [66,  mapBoardY(344), 324, mapBoardY(212)],
+          [324, mapBoardY(344), 66,  mapBoardY(212)]
+        ];
+        const pIdx = (levelNum - 1) % portalPresets.length;
+        for (let k = 0; k < portalPresets.length; k++) {
+          const [ax, ay, bx, by] = portalPresets[(pIdx + k) % portalPresets.length];
+          if (isCircleClear(ax, ay, 17, 18) && isCircleClear(bx, by, 17, 18) && Math.hypot(bx - ax, by - ay) > 130) {
+            portals.push(createRainbowPortal(ax, ay, bx, by, 17, levelNum * 37 + k));
+            break;
+          }
+        }
+      } else if (g.type === 'mushroom') {
+        const mushCands = [[195, 102], [80, 114], [310, 114]];
+        for (const [mx, my] of mushCands) {
+          if (addPeg(mx, my, 'mushroom', 999, 17, 14)) break;
+        }
+      } else {
+        boardGimmicks.push(g.type === 'firework' ? 'bomb' : g.type);
+      }
+    }
 
+    // 5. 布置阵型球体（前 9 关严格 1 血 <= 8 球；10+ 关使用 18 套不重复阵型 + 镜像）
     if (levelNum <= 9) {
-      // 前 9 关：每个数字球撞击数严格为 1，且总数不超过 8 个
-      const earlyLayouts = {
-        1: [[195, 198]], // 第 1 关：就 1 个数字球
-        2: [[138, 168], [252, 168], [195, 228]], // 第 2 关：3 个数字球
-        3: [[110, 148], [195, 132], [280, 148], [132, 220], [195, 246], [258, 220]], // 第 3 关：6 个数字球
-        4: [[195, 128], [124, 178], [266, 178], [124, 244], [266, 244], [195, 286]], // 第 4 关：6 个
-        5: [[102, 152], [164, 132], [226, 132], [288, 152], [136, 228], [195, 250], [254, 228]], // 第 5 关：7 个
-        6: [[96, 152], [162, 134], [228, 134], [294, 152], [126, 232], [195, 256], [264, 232]], // 第 6 关：7 个 + 金色风铃
-        7: [[94, 144], [160, 128], [230, 128], [296, 144], [116, 218], [195, 206], [274, 218], [195, 278]], // 第 7 关：8 个
-        8: [[108, 136], [195, 122], [282, 136], [88, 208], [160, 212], [230, 212], [302, 208], [195, 282]], // 第 8 关：8 个
-        9: [[98, 140], [162, 162], [228, 162], [292, 140], [98, 236], [162, 260], [228, 260], [292, 236]]  // 第 9 关：8 个
-      };
-      (earlyLayouts[levelNum] || earlyLayouts[9]).forEach(([x, y]) => addPeg(x, y, 'normal', 1, 15, 13));
-      // 第 6 关起出现金色风铃（不计入通关数字球）
-      if (levelNum >= 6) {
+      (EARLY_FORMATIONS[levelNum] || EARLY_FORMATIONS[9]).forEach(([x, y]) => addPeg(x, y, 'normal', 1, 15, 13));
+      if (boardGimmicks.includes('bell')) {
         if (!addPeg(195, 174, 'bell', 2, 15, 13)) addPeg(195, 304, 'bell', 2, 15, 13);
       }
       return { chapter, balls, pegs, bars, slowZones, boostGates, portals };
     }
 
-    const fIdx = (levelNum - 1) % 8;
-    const baseHp = chIdx === 1
-      ? (localInChapter <= 15 ? 2 : 2 + Math.floor(rng() * 2))
-      : Math.max(1, Math.min(6, Math.round(1.2 + diffWave * 3.8)));
-
-    const pts = [];
+    let rawPts;
     if (isElite || isBoss) {
-      // 精英 / BOSS 关：环绕中心大球的护卫数字球与辅助机关位
-      const ringCount = isBoss ? 8 : 7;
-      const rx = isBoss ? 116 : 104, ry = isBoss ? 98 : 88;
-      for (let i = 0; i < ringCount; i++) {
-        const a = (i / ringCount) * Math.PI * 2 - Math.PI / 2;
-        pts.push([195 + Math.cos(a) * rx, 196 + Math.sin(a) * ry]);
-      }
-    } else if (fIdx === 0) {
-      for (let i = 0; i < 7; i++) { const a = Math.PI * (0.14 + (i / 6) * 0.72); pts.push([195 + Math.cos(a) * 124, 130 + Math.sin(a) * 76]); }
-      for (let i = 0; i < 5; i++) { const a = Math.PI * (0.18 + (i / 4) * 0.64); pts.push([195 + Math.cos(a) * 95, 224 + Math.sin(a) * 58]); }
-    } else if (fIdx === 1) {
-      [[195,96],[142,140],[248,140],[92,190],[195,190],[298,190],[142,240],[248,240],[195,288],[108,295],[282,295]].forEach(p => pts.push(p));
-    } else if (fIdx === 2) {
-      for (let r = 0; r < 4; r++) { const y = 112 + r * 54; pts.push([86, y], [134, y + 12], [256, y + 12], [304, y]); }
-    } else if (fIdx === 3) {
-      [[145,112],[245,112],[102,146],[195,148],[288,146],[96,198],[294,198],[128,248],[262,248],[162,286],[228,286],[195,322]].forEach(p => pts.push(p));
-    } else if (fIdx === 4) {
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) pts.push([82 + c * 56, 122 + r * 68 + Math.sin(c * 1.15 + r) * 20]);
-    } else if (fIdx === 5) {
-      for (let r = 0; r < 3; r++) { const cols = r % 2 === 0 ? 5 : 4, sx = r % 2 === 0 ? 84 : 112; for (let c = 0; c < cols; c++) pts.push([sx + c * 56, 118 + r * 64]); }
-    } else if (fIdx === 6) {
-      for (let i = 0; i < 6; i++) { const a = Math.PI + (i / 5) * Math.PI; pts.push([195 + Math.cos(a) * 114, 212 + Math.sin(a) * 95]); }
-      pts.push([145,212],[195,212],[245,212],[120,272],[270,272],[195,294]);
+      rawPts = BOSS_FORMATIONS[(Math.floor(levelNum / 10) - 1) % BOSS_FORMATIONS.length];
     } else {
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; pts.push([195 + Math.cos(a) * 108, 206 + Math.sin(a) * 96]); }
-      pts.push([150,206],[240,206],[195,162],[195,250]);
+      const fIdx = ((levelNum - 10) * 5 + chIdx * 3) % FORMATION_CATALOG.length;
+      rawPts = FORMATION_CATALOG[fIdx].pts;
+    }
+    const pts = rawPts.map(([x, y]) => [mirror ? (W - x) : x, y]);
+    const iceQuota = obstacles.some(o => o.type === 'ice_shield') ? 2 : 0;
+
+    // 先放阵型内的球体机关（严格仅放蓝图指定的剩余机关，总数绝不超 2）
+    const shuffledIdx = pts.map((_, i) => i).sort(() => rng() - 0.5);
+    const usedSlots = new Set();
+    for (const gType of boardGimmicks) {
+      for (const idx of shuffledIdx) {
+        if (usedSlots.has(idx)) continue;
+        const [gx, gy] = pts[idx];
+        if (addPeg(gx, gy, gType, 2, 15, 13)) { usedSlots.add(idx); break; }
+      }
     }
 
-    const shuffledIdx = pts.map((_, i) => i).sort(() => rng() - 0.5);
-    const bellSet  = new Set(levelNum >= 6  ? shuffledIdx.slice(0, isElite || isBoss ? 1 : 2) : []);
-    const splitSet = new Set(levelNum >= 16 ? shuffledIdx.slice(2, 3 + (isBoss ? 1 : 0)) : []);
-    const chestSet = new Set(levelNum >= 21 ? shuffledIdx.slice(4, 5) : []);
-    const bombSet  = new Set(levelNum >= 31 ? shuffledIdx.slice(5, 6 + (chIdx >= 5 || isBoss ? 1 : 0)) : []);
-    const iceQuota = chIdx >= 4 ? Math.min(4, 1 + Math.floor(diffWave * 3)) : 0;
-    const iceSet   = new Set(iceQuota > 0 ? shuffledIdx.slice(7, 7 + iceQuota) : []);
+    // 再按 targetQuota 放置数字球与冰霜护盾数字球
+    let icePlaced = 0;
+    for (const idx of shuffledIdx) {
+      if (usedSlots.has(idx)) continue;
+      if (pegs.filter(isTargetPeg).length >= targetQuota) break;
+      const [px, py] = pts[idx];
+      const isIce = icePlaced < iceQuota;
+      const hp = isIce ? Math.max(1, baseHp) : Math.max(1, baseHp + (idx % 4 === 0 && diffNorm >= 0.72 ? 1 : 0));
+      if (addPeg(px, py, isIce ? 'ice' : 'normal', hp, 15, 13)) {
+        usedSlots.add(idx);
+        if (isIce) icePlaced++;
+      }
+    }
 
-    pts.forEach(([x, y], idx) => {
-      let tp = 'normal', hp = Math.max(1, baseHp + (idx % 3 === 0 ? 1 : 0)), r = 15;
-      if (bellSet.has(idx)) { tp = 'bell'; hp = 2; }
-      else if (splitSet.has(idx)) { tp = 'split'; hp = 2; }
-      else if (chestSet.has(idx)) { tp = 'chest'; hp = 2; }
-      else if (bombSet.has(idx)) { tp = 'bomb'; hp = 2; }
-      else if (iceSet.has(idx)) { tp = 'ice'; hp = Math.max(2, baseHp); }
-      addPeg(x, y, tp, hp, r, 13);
-    });
-
-    // 常规 11+ 关保底至少 6 个可消除目标球（精英/BOSS 关已有核心大球，保底 4 个）
-    const minTargets = (isElite || isBoss) ? 4 : 6;
+    // 保底补齐至蓝图 targetQuota，避免因障碍避让导致高阶关卡血量意外塌陷
     let guardTries = 0;
-    while (pegs.filter(isTargetPeg).length < minTargets && guardTries < 60) {
+    while (pegs.filter(isTargetPeg).length < targetQuota && guardTries < 120) {
       guardTries++;
-      const gx = 64 + rng() * 262, gy = 104 + rng() * 210;
-      addPeg(gx, gy, 'normal', Math.max(1, baseHp), 15, 13);
+      const gx = 54 + rng() * 282, gy = 102 + rng() * 224;
+      const isIce = icePlaced < iceQuota;
+      if (addPeg(gx, gy, isIce ? 'ice' : 'normal', Math.max(1, baseHp), 15, 13)) {
+        if (isIce) icePlaced++;
+      }
     }
 
     return { chapter, balls, pegs, bars, slowZones, boostGates, portals };
@@ -2128,9 +2277,8 @@
     if (peg.hp <= 0) return;
     peg.hitAnim = 1.0;
     if (peg.type === 'thorn') {
-      playThornBuzz(); triggerShake(7, 0.22); run.redFlash = 0.42; run.combo = 0;
-      run.score = Math.max(0, run.score - 500); run.feverEnergy = Math.max(0, run.feverEnergy - 15);
-      addParticles(peg.x, peg.y, '#7e22ce', 12, 3.2); addFloatText(peg.x, peg.y - 18, '🌵 -500', '#9333ea'); return;
+      playThornBuzz(); triggerShake(5, 0.16); run.combo = 0;
+      addParticles(peg.x, peg.y, '#7e22ce', 10, 3.0); addFloatText(peg.x, peg.y - 18, '荆棘弹开', '#9333ea'); return;
     }
     if (peg.type === 'mushroom') {
       playBumperBoing(); triggerShake(4, 0.12); run.combo += 2;
