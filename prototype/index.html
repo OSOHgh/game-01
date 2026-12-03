@@ -175,7 +175,16 @@
         <div class="title-logo duo-compact-title text-[42px] leading-none">萌啵弹珠</div>
       </div>
 
-      <div class="flex-1"></div>
+      <!-- 主界面互动萌啵（分时段暖心问候 + 点击摸摸头互动） -->
+      <div class="flex-1 relative z-10 flex flex-col items-center justify-center px-4 pointer-events-none">
+        <div id="home-buddy-bubble" class="mb-1.5 max-w-[260px] px-3.5 py-1.5 rounded-2xl bg-white/92 border-2 border-amber-300 shadow-md text-[11px] font-extrabold text-amber-950 text-center transition-all duration-200 relative">
+          早安！阳光和露水都准备好啦
+        </div>
+        <button id="home-buddy-btn" class="pointer-events-auto relative w-24 h-24 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" aria-label="摸摸萌啵">
+          <canvas id="home-buddy-canvas" width="128" height="128" class="w-24 h-24 drop-shadow-[0_8px_14px_rgba(120,60,20,0.28)]"></canvas>
+          <div id="home-buddy-hearts" class="pointer-events-none absolute inset-0 overflow-visible"></div>
+        </button>
+      </div>
 
       <!-- 底部操作区 -->
       <div class="relative z-10 px-4 safe-bottom duo-compact-bottom space-y-2.5 w-full max-w-[460px] mx-auto">
@@ -382,9 +391,15 @@
 
       <!-- 结算弹窗 -->
       <div id="modal-result" class="hidden absolute inset-0 bg-amber-950/60 z-30 flex items-center justify-center p-5">
-        <div class="garden-card w-full max-w-[320px] p-5 text-center pop-bounce">
+        <div class="garden-card w-full max-w-[330px] p-5 text-center pop-bounce">
           <div class="flex items-center justify-center gap-2 text-3xl mb-1" id="res-stars"></div>
-          <h3 class="text-lg font-black text-amber-950 mb-3" id="res-title">通关成功！</h3>
+          <h3 class="text-lg font-black text-amber-950 mb-2" id="res-title">通关成功！</h3>
+
+          <!-- 萌啵陪伴安慰/庆祝互动区 -->
+          <div id="res-buddy-row" class="flex items-center justify-center gap-2.5 mb-3 px-2.5 py-2 rounded-2xl bg-white/85 border-2 border-pink-200 shadow-inner">
+            <canvas id="res-pet-canvas" width="72" height="72" class="w-12 h-12 shrink-0"></canvas>
+            <div id="res-comfort-bubble" class="text-[11px] font-extrabold text-amber-950 text-left leading-snug">太棒啦！和你配合最默契了！</div>
+          </div>
 
           <div id="res-stats-grid" class="grid grid-cols-2 gap-2 mb-2.5">
             <div class="rounded-xl bg-amber-100/90 border border-amber-300 p-2">
@@ -401,7 +416,7 @@
 
           <div class="flex gap-2">
             <button id="btn-res-primary" class="candy-btn btn-green flex-1 py-2.5 text-xs" data-sfx="start">下一关 ▶</button>
-            <button id="btn-res-home" class="candy-btn btn-amber flex-1 py-2.5 text-xs" data-sfx="back">回主页 🏠</button>
+            <button id="btn-res-home" class="candy-btn btn-amber flex-1 py-2.5 text-xs" data-sfx="back">回主页</button>
           </div>
         </div>
       </div>
@@ -452,6 +467,7 @@
             </div>
             <h3 id="result-item-name" class="text-xl font-black text-amber-950"></h3>
             <p id="result-item-desc" class="text-xs font-bold text-amber-800/80 mt-0.5"></p>
+            <div id="result-greeting-bubble" class="hidden mt-2 max-w-[270px] px-3.5 py-1.5 rounded-2xl bg-white/95 border-2 border-pink-300 shadow-sm text-[11px] font-extrabold text-pink-700 leading-snug"></div>
             <div id="result-dup-tag" class="mt-2 px-3 py-1 rounded-full bg-amber-200/80 text-[11px] text-amber-950 font-extrabold"></div>
 
             <button id="btn-equip-pulled" class="candy-btn btn-green mt-4 px-7 py-2.5 text-xs" data-sfx="start">装备 ✓</button>
@@ -709,22 +725,22 @@
   ];
 
   const PETS = [
-    { id: 'shiba', name: '柴犬 · 豆豆', shortName: '豆豆', rarity: 'N', glassTint: 'rgba(255,224,160,0.34)', rimColor: '#f59e0b', trailColor: '#fbbf24', perkText: '均衡弹射', pitchOffset: 0, waveType: 'sine', perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
-    { id: 'bunny', name: '垂耳兔 · 糯米', shortName: '糯米', rarity: 'N', glassTint: 'rgba(255,190,225,0.35)', rimColor: '#ec4899', trailColor: '#f472b6', perkText: '得分 +15%', pitchOffset: 2, waveType: 'triangle', perk: { scoreMult: 1.15, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
-    { id: 'ragdoll', name: '布偶猫 · 奶糖', shortName: '奶糖', rarity: 'N', glassTint: 'rgba(165,225,255,0.35)', rimColor: '#0ea5e9', trailColor: '#38bdf8', perkText: '重力 -12%', pitchOffset: 4, waveType: 'sine', perk: { scoreMult: 1.05, stringBonus: 0, radiusBonus: 0, gravityMult: 0.88, extraDmg: 0, splitEvery: 0 } },
-    { id: 'capybara', name: '水豚 · 卡皮', shortName: '卡皮', rarity: 'SR', glassTint: 'rgba(253,186,116,0.38)', rimColor: '#ea580c', trailColor: '#fb923c', perkText: '琴弦长 +30%', pitchOffset: -3, waveType: 'triangle', perk: { scoreMult: 1.05, stringBonus: 0.30, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
-    { id: 'penguin', name: '企鹅 · 阿酷', shortName: '阿酷', rarity: 'SR', glassTint: 'rgba(103,232,249,0.38)', rimColor: '#06b6d4', trailColor: '#22d3ee', perkText: '撞击伤害 +1', pitchOffset: 5, waveType: 'sine', perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 1, splitEvery: 0 } },
-    { id: 'panda', name: '熊猫 · 滚滚', shortName: '滚滚', rarity: 'SR', glassTint: 'rgba(134,239,172,0.36)', rimColor: '#10b981', trailColor: '#34d399', perkText: '球体范围 +18%', pitchOffset: -2, waveType: 'triangle', perk: { scoreMult: 1.1, stringBonus: 0, radiusBonus: 3.2, gravityMult: 1.03, extraDmg: 0, splitEvery: 0 } },
-    { id: 'maneki', name: '招财猫 · 金宝', shortName: '金宝', rarity: 'SSR', glassTint: 'rgba(253,224,71,0.40)', rimColor: '#eab308', trailColor: '#facc15', perkText: '得分收益 +25%', pitchOffset: 7, waveType: 'sine', perk: { scoreMult: 1.25, stringBonus: 0.1, radiusBonus: 1, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
-    { id: 'unicorn', name: '独角兽 · 星语', shortName: '星语', rarity: 'SSR', glassTint: 'rgba(216,180,254,0.42)', rimColor: '#a855f7', trailColor: '#c084fc', perkText: '每6连击分裂', pitchOffset: 9, waveType: 'sine', perk: { scoreMult: 1.15, stringBonus: 0.1, radiusBonus: 1, gravityMult: 0.96, extraDmg: 0, splitEvery: 6 } }
+    { id: 'shiba', name: '柴犬 · 豆豆', shortName: '豆豆', rarity: 'N', glassTint: 'rgba(255,224,160,0.34)', rimColor: '#f59e0b', trailColor: '#fbbf24', perkText: '均衡弹射', pitchOffset: 0, waveType: 'sine', greeting: '汪！我是豆豆，今天也要元气满满地冲鸭！', petLines: ['摇摇尾巴～再摸摸头嘛！', '今天有我在，保证手气超好！', '捏捏脸，烦恼全飞走～'], perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
+    { id: 'bunny', name: '垂耳兔 · 糯米', shortName: '糯米', rarity: 'N', glassTint: 'rgba(255,190,225,0.35)', rimColor: '#ec4899', trailColor: '#f472b6', perkText: '得分 +15%', pitchOffset: 2, waveType: 'triangle', greeting: '你好呀～我是软糯糯的糯米，分值加成包在我身上！', petLines: ['耳朵垂下来啦～好舒服！', '软乎乎的，给你加满好运～', '今天也要甜甜的哦！'], perk: { scoreMult: 1.15, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
+    { id: 'ragdoll', name: '布偶猫 · 奶糖', shortName: '奶糖', rarity: 'N', glassTint: 'rgba(165,225,255,0.35)', rimColor: '#0ea5e9', trailColor: '#38bdf8', perkText: '重力 -12%', pitchOffset: 4, waveType: 'sine', greeting: '喵呜～轻飘飘的奶糖来啦，陪你优雅地滑过花园。', petLines: ['呼噜呼噜～本喵准你再摸一下！', '蓝眼睛盯着你呢，快去闯关吧～', '轻轻一弹，烦恼就散开啦。'], perk: { scoreMult: 1.05, stringBonus: 0, radiusBonus: 0, gravityMult: 0.88, extraDmg: 0, splitEvery: 0 } },
+    { id: 'capybara', name: '水豚 · 卡皮', shortName: '卡皮', rarity: 'SR', glassTint: 'rgba(253,186,116,0.38)', rimColor: '#ea580c', trailColor: '#fb923c', perkText: '琴弦长 +30%', pitchOffset: -3, waveType: 'triangle', greeting: '淡定～卡皮情绪稳定，画琴弦救球稳如泰山。', petLines: ['唔…摸头很舒服，心情超平静。', '别急呀，慢慢瞄准也能通关。', '放轻松，今天也是治愈的一天～'], perk: { scoreMult: 1.05, stringBonus: 0.30, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
+    { id: 'penguin', name: '企鹅 · 阿酷', shortName: '阿酷', rarity: 'SR', glassTint: 'rgba(103,232,249,0.38)', rimColor: '#06b6d4', trailColor: '#22d3ee', perkText: '撞击伤害 +1', pitchOffset: 5, waveType: 'sine', greeting: '墨镜戴好！阿酷登场，硬骨头数字球交给我撞碎！', petLines: ['墨镜差点被你摸歪啦！', '酷酷地击碎所有烦恼！', '哼，看在你这么可爱的份上再摸一下。'], perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 1, splitEvery: 0 } },
+    { id: 'panda', name: '熊猫 · 滚滚', shortName: '滚滚', rarity: 'SR', glassTint: 'rgba(134,239,172,0.36)', rimColor: '#10b981', trailColor: '#34d399', perkText: '球体范围 +18%', pitchOffset: -2, waveType: 'triangle', greeting: '滚呀滚～大块头滚滚报到，撞击范围超大哦！', petLines: ['肚皮圆滚滚，摸起来像麻薯吧？', '吃完竹笋就陪你去弹弹弹！', '抱抱！有滚滚在绝不孤单～'], perk: { scoreMult: 1.1, stringBonus: 0, radiusBonus: 3.2, gravityMult: 1.03, extraDmg: 0, splitEvery: 0 } },
+    { id: 'maneki', name: '招财猫 · 金宝', shortName: '金宝', rarity: 'SSR', glassTint: 'rgba(253,224,71,0.40)', rimColor: '#eab308', trailColor: '#facc15', perkText: '得分收益 +25%', pitchOffset: 7, waveType: 'sine', greeting: '主人好！金宝闪亮登场，以后财气和好运都交给我吧！', petLines: ['叮当叮当～摸摸金宝，好运翻倍！', '满屏星砂正在向你招手哦！', '主人今天气色真好，必出高分！'], perk: { scoreMult: 1.25, stringBonus: 0.1, radiusBonus: 1, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
+    { id: 'unicorn', name: '独角兽 · 星语', shortName: '星语', rarity: 'SSR', glassTint: 'rgba(216,180,254,0.42)', rimColor: '#a855f7', trailColor: '#c084fc', perkText: '每6连击分裂', pitchOffset: 9, waveType: 'sine', greeting: '听见星光在唱歌吗？星语来陪你点亮整片彩虹花园啦！', petLines: ['虹光为你闪耀～许个小愿望吧！', '每一次弹跳都是星辰的旋律。', '有星语陪着你，今晚一定好梦～'], perk: { scoreMult: 1.15, stringBonus: 0.1, radiusBonus: 1, gravityMult: 0.96, extraDmg: 0, splitEvery: 6 } }
   ];
 
   const LAUNCHERS = [
-    { id: 'wood', name: '橡木弹簧炮', rarity: 'N', desc: '均衡顺手', bodyColor: '#c88242', darkColor: '#7c4518', accentColor: '#fde68a', springColor: '#e2e8f0', bonus: { powerMult: 1.0, aimSteps: 28, bumperBoost: 1.0, fullPowerScore: 1.0 } },
-    { id: 'berry', name: '草莓甜筒炮', rarity: 'N', desc: '最大力度 +8%', bodyColor: '#f472b6', darkColor: '#be185d', accentColor: '#fff1f2', springColor: '#fbcfe8', bonus: { powerMult: 1.08, aimSteps: 30, bumperBoost: 1.0, fullPowerScore: 1.0 } },
-    { id: 'bamboo', name: '竹韵莲花炮', rarity: 'SR', desc: '瞄准线 +35%', bodyColor: '#34d399', darkColor: '#047857', accentColor: '#d1fae5', springColor: '#a7f3d0', bonus: { powerMult: 1.04, aimSteps: 40, bumperBoost: 1.05, fullPowerScore: 1.0 } },
-    { id: 'astrolabe', name: '鎏金星轨仪', rarity: 'SR', desc: '蘑菇弹射 +15%', bodyColor: '#f59e0b', darkColor: '#92400e', accentColor: '#fef08a', springColor: '#fde047', bonus: { powerMult: 1.06, aimSteps: 34, bumperBoost: 1.15, fullPowerScore: 1.05 } },
-    { id: 'prism', name: '彩虹琉璃炮', rarity: 'SSR', desc: '满力得分 +20%', bodyColor: '#a855f7', darkColor: '#6b21a8', accentColor: '#f0abfc', springColor: '#67e8f9', bonus: { powerMult: 1.10, aimSteps: 42, bumperBoost: 1.12, fullPowerScore: 1.20 } }
+    { id: 'wood', name: '橡木弹簧炮', rarity: 'N', desc: '均衡顺手', greeting: '温润的橡木香气，陪你开启花园第一炮！', bodyColor: '#c88242', darkColor: '#7c4518', accentColor: '#fde68a', springColor: '#e2e8f0', bonus: { powerMult: 1.0, aimSteps: 28, bumperBoost: 1.0, fullPowerScore: 1.0 } },
+    { id: 'berry', name: '草莓甜筒炮', rarity: 'N', desc: '最大力度 +8%', greeting: '甜甜的草莓香气！蓄满力发射超带感！', bodyColor: '#f472b6', darkColor: '#be185d', accentColor: '#fff1f2', springColor: '#fbcfe8', bonus: { powerMult: 1.08, aimSteps: 30, bumperBoost: 1.0, fullPowerScore: 1.0 } },
+    { id: 'bamboo', name: '竹韵莲花炮', rarity: 'SR', desc: '瞄准线 +35%', greeting: '清风拂竹影，超长瞄准线助你指哪打哪！', bodyColor: '#34d399', darkColor: '#047857', accentColor: '#d1fae5', springColor: '#a7f3d0', bonus: { powerMult: 1.04, aimSteps: 40, bumperBoost: 1.05, fullPowerScore: 1.0 } },
+    { id: 'astrolabe', name: '鎏金星轨仪', rarity: 'SR', desc: '蘑菇弹射 +15%', greeting: '星轨已校准，每一次蘑菇弹射都将爆发奇迹！', bodyColor: '#f59e0b', darkColor: '#92400e', accentColor: '#fef08a', springColor: '#fde047', bonus: { powerMult: 1.06, aimSteps: 34, bumperBoost: 1.15, fullPowerScore: 1.05 } },
+    { id: 'prism', name: '彩虹琉璃炮', rarity: 'SSR', desc: '满力得分 +20%', greeting: '传说级琉璃光辉为你点亮，满力一击华丽清场！', bodyColor: '#a855f7', darkColor: '#6b21a8', accentColor: '#f0abfc', springColor: '#67e8f9', bonus: { powerMult: 1.10, aimSteps: 42, bumperBoost: 1.12, fullPowerScore: 1.20 } }
   ];
 
   const RARITY_BADGE = {
@@ -877,16 +893,41 @@
     gain.gain.setValueAtTime(0.20, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
     osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.2);
   }
-  function playChime(comboIdx = 0, pet = getPet(save.equippedPet), vol = 0.15) {
+  function playChime(comboIdx = 0, pet = getPet(save.equippedPet), vol = 0.16) {
     if (!sfxEnabled) return; const ctx = ensureAudio(); if (!ctx) return;
-    const now = ctx.currentTime, freq = PENTATONIC[Math.min(comboIdx, PENTATONIC.length - 1)] * Math.pow(2, (pet.pitchOffset || 0) / 24);
-    const osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), gain = ctx.createGain(), g2 = ctx.createGain();
+    // 五声音阶连续爬升（越连击越清脆透亮，像水晶风铃曲）
+    const scaleIdx = comboIdx < PENTATONIC.length ? comboIdx : PENTATONIC.length - 1;
+    const octBoost = comboIdx >= PENTATONIC.length ? Math.min(1.5, 1 + (comboIdx - PENTATONIC.length + 1) * 0.08) : 1;
+    const now = ctx.currentTime, freq = PENTATONIC[scaleIdx] * octBoost * Math.pow(2, (pet.pitchOffset || 0) / 24);
+    const osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), osc3 = ctx.createOscillator(), gain = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain();
     osc.type = pet.waveType || 'sine'; osc.frequency.setValueAtTime(freq, now);
-    osc2.type = 'sine'; osc2.frequency.setValueAtTime(freq * 2.008, now);
-    g2.gain.setValueAtTime(vol * 0.34, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(vol, now + 0.008); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-    osc.connect(gain); osc2.connect(g2); g2.connect(gain); gain.connect(ctx.destination);
-    osc.start(now); osc2.start(now); osc.stop(now + 0.30); osc2.stop(now + 0.17);
+    osc2.type = 'sine'; osc2.frequency.setValueAtTime(freq * 2.006, now);
+    osc3.type = 'sine'; osc3.frequency.setValueAtTime(freq * 3.012, now);
+    g2.gain.setValueAtTime(vol * 0.36, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    g3.gain.setValueAtTime(vol * 0.14, now); g3.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(vol, now + 0.007); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    osc.connect(gain); osc2.connect(g2); g2.connect(gain); osc3.connect(g3); g3.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc2.start(now); osc3.start(now); osc.stop(now + 0.36); osc2.stop(now + 0.18); osc3.stop(now + 0.12);
+  }
+  function playPetHappy() {
+    if (!sfxEnabled) return; const ctx = ensureAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    [587.33, 783.99, 1046.5].forEach((f, idx) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + idx * 0.055);
+      g.gain.setValueAtTime(0.001, now + idx * 0.055);
+      g.gain.linearRampToValueAtTime(0.13, now + idx * 0.055 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.22);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now + idx * 0.055); osc.stop(now + idx * 0.055 + 0.24);
+    });
+  }
+  function playSlowMoCue() {
+    if (!sfxEnabled) return; const ctx = ensureAudio(); if (!ctx) return;
+    const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.40);
   }
   function playBumperBoing() {
     if (!sfxEnabled) return; const ctx = ensureAudio(); if (!ctx) return;
@@ -1943,7 +1984,7 @@
         { x: 322, w: 84, label: '+2000', type: 'bonus', color: '#f59e0b' }
       ],
       binOffset: 0, binDir: 1, launcherAngle: -Math.PI / 2, launcherCompress: 0, launcherRecoil: 0,
-      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, state: 'ready',
+      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, slowMoTimer: 0, finalSlowTriggered: false, slowMoTarget: null, resCleared: false, state: 'ready',
       hasDrawnString: false
     };
     bombDragging = false; bombAimPos = null;
@@ -1974,7 +2015,7 @@
         { x: 322, w: 84, label: '+2000', type: 'bonus', color: '#f59e0b' }
       ],
       binOffset: 0, binDir: 1, launcherAngle: -Math.PI / 2, launcherCompress: 0, launcherRecoil: 0,
-      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, state: 'ready'
+      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, slowMoTimer: 0, finalSlowTriggered: false, slowMoTarget: null, resCleared: false, state: 'ready'
     };
 
     bombDragging = false; bombAimPos = null;
@@ -2107,20 +2148,22 @@
     const fullMult = (sourceBall && sourceBall.isFullPower) ? run.launcher.bonus.fullPowerScore : 1.0;
     const pts = Math.round((280 + run.combo * 85) * (run.feverTimer > 0 ? 2 : 1) * run.pet.perk.scoreMult * fullMult);
     run.score += pts;
-    playChime(Math.min(run.combo - 1, 10), run.pet, sourceBall && sourceBall.isClone ? 0.08 : 0.15);
+    playChime(run.combo - 1, run.pet, sourceBall && sourceBall.isClone ? 0.08 : 0.16);
     addParticles(peg.x, peg.y, peg.color, peg.hp <= 0 ? 15 : 6, peg.hp <= 0 ? 3.8 : 2.3);
     if (run.combo >= 2) addFloatText(peg.x, peg.y - 14, `+${pts}`, run.feverTimer > 0 ? '#db2777' : '#d97706');
+    const praiseMap = { 4: '太丝滑啦!', 7: '神仙走位!', 10: '全场焦点!', 14: '绝美连击!' };
+    if (praiseMap[run.combo]) addFloatText(W / 2, Math.max(TOP_WALL + 44, peg.y - 34), praiseMap[run.combo], '#ec4899');
 
     if (peg.type === 'bell') { run.feverEnergy = Math.min(100, run.feverEnergy + 36); if (run.feverEnergy >= 100 && run.feverTimer <= 0) triggerFever(); }
     else run.feverEnergy = Math.min(100, run.feverEnergy + 4.5);
 
     if (peg.type === 'split' && sourceBall && run.balls.length < 12) {
       spawnBall(peg.x, peg.y, -sourceBall.vx * 0.75 + (Math.random() - 0.5) * 140, -Math.abs(sourceBall.vy) * 0.85 - 120, true, false);
-      addFloatText(peg.x, peg.y - 24, '🫧 ×2', '#0891b2');
+      addFloatText(peg.x, peg.y - 24, '×2', '#0891b2');
     }
     if (run.pet.perk.splitEvery > 0 && run.hitCounter % run.pet.perk.splitEvery === 0 && sourceBall && run.balls.length < 12) {
       spawnBall(sourceBall.x, sourceBall.y, -sourceBall.vx * 0.8, -Math.abs(sourceBall.vy) - 100, true, false);
-      addFloatText(sourceBall.x, sourceBall.y - 18, '✨ 分身', '#9333ea');
+      addFloatText(sourceBall.x, sourceBall.y - 18, '分身!', '#9333ea');
     }
     if (hasRunProp('chain_zap') && run.hitCounter % 3 === 0) {
       run.pegs.filter(p => p !== peg && p.hp > 0 && isTargetPeg(p))
@@ -2129,6 +2172,11 @@
     }
     if (peg.hp <= 0) {
       playPop(780 + Math.min(run.combo, 8) * 60); run.score += 400;
+      if (isTargetPeg(peg) && run.pegs.filter(p => p !== peg && p.hp > 0 && isTargetPeg(p)).length === 0) {
+        // 最后一球绝杀礼花绽放
+        run.fireworks.push({ x: peg.x, y: peg.y, t: 0, duration: 0.8, radius: 112, seed: Math.random() * 10 });
+        run.slowMoTimer = 0; run.slowMoTarget = null;
+      }
       if (peg.type === 'chest') { run.score += 3000; run.ballsLeft++; playFanfare('SR'); addFloatText(peg.x, peg.y - 22, '+1球!', '#d97706'); }
       else if (peg.type === 'bomb') {
         run.fireworks.push({ x: peg.x, y: peg.y, t: 0, duration: 0.72, radius: 96, seed: Math.random() * 10 });
@@ -2206,7 +2254,33 @@
     }
     if (run.state !== 'playing') return;
 
-    const substeps = 5, subDt = dt / substeps, gravity = 490 * run.pet.perk.gravityMult;
+    // 最后一球绝杀慢动作触发检测
+    if (run.slowMoTimer > 0) {
+      run.slowMoTimer = Math.max(0, run.slowMoTimer - dt);
+      if (run.slowMoTimer === 0) run.slowMoTarget = null;
+    } else if (!run.finalSlowTriggered) {
+      const remTargets = run.pegs.filter(p => p.hp > 0 && isTargetPeg(p));
+      if (remTargets.length === 1) {
+        const lastPeg = remTargets[0];
+        if (lastPeg.shield <= 0 && lastPeg.hp <= 1 + (run.pet.perk.extraDmg || 0)) {
+          for (const b of run.balls) {
+            if (b.warping) continue;
+            const dx = lastPeg.x - b.x, dy = lastPeg.y - b.y, dist = Math.hypot(dx, dy);
+            const approaching = (dx * b.vx + dy * b.vy) > 0;
+            if (approaching && dist < lastPeg.r + b.r + 54 && dist > lastPeg.r + b.r + 4) {
+              run.finalSlowTriggered = true;
+              run.slowMoTimer = 0.42;
+              run.slowMoTarget = lastPeg;
+              playSlowMoCue();
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    const physDt = run.slowMoTimer > 0 ? dt * 0.28 : dt;
+    const substeps = 5, subDt = physDt / substeps, gravity = 490 * run.pet.perk.gravityMult;
     const maxBallSpeed = 950 * Math.sqrt(H / 560);
     for (let s = 0; s < substeps; s++) {
       for (let i = run.balls.length - 1; i >= 0; i--) {
@@ -2416,6 +2490,9 @@
         rewardText = step === 1 ? '👏 掌握了反向蓄力发射！接下来学习空中琴弦救球' : '👏 琴弦救球很丝滑！最后一课学习手动清障弹';
       }
 
+      run.resCleared = true;
+      const tComfort = document.getElementById('res-comfort-bubble');
+      if (tComfort) tComfort.textContent = isFinalTut ? '哇！教程全部通关啦，快一起去花园冒险吧！' : '学得真快！你已经是弹珠小高手啦～';
       document.getElementById('res-stars').innerHTML = '<span>🎓</span><span>⭐</span>';
       document.getElementById('res-title').textContent = isFinalTut ? '新手教程全部完成！' : `教程 ${step}/3 完成！`;
       document.getElementById('res-stats-grid').classList.add('hidden');
@@ -2450,20 +2527,47 @@
       finalDust = Math.max(1, Math.floor(rawDust * 0.5));
       ruleText = `重复闯关 · 50% 收益 (最高 ${prevBest.toLocaleString()})`; ruleCls = 'bg-sky-50 border-sky-300 text-sky-900';
     }
+
+    // 温柔容错：每日最多 2 次「惜败安慰星砂 +5✦」
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (!save.dailyComfort || save.dailyComfort.date !== todayKey) save.dailyComfort = { date: todayKey, used: 0 };
+    let comfortBonus = 0;
+    if (!cleared && save.dailyComfort.used < 2) {
+      save.dailyComfort.used++;
+      comfortBonus = 5;
+      finalDust += comfortBonus;
+      ruleText = `惜败安慰 +5✦ · 抱抱不气馁 (${save.dailyComfort.used}/2)`;
+      ruleCls = 'bg-pink-50 border-pink-300 text-pink-800';
+    }
+
     save.stardust += finalDust;
     let stars = 0;
+    const remLeft = run.pegs.filter(isTargetPeg).length;
+    run.resCleared = cleared;
     if (cleared) {
       stars = run.ballsLeft >= 3 ? 3 : run.ballsLeft >= 1 ? 2 : 1;
       save.levelStars[lvl] = Math.max(save.levelStars[lvl] || 0, stars);
       if (lvl < 120 && lvl + 1 > save.maxLevel) save.maxLevel = lvl + 1;
       if (lvl < 120) save.selectedLevel = lvl + 1;
       playFanfare('SSR');
-    } else playPop(300);
+    } else playPetHappy();
     persistSave();
+
+    const comfortEl = document.getElementById('res-comfort-bubble');
+    if (comfortEl) {
+      if (cleared) {
+        const winLines = ['太棒啦！和你配合最默契了！', '漂亮清场！今天运气和手感都满分～', '哇塞！刚才那几下反弹超帅的！'];
+        comfortEl.textContent = winLines[lvl % winLines.length];
+      } else if (remLeft <= 2) {
+        comfortEl.textContent = `就差最后 ${remLeft} 个球啦！抱抱你，我们再来一次肯定过～`;
+      } else {
+        comfortEl.textContent = '没关系呀，手感已经热起来啦，深呼吸再试一次吧～';
+      }
+    }
 
     document.getElementById('res-stars').innerHTML = cleared
       ? [1, 2, 3].map(i => `<span class="${i <= stars ? 'star-pop' : 'opacity-25'}">${i <= stars ? '⭐' : '☆'}</span>`).join('') : '<span>💫</span>';
-    document.getElementById('res-title').textContent = cleared ? `第 ${lvl} 关通关！` : `第 ${lvl} 关挑战结束`;
+    document.getElementById('res-title').textContent = cleared ? `第 ${lvl} 关通关！` : `差一点就过啦`;
     document.getElementById('res-score').textContent = run.score.toLocaleString();
     document.getElementById('res-dust').textContent = `+${finalDust} ✦`;
     const badge = document.getElementById('res-rule-badge');
@@ -3102,7 +3206,18 @@
 
     renderTutorialGuide();
 
-    if (run.redFlash > 0) { ctx.fillStyle = `rgba(225,29,72,${run.redFlash*0.35})`; ctx.fillRect(0, 0, W, H); }
+    if (run.slowMoTimer > 0 && run.slowMoTarget) {
+      const st = run.slowMoTarget, a = Math.min(1, run.slowMoTimer / 0.25);
+      ctx.save();
+      ctx.fillStyle = `rgba(253, 224, 71, ${0.14 * a})`;
+      ctx.fillRect(-BOARD_X, 0, VIEW_W, H);
+      ctx.strokeStyle = `rgba(250, 204, 21, ${0.9 * a})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r + 12 + Math.sin(globalTime * 24) * 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    if (run.redFlash > 0) { ctx.fillStyle = `rgba(225,29,72,${run.redFlash*0.35})`; ctx.fillRect(-BOARD_X, 0, VIEW_W, H); }
     ctx.restore();
   }
 
@@ -3467,6 +3582,15 @@
     document.getElementById('result-glow').style.background = st.glow;
     document.getElementById('result-item-name').textContent = item.name;
     document.getElementById('result-item-desc').textContent = gachaPool === 'pet' ? item.perkText : item.desc;
+    const greetEl = document.getElementById('result-greeting-bubble');
+    if (greetEl) {
+      if (isNew && item.greeting) {
+        greetEl.textContent = `“${item.greeting}”`;
+        greetEl.classList.remove('hidden');
+      } else {
+        greetEl.classList.add('hidden');
+      }
+    }
     document.getElementById('result-dup-tag').textContent = dupText;
   }
   function resetGachaStage() {
@@ -3505,7 +3629,7 @@
     });
     // 加载页和所有局外页统一沿用 'home' BGM，不重新播放；仅进入局内切 'play' BGM
     startBgm(screen === 'play' ? 'play' : 'home');
-    if (screen === 'home') syncOutGameUI();
+    if (screen === 'home') { syncOutGameUI(); if (typeof refreshHomeBuddyGreeting === 'function') refreshHomeBuddyGreeting(); }
     if (screen === 'gacha') { syncOutGameUI(); resetGachaStage(); }
     if (screen === 'vault') switchVaultTab(vaultTab);
     if (screen === 'codex') buildCodex();
@@ -3744,8 +3868,58 @@
   }
 
   const homeMiniCtx = document.getElementById('home-pet-mini').getContext('2d');
+  const homeBuddyCtx = document.getElementById('home-buddy-canvas').getContext('2d');
+  const resPetCtx = document.getElementById('res-pet-canvas').getContext('2d');
   const packPrevCtx = document.getElementById('pack-preview-canvas').getContext('2d');
   const resItemCtx = document.getElementById('result-item-canvas').getContext('2d');
+
+  // 主界面互动萌啵：分时段暖心问候 + 点击摸摸头冒爱心
+  const buddyState = { happyTimer: 0, tilt: 0, shake: 0, lineIdx: 0 };
+  function getTimeGreeting(pet) {
+    const h = new Date().getHours();
+    if (h >= 5 && h <= 10) return `早安！${pet.shortName}和阳光露水都准备好啦`;
+    if (h >= 11 && h <= 13) return `午休摸鱼时间到，和${pet.shortName}来一局刚刚好～`;
+    if (h >= 14 && h <= 17) return `下午茶配弹珠，开心加倍哦！`;
+    if (h >= 18 && h <= 22) return `忙完一天啦，让${pet.shortName}陪你放松一下吧～`;
+    return `这么晚还没睡呀？打完这局早点休息哦`;
+  }
+  function refreshHomeBuddyGreeting() {
+    const bEl = document.getElementById('home-buddy-bubble');
+    if (bEl) bEl.textContent = getTimeGreeting(getPet(save.equippedPet));
+  }
+  refreshHomeBuddyGreeting();
+
+  const homeBuddyBtn = document.getElementById('home-buddy-btn');
+  if (homeBuddyBtn) {
+    homeBuddyBtn.addEventListener('click', () => {
+      ensureAudio(); playPetHappy();
+      const pet = getPet(save.equippedPet);
+      buddyState.happyTimer = 1.6;
+      buddyState.shake = 1.45;
+      buddyState.tilt = (Math.random() > 0.5 ? 1 : -1) * 0.34;
+      const lines = (pet.petLines && pet.petLines.length) ? pet.petLines : ['好开心呀，再摸摸我～'];
+      const bEl = document.getElementById('home-buddy-bubble');
+      if (bEl) {
+        bEl.textContent = lines[buddyState.lineIdx % lines.length];
+        buddyState.lineIdx++;
+        bEl.classList.remove('pop-bounce'); void bEl.offsetWidth; bEl.classList.add('pop-bounce');
+      }
+      const heartsWrap = document.getElementById('home-buddy-hearts');
+      if (heartsWrap) {
+        for (let i = 0; i < 4; i++) {
+          const sp = document.createElement('span');
+          sp.textContent = i % 2 === 0 ? '♥' : '✦';
+          sp.style.cssText = `position:absolute;left:${28 + Math.random()*44}%;top:${18 + Math.random()*30}%;color:${i%2===0?'#f43f5e':'#f59e0b'};font-weight:900;font-size:${13 + Math.random()*6}px;pointer-events:none;transition:transform 0.7s ease-out,opacity 0.7s ease-out;`;
+          heartsWrap.appendChild(sp);
+          requestAnimationFrame(() => {
+            sp.style.transform = `translate(${(Math.random()-0.5)*46}px, ${-34 - Math.random()*24}px) scale(1.25)`;
+            sp.style.opacity = '0';
+          });
+          setTimeout(() => sp.remove(), 740);
+        }
+      }
+    });
+  }
 
   let lastTs = performance.now();
   function mainLoop(ts) {
@@ -3762,6 +3936,19 @@
         homeAvatarCtx.clearRect(0, 0, 32, 32);
         drawCrystalOrb(homeAvatarCtx, 16, 16, 13, eqPet, { time: globalTime });
 
+        // 主界面中央互动萌啵球
+        if (buddyState.happyTimer > 0) buddyState.happyTimer = Math.max(0, buddyState.happyTimer - dt);
+        buddyState.shake = Math.max(0, buddyState.shake - dt * 1.6);
+        buddyState.tilt *= Math.pow(0.06, dt);
+        homeBuddyCtx.clearRect(0, 0, 128, 128);
+        const bobY = 64 + Math.sin(globalTime * 2.8) * 4;
+        drawCrystalOrb(homeBuddyCtx, 64, bobY, 46, eqPet, {
+          time: globalTime,
+          tilt: buddyState.tilt + Math.sin(globalTime * 2.1) * 0.06,
+          shake: buddyState.shake + (isSsrPetMax(eqPet.id) ? 0.45 : 0),
+          expr: buddyState.happyTimer > 0 ? 'fever' : 'idle'
+        });
+
         if (!document.getElementById('modal-profile').classList.contains('hidden')) {
           profilePetCtx.clearRect(0, 0, 96, 96);
           drawCrystalOrb(profilePetCtx, 48, 48, 36, eqPet, { time: globalTime, tilt: Math.sin(globalTime * 2.6) * 0.1, shake: isSsrPetMax(eqPet.id) ? 1.1 : 0.4, expr: isSsrPetMax(eqPet.id) ? 'fever' : 'idle' });
@@ -3770,6 +3957,15 @@
         }
       } else if (activeScreen === 'play') {
         stepPhysics(dt); renderGame();
+        if (run && !document.getElementById('modal-result').classList.contains('hidden')) {
+          resPetCtx.clearRect(0, 0, 72, 72);
+          drawCrystalOrb(resPetCtx, 36, 36, 28, run.pet, {
+            time: globalTime,
+            tilt: Math.sin(globalTime * 3.2) * 0.12,
+            shake: run.resCleared ? 0.9 : 0.25,
+            expr: run.resCleared ? 'fever' : 'hit'
+          });
+        }
       } else if (activeScreen === 'gacha') {
         packPrevCtx.clearRect(0, 0, 112, 112);
         if (gachaPool === 'pet') drawCrystalOrb(packPrevCtx, 56, 56, 43, PETS[Math.floor(globalTime/2.2)%PETS.length], { time: globalTime, shake: 0.6 });
@@ -3796,7 +3992,7 @@
         }
       }
     } catch (err) {
-      console.error('[CrystalChime mainLoop]', err);
+      console.error('[MengboMarble mainLoop]', err);
     }
   }
 
