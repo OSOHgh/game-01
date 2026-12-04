@@ -152,7 +152,7 @@
         <div class="flex items-center gap-1.5 min-w-0">
           <button id="btn-open-profile" class="candy-btn btn-wood pl-1 pr-2.5 py-0.5 text-xs max-w-[118px]" data-sfx="ui" title="个人名片">
             <canvas id="home-avatar-canvas" width="32" height="32" class="w-6 h-6 rounded-full shrink-0"></canvas>
-            <span id="home-player-name" class="truncate text-[11px] font-black">花园玩家</span>
+            <span id="home-player-name" class="truncate text-[11px] font-black">萌啵驯养师</span>
           </button>
           <div class="pill-resource px-2.5 py-1 flex items-center gap-1 text-xs font-extrabold shrink-0">
             <span class="text-amber-300 text-xs">✦</span>
@@ -546,12 +546,12 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <input id="profile-name-input" type="text" maxlength="10" value="花园玩家"
+                <input id="profile-name-input" type="text" maxlength="10" value="萌啵驯养师"
                        class="w-full min-w-0 bg-white/85 border border-amber-300 rounded-lg px-2 py-0.5 text-sm font-black text-amber-950 focus:outline-none focus:border-pink-400" />
                 <span class="text-[10px] font-extrabold text-amber-700/75 shrink-0" id="profile-uid">#10001</span>
               </div>
               <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                <span id="profile-title-badge" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[10px] font-black shadow-sm">🌸 花园萌新</span>
+                <span id="profile-title-badge" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[10px] font-black shadow-sm">✨ 见习驯养师</span>
                 <span id="profile-ssr-badge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-500 via-pink-500 to-amber-400 text-white text-[10px] font-black">🌈 满星炫彩</span>
               </div>
             </div>
@@ -727,16 +727,16 @@
   const PETS = [
     { id: 'shiba', name: '柴犬 · 豆豆', shortName: '豆豆', rarity: 'N', glassTint: 'rgba(255,224,160,0.34)', rimColor: '#f59e0b', trailColor: '#fbbf24', perkText: '均衡弹射', pitchOffset: 0, waveType: 'sine', greeting: '汪！我是豆豆，今天也要元气满满地冲鸭！', petLines: ['摇摇尾巴～再摸摸头嘛！', '今天有我在，保证手气超好！', '捏捏脸，烦恼全飞走～'], perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
     { id: 'bunny', name: '垂耳兔 · 糯米', shortName: '糯米', rarity: 'N', glassTint: 'rgba(255,190,225,0.35)', rimColor: '#ec4899', trailColor: '#f472b6', perkText: '得分 +15%', pitchOffset: 2, waveType: 'triangle', greeting: '你好呀～我是软糯糯的糯米，分值加成包在我身上！', petLines: ['耳朵垂下来啦～好舒服！', '软乎乎的，给你加满好运～', '今天也要甜甜的哦！'], perk: { scoreMult: 1.15, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
-    { id: 'ragdoll', name: '布偶猫 · 奶糖', shortName: '奶糖', rarity: 'N', glassTint: 'rgba(165,225,255,0.35)', rimColor: '#0ea5e9', trailColor: '#38bdf8', perkText: '重力 -12%', pitchOffset: 4, waveType: 'sine', greeting: '喵呜～轻飘飘的奶糖来啦，陪你优雅地滑过花园。', petLines: ['呼噜呼噜～本喵准你再摸一下！', '蓝眼睛盯着你呢，快去闯关吧～', '轻轻一弹，烦恼就散开啦。'], perk: { scoreMult: 1.05, stringBonus: 0, radiusBonus: 0, gravityMult: 0.88, extraDmg: 0, splitEvery: 0 } },
+    { id: 'ragdoll', name: '布偶猫 · 奶糖', shortName: '奶糖', rarity: 'N', glassTint: 'rgba(165,225,255,0.35)', rimColor: '#0ea5e9', trailColor: '#38bdf8', perkText: '重力 -12%', pitchOffset: 4, waveType: 'sine', greeting: '喵呜～轻飘飘的奶糖来啦，陪你优雅地滑过弹珠台。', petLines: ['呼噜呼噜～本喵准你再摸一下！', '蓝眼睛盯着你呢，快去闯关吧～', '轻轻一弹，烦恼就散开啦。'], perk: { scoreMult: 1.05, stringBonus: 0, radiusBonus: 0, gravityMult: 0.88, extraDmg: 0, splitEvery: 0 } },
     { id: 'capybara', name: '水豚 · 卡皮', shortName: '卡皮', rarity: 'SR', glassTint: 'rgba(253,186,116,0.38)', rimColor: '#ea580c', trailColor: '#fb923c', perkText: '琴弦长 +30%', pitchOffset: -3, waveType: 'triangle', greeting: '淡定～卡皮情绪稳定，画琴弦救球稳如泰山。', petLines: ['唔…摸头很舒服，心情超平静。', '别急呀，慢慢瞄准也能通关。', '放轻松，今天也是治愈的一天～'], perk: { scoreMult: 1.05, stringBonus: 0.30, radiusBonus: 0, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
     { id: 'penguin', name: '企鹅 · 阿酷', shortName: '阿酷', rarity: 'SR', glassTint: 'rgba(103,232,249,0.38)', rimColor: '#06b6d4', trailColor: '#22d3ee', perkText: '撞击伤害 +1', pitchOffset: 5, waveType: 'sine', greeting: '墨镜戴好！阿酷登场，硬骨头数字球交给我撞碎！', petLines: ['墨镜差点被你摸歪啦！', '酷酷地击碎所有烦恼！', '哼，看在你这么可爱的份上再摸一下。'], perk: { scoreMult: 1.0, stringBonus: 0, radiusBonus: 0, gravityMult: 1.0, extraDmg: 1, splitEvery: 0 } },
     { id: 'panda', name: '熊猫 · 滚滚', shortName: '滚滚', rarity: 'SR', glassTint: 'rgba(134,239,172,0.36)', rimColor: '#10b981', trailColor: '#34d399', perkText: '球体范围 +18%', pitchOffset: -2, waveType: 'triangle', greeting: '滚呀滚～大块头滚滚报到，撞击范围超大哦！', petLines: ['肚皮圆滚滚，摸起来像麻薯吧？', '吃完竹笋就陪你去弹弹弹！', '抱抱！有滚滚在绝不孤单～'], perk: { scoreMult: 1.1, stringBonus: 0, radiusBonus: 3.2, gravityMult: 1.03, extraDmg: 0, splitEvery: 0 } },
     { id: 'maneki', name: '招财猫 · 金宝', shortName: '金宝', rarity: 'SSR', glassTint: 'rgba(253,224,71,0.40)', rimColor: '#eab308', trailColor: '#facc15', perkText: '得分收益 +25%', pitchOffset: 7, waveType: 'sine', greeting: '主人好！金宝闪亮登场，以后财气和好运都交给我吧！', petLines: ['叮当叮当～摸摸金宝，好运翻倍！', '满屏星砂正在向你招手哦！', '主人今天气色真好，必出高分！'], perk: { scoreMult: 1.25, stringBonus: 0.1, radiusBonus: 1, gravityMult: 1.0, extraDmg: 0, splitEvery: 0 } },
-    { id: 'unicorn', name: '独角兽 · 星语', shortName: '星语', rarity: 'SSR', glassTint: 'rgba(216,180,254,0.42)', rimColor: '#a855f7', trailColor: '#c084fc', perkText: '每6连击分裂', pitchOffset: 9, waveType: 'sine', greeting: '听见星光在唱歌吗？星语来陪你点亮整片彩虹花园啦！', petLines: ['虹光为你闪耀～许个小愿望吧！', '每一次弹跳都是星辰的旋律。', '有星语陪着你，今晚一定好梦～'], perk: { scoreMult: 1.15, stringBonus: 0.1, radiusBonus: 1, gravityMult: 0.96, extraDmg: 0, splitEvery: 6 } }
+    { id: 'unicorn', name: '独角兽 · 星语', shortName: '星语', rarity: 'SSR', glassTint: 'rgba(216,180,254,0.42)', rimColor: '#a855f7', trailColor: '#c084fc', perkText: '每6连击分裂', pitchOffset: 9, waveType: 'sine', greeting: '听见星光在唱歌吗？星语来陪你点亮整片彩虹星海啦！', petLines: ['虹光为你闪耀～许个小愿望吧！', '每一次弹跳都是星辰的旋律。', '有星语陪着你，今晚一定好梦～'], perk: { scoreMult: 1.15, stringBonus: 0.1, radiusBonus: 1, gravityMult: 0.96, extraDmg: 0, splitEvery: 6 } }
   ];
 
   const LAUNCHERS = [
-    { id: 'wood', name: '橡木弹簧炮', rarity: 'N', desc: '均衡顺手', greeting: '温润的橡木香气，陪你开启花园第一炮！', bodyColor: '#c88242', darkColor: '#7c4518', accentColor: '#fde68a', springColor: '#e2e8f0', bonus: { powerMult: 1.0, aimSteps: 28, bumperBoost: 1.0, fullPowerScore: 1.0 } },
+    { id: 'wood', name: '橡木弹簧炮', rarity: 'N', desc: '均衡顺手', greeting: '温润的橡木香气，陪你开启弹珠第一炮！', bodyColor: '#c88242', darkColor: '#7c4518', accentColor: '#fde68a', springColor: '#e2e8f0', bonus: { powerMult: 1.0, aimSteps: 28, bumperBoost: 1.0, fullPowerScore: 1.0 } },
     { id: 'berry', name: '草莓甜筒炮', rarity: 'N', desc: '最大力度 +8%', greeting: '甜甜的草莓香气！蓄满力发射超带感！', bodyColor: '#f472b6', darkColor: '#be185d', accentColor: '#fff1f2', springColor: '#fbcfe8', bonus: { powerMult: 1.08, aimSteps: 30, bumperBoost: 1.0, fullPowerScore: 1.0 } },
     { id: 'bamboo', name: '竹韵莲花炮', rarity: 'SR', desc: '瞄准线 +35%', greeting: '清风拂竹影，超长瞄准线助你指哪打哪！', bodyColor: '#34d399', darkColor: '#047857', accentColor: '#d1fae5', springColor: '#a7f3d0', bonus: { powerMult: 1.04, aimSteps: 40, bumperBoost: 1.05, fullPowerScore: 1.0 } },
     { id: 'astrolabe', name: '鎏金星轨仪', rarity: 'SR', desc: '蘑菇弹射 +15%', greeting: '星轨已校准，每一次蘑菇弹射都将爆发奇迹！', bodyColor: '#f59e0b', darkColor: '#92400e', accentColor: '#fef08a', springColor: '#fde047', bonus: { powerMult: 1.06, aimSteps: 34, bumperBoost: 1.15, fullPowerScore: 1.05 } },
@@ -754,7 +754,7 @@
   // =========================================================
   const MAX_STAR = 5;
   const PROFILE_TITLES = [
-    { id: 'newbie',    label: '🌸 花园萌新', check: () => true, desc: '默认解锁' },
+    { id: 'newbie',    label: '✨ 见习驯养师', check: () => true, desc: '默认解锁' },
     { id: 'graduate',  label: '🎓 弹珠学徒', check: s => !!s.tutorialDone, desc: '完成新手教程' },
     { id: 'explorer',  label: '🗺️ 秘境旅人', check: s => s.maxLevel >= 21, desc: '抵达第 21 关' },
     { id: 'collector', label: '🧸 萌啵达人', check: s => Object.keys(s.ownedPets).length >= 5, desc: '拥有 5 只萌啵' },
@@ -777,7 +777,7 @@
     propInventory: { twin_start: 1, start_bomb: 1 },
     levelBestScore: {},
     levelStars: {},
-    profile: { name: '花园玩家', uid: Math.floor(10000 + Math.random() * 89999), titleId: 'newbie' }
+    profile: { name: '萌啵驯养师', uid: Math.floor(10000 + Math.random() * 89999), titleId: 'newbie' }
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('crystal_chime_v3_save');
@@ -792,6 +792,7 @@
         levelStars: { ...(p.levelStars || {}) },
         profile: { ...save.profile, ...(p.profile || {}) }
       };
+      if (!save.profile.name || save.profile.name === '花园玩家') save.profile.name = '萌啵驯养师';
     }
   } catch (e) {}
 
@@ -1396,7 +1397,7 @@
     document.getElementById('splash-pct').textContent = `${pct}%`;
     document.getElementById('splash-status').textContent =
       pct < 32 ? '正在擦亮水晶球...' :
-      pct < 65 ? '唤醒花园小动物...' :
+      pct < 65 ? '唤醒水晶球里的萌啵...' :
       pct < 92 ? '调试弹簧发射器...' : '欢迎来到萌啵弹珠！';
 
     if (splashProgress >= 100) {
@@ -2640,7 +2641,7 @@
 
       run.resCleared = true;
       const tComfort = document.getElementById('res-comfort-bubble');
-      if (tComfort) tComfort.textContent = isFinalTut ? '哇！教程全部通关啦，快一起去花园冒险吧！' : '学得真快！你已经是弹珠小高手啦～';
+      if (tComfort) tComfort.textContent = isFinalTut ? '哇！教程全部通关啦，快一起去弹珠世界冒险吧！' : '学得真快！你已经是弹珠小高手啦～';
       document.getElementById('res-stars').innerHTML = '<span>🎓</span><span>⭐</span>';
       document.getElementById('res-title').textContent = isFinalTut ? '新手教程全部完成！' : `教程 ${step}/3 完成！`;
       document.getElementById('res-stats-grid').classList.add('hidden');
@@ -3836,7 +3837,7 @@
     const totalStars = Object.values(save.levelStars).reduce((a, b) => a + b, 0);
     const titleObj = getActiveTitleObj();
 
-    document.getElementById('profile-name-input').value = save.profile.name || '花园玩家';
+    document.getElementById('profile-name-input').value = save.profile.name || '萌啵驯养师';
     document.getElementById('profile-uid').textContent = `#${save.profile.uid}`;
     document.getElementById('profile-title-badge').textContent = titleObj.label;
 
@@ -3908,7 +3909,7 @@
 
     // 玩家昵称、ID 与称号
     pCtx.fillStyle = '#4a2e1b'; pCtx.font = '900 34px -apple-system, sans-serif';
-    pCtx.fillText(save.profile.name || '花园玩家', 270, 392);
+    pCtx.fillText(save.profile.name || '萌啵驯养师', 270, 392);
     pCtx.fillStyle = '#9a6b42'; pCtx.font = '700 18px -apple-system, sans-serif';
     pCtx.fillText(`ID #${save.profile.uid}   ·   ${titleObj.label}`, 270, 428);
 
@@ -3939,7 +3940,7 @@
     });
 
     pCtx.fillStyle = '#b08968'; pCtx.font = '700 14px -apple-system, sans-serif';
-    pCtx.fillText('CRYSTAL CHIME · 长按保存分享给好友', 270, 710);
+    pCtx.fillText('萌啵弹珠 · 长按保存分享给好友', 270, 710);
 
     const url = pCv.toDataURL('image/png');
     document.getElementById('poster-img').src = url;
@@ -3950,7 +3951,7 @@
   document.getElementById('btn-open-profile').onclick = () => { renderProfileModal(); document.getElementById('modal-profile').classList.remove('hidden'); };
   document.getElementById('btn-profile-close').onclick = () => document.getElementById('modal-profile').classList.add('hidden');
   document.getElementById('profile-name-input').addEventListener('change', (e) => {
-    const val = (e.target.value || '').trim().slice(0, 10) || '花园玩家';
+    const val = (e.target.value || '').trim().slice(0, 10) || '萌啵驯养师';
     save.profile.name = val;
     e.target.value = val;
     persistSave();
@@ -3971,7 +3972,7 @@
 
   function syncOutGameUI() {
     const pet = getPet(save.equippedPet), launcher = getLauncher(save.equippedLauncher), cap = save.sandboxAll ? 120 : save.maxLevel;
-    document.getElementById('home-player-name').textContent = save.profile.name || '花园玩家';
+    document.getElementById('home-player-name').textContent = save.profile.name || '萌啵驯养师';
     document.getElementById('home-stardust').textContent = save.stardust;
     document.getElementById('gacha-stardust').textContent = save.stardust;
     document.getElementById('vault-stardust').textContent = save.stardust;

@@ -56,8 +56,8 @@
 ## 三、不重复阵型库（消除重复感）
 
 - **前 9 关专属阵型（9 套）**：`early_1` ~ `early_9`
-- **常规 18 套几何/花园主题阵型**：
-  `crescent`（新月弯弓）、`butterfly`（蝶翼双飞）、`hourglass`（光阴沙漏）、`pagoda`（花塔层叠）、`twin_pillars`（双柱回廊）、`crown`（花园皇冠）、`honeycomb`（六角蜂巢）、`starburst`（星芒放射）、`fountain`（喷泉水幕）、`bridge`（虹桥凌波）、`spiral_arc`（旋风弧阵）、`diamond_grid`（菱晶方阵）、`wave_ribbon`（丝带波浪）、`trident`（三叉音叉）、`clover`（四叶幸运草）、`lantern`（花灯笼影）、`vortex_ring`（星环漩涡）、`cathedral`（玻璃穹顶）。
+- **常规 18 套几何/星境主题阵型**：
+  `crescent`（新月弯弓）、`butterfly`（蝶翼双飞）、`hourglass`（光阴沙漏）、`pagoda`（花塔层叠）、`twin_pillars`（双柱回廊）、`crown`（星耀皇冠）、`honeycomb`（六角蜂巢）、`starburst`（星芒放射）、`fountain`（喷泉水幕）、`bridge`（虹桥凌波）、`spiral_arc`（旋风弧阵）、`diamond_grid`（菱晶方阵）、`wave_ribbon`（丝带波浪）、`trident`（三叉音叉）、`clover`（四叶幸运草）、`lantern`（花灯笼影）、`vortex_ring`（星环漩涡）、`cathedral`（玻璃穹顶）。
 - **精英 / BOSS 专属护卫阵型（3 套 + 镜像 = 6 种）**：`guard_halo`、`guard_wings`、`guard_chevrons`。
 - 通过互质步长 `((level - 10) * 5 + chIdx * 3) % 18` 与奇偶水平镜像组合，保证**全 120 关相邻关卡阵型零重复**。
 
