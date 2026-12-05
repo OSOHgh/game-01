@@ -2370,7 +2370,8 @@
         { x: 322, w: 84, label: '+2000', type: 'bonus', color: '#f59e0b' }
       ],
       binOffset: 0, binDir: 1, launcherAngle: -Math.PI / 2, launcherCompress: 0, launcherRecoil: 0,
-      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, slowMoTimer: 0, finalSlowTriggered: false, slowMoTarget: null, resCleared: false, state: 'ready',
+      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, slowMoTimer: 0, finalSlowTriggered: false, slowMoTarget: null,
+      camZoom: 1, camFocusX: W / 2, camFocusY: H * 0.45, styleShots: 0, resCleared: false, state: 'ready',
       hasDrawnString: false
     };
     bombDragging = false; bombAimPos = null;
@@ -2401,7 +2402,8 @@
         { x: 322, w: 84, label: '+2000', type: 'bonus', color: '#f59e0b' }
       ],
       binOffset: 0, binDir: 1, launcherAngle: -Math.PI / 2, launcherCompress: 0, launcherRecoil: 0,
-      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, slowMoTimer: 0, finalSlowTriggered: false, slowMoTarget: null, resCleared: false, state: 'ready'
+      shakeTimer: 0, shakeIntensity: 0, redFlash: 0, slowMoTimer: 0, finalSlowTriggered: false, slowMoTarget: null,
+      camZoom: 1, camFocusX: W / 2, camFocusY: H * 0.45, styleShots: 0, resCleared: false, state: 'ready'
     };
 
     bombDragging = false; bombAimPos = null;
@@ -2418,7 +2420,13 @@
   function triggerShake(i = 5, d = 0.16) { if (!run) return; run.shakeIntensity = Math.max(run.shakeIntensity, i); run.shakeTimer = Math.max(run.shakeTimer, d); }
   function spawnBall(x, y, vx, vy, isClone = false, isFullPower = false) {
     const baseR = isClone ? 12.5 : 17.5 + run.pet.perk.radiusBonus + (hasRunProp('heavy_orb') ? 3.8 : 0);
-    run.balls.push({ x, y, vx, vy, r: baseR, isClone, isFullPower, tilt: 0, tiltVel: 0, expr: run.feverTimer > 0 ? 'fever' : 'idle', exprTimer: 0, trail: [], lowSpeedTime: 0, portalCd: 0, boostCd: 0, inSlow: false });
+    run.balls.push({
+      x, y, vx, vy, r: baseR, isClone, isFullPower, tilt: 0, tiltVel: 0,
+      expr: run.feverTimer > 0 ? 'fever' : 'idle', exprTimer: 0, trail: [],
+      lowSpeedTime: 0, stuckAnchorX: x, stuckAnchorY: y, stuckTimer: 0,
+      portalCd: 0, boostCd: 0, inSlow: false,
+      wallBounces: 0, viaPortal: false, lastHitX: x, lastHitY: y, impactSpeed: Math.hypot(vx, vy)
+    });
   }
   function addParticles(x, y, color, count = 10, speed = 3.2) {
     for (let i = 0; i < count; i++) {
@@ -2426,11 +2434,32 @@
       run.particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, r: 2.2 + Math.random()*3.2, color, life: 0.42 + Math.random()*0.34, maxLife: 0.78 });
     }
   }
-  function addFloatText(x, y, text, color = '#d97706') { run.floatTexts.push({ x, y, text, color, life: 1.0, vy: -1.15 }); }
+  function addFloatText(x, y, text, color = '#d97706', isStyle = false) {
+    if (!run) return;
+    let tx = Math.max(54, Math.min(W - 54, x));
+    let ty = Math.max(TOP_WALL + 24, Math.min(H - 54, y));
+    // 飘字防重叠：若与近期飘字过近，自动逐层错开，避免连击时文字糊成一团
+    for (let tries = 0; tries < 5; tries++) {
+      const clash = run.floatTexts.some(f => f.life > 0.42 && Math.abs(f.x - tx) < 52 && Math.abs(f.y - ty) < 19);
+      if (!clash) break;
+      ty -= 19;
+      if (ty < TOP_WALL + 24) { ty = Math.min(H - 64, y + 19 * (tries + 1)); tx = Math.max(58, Math.min(W - 58, tx + (tries % 2 === 0 ? 34 : -34))); }
+    }
+    run.floatTexts.push({ x: tx, y: ty, text, color, isStyle, life: isStyle ? 1.25 : 1.0, vy: isStyle ? -0.92 : -1.15 });
+  }
+  function triggerStyleShot(x, y, label, baseBonus, color = '#db2777') {
+    if (!run) return;
+    const bonus = Math.round(baseBonus * (run.feverTimer > 0 ? 2 : 1) * run.pet.perk.scoreMult);
+    run.score += bonus;
+    run.styleShots = (run.styleShots || 0) + 1;
+    playPop(1320);
+    addParticles(x, y, color, 10, 3.6);
+    addFloatText(x, y - 24, `★ ${label} +${bonus}`, color, true);
+  }
 
   function triggerFever() {
     run.feverTimer = 8.0; run.feverEnergy = 100; playFanfare('SSR'); triggerShake(6, 0.25);
-    addFloatText(W / 2, TOP_WALL + 42, '🌟 FEVER ×2!', '#ec4899');
+    addFloatText(W / 2, TOP_WALL + 42, '🌟 FEVER ×2!', '#ec4899', true);
     const spdScale = Math.sqrt(H / 560);
     for (let i = 0; i < 2; i++) spawnBall(LAUNCHER_X + (i === 0 ? -44 : 44), LAUNCHER_Y - 24, (i === 0 ? -150 : 150), -620 * spdScale, true, true);
     run.balls.forEach(b => { b.expr = 'fever'; });
@@ -2441,11 +2470,17 @@
     addParticles(cx, cy, '#fb7185', 26, 5.4);
     addParticles(cx, cy, '#fde047', 16, 4.2);
     triggerShake(8, 0.24);
+    let thornsCleared = 0, targetsHit = 0;
     run.pegs.forEach(other => {
       if (other.hp <= 0 || Math.hypot(other.x - cx, other.y - cy) > radius) return;
-      if (other.type === 'thorn') { other.hp = 0; addParticles(other.x, other.y, '#9333ea', 14, 3.8); addFloatText(other.x, other.y - 12, '💥 清除!', '#9333ea'); }
-      else if (other.type !== 'mushroom') { if (other.shield > 0) other.shield = 0; other.hp -= dmg; other.hitAnim = 1; run.score += 450; addParticles(other.x, other.y, other.color, 8, 3.0); }
+      if (other.type === 'thorn') { other.hp = 0; thornsCleared++; addParticles(other.x, other.y, '#9333ea', 14, 3.8); addFloatText(other.x, other.y - 12, '清除荆棘!', '#9333ea'); }
+      else if (other.type !== 'mushroom') {
+        if (isTargetPeg(other)) targetsHit++;
+        if (other.shield > 0) other.shield = 0;
+        other.hp -= dmg; other.hitAnim = 1; run.score += 450; addParticles(other.x, other.y, other.color, 8, 3.0);
+      }
     });
+    if (thornsCleared >= 1 && targetsHit >= 1) triggerStyleShot(cx, cy - 12, '一箭双雕', 600, '#db2777');
     run.pegs = run.pegs.filter(p => p.hp > 0);
     updatePlayHUD();
     if (run.pegs.filter(isTargetPeg).length === 0 && run.state !== 'ended') {
@@ -2530,14 +2565,29 @@
     }
 
     peg.hp -= dmg; run.combo++; run.hitCounter++;
+    const impactMult = sourceBall ? Math.max(0.68, Math.min(1.4, (sourceBall.impactSpeed || 360) / 420)) : 1.0;
     const fullMult = (sourceBall && sourceBall.isFullPower) ? run.launcher.bonus.fullPowerScore : 1.0;
     const pts = Math.round((280 + run.combo * 85) * (run.feverTimer > 0 ? 2 : 1) * run.pet.perk.scoreMult * fullMult);
     run.score += pts;
-    playChime(run.combo - 1, run.pet, sourceBall && sourceBall.isClone ? 0.08 : 0.16);
-    addParticles(peg.x, peg.y, peg.color, peg.hp <= 0 ? 15 : 6, peg.hp <= 0 ? 3.8 : 2.3);
+    const baseVol = (sourceBall && sourceBall.isClone) ? 0.08 : 0.15;
+    playChime(run.combo - 1, run.pet, Math.min(0.22, baseVol * impactMult));
+    const pCount = Math.round((peg.hp <= 0 ? 14 : 6) * impactMult);
+    addParticles(peg.x, peg.y, peg.color, pCount, (peg.hp <= 0 ? 3.8 : 2.3) * Math.sqrt(impactMult));
     if (run.combo >= 2) addFloatText(peg.x, peg.y - 14, `+${pts}`, run.feverTimer > 0 ? '#db2777' : '#d97706');
     const praiseMap = { 4: '太丝滑啦!', 7: '神仙走位!', 10: '全场焦点!', 14: '绝美连击!' };
-    if (praiseMap[run.combo]) addFloatText(W / 2, Math.max(TOP_WALL + 44, peg.y - 34), praiseMap[run.combo], '#ec4899');
+    if (praiseMap[run.combo]) addFloatText(W / 2, Math.max(TOP_WALL + 44, peg.y - 34), praiseMap[run.combo], '#ec4899', true);
+
+    // 花式击球识别（隔山打牛 / 远距离狙击）
+    if (sourceBall && isTargetPeg(peg)) {
+      const travelDist = Math.hypot(peg.x - (sourceBall.lastHitX ?? peg.x), peg.y - (sourceBall.lastHitY ?? peg.y));
+      if (sourceBall.viaPortal || sourceBall.wallBounces >= 1) {
+        triggerStyleShot(peg.x, peg.y, sourceBall.viaPortal ? '虹桥奇袭' : '隔山打牛', 400, '#0284c7');
+        sourceBall.viaPortal = false; sourceBall.wallBounces = 0;
+      } else if (!sourceBall.isClone && travelDist >= 215 && run.combo >= 2) {
+        triggerStyleShot(peg.x, peg.y, '远距狙击', 450, '#7c3aed');
+      }
+      sourceBall.lastHitX = peg.x; sourceBall.lastHitY = peg.y;
+    }
 
     if (peg.type === 'bell') { run.feverEnergy = Math.min(100, run.feverEnergy + 36); if (run.feverEnergy >= 100 && run.feverTimer <= 0) triggerFever(); }
     else run.feverEnergy = Math.min(100, run.feverEnergy + 4.5);
@@ -2639,7 +2689,7 @@
     }
     if (run.state !== 'playing') return;
 
-    // 最后一球绝杀慢动作触发检测
+    // 最后一球绝杀慢动作 + 镜头 1.15x 平滑微缩放追踪
     if (run.slowMoTimer > 0) {
       run.slowMoTimer = Math.max(0, run.slowMoTimer - dt);
       if (run.slowMoTimer === 0) run.slowMoTarget = null;
@@ -2662,6 +2712,12 @@
           }
         }
       }
+    }
+    const targetZoom = (run.slowMoTimer > 0 && run.slowMoTarget) ? 1.15 : 1.0;
+    run.camZoom += (targetZoom - (run.camZoom || 1)) * Math.min(1, dt * (targetZoom > 1 ? 10 : 7));
+    if (run.slowMoTimer > 0 && run.slowMoTarget) {
+      run.camFocusX += (run.slowMoTarget.x - (run.camFocusX || W / 2)) * Math.min(1, dt * 11);
+      run.camFocusY += (run.slowMoTarget.y - (run.camFocusY || H * 0.45)) * Math.min(1, dt * 11);
     }
 
     const physDt = run.slowMoTimer > 0 ? dt * 0.28 : dt;
@@ -2700,6 +2756,9 @@
             b.vx = Math.cos(pt.exitAngle) * launchSpd;
             b.vy = Math.sin(pt.exitAngle) * launchSpd;
             b.portalCd = 0.92;
+            b.viaPortal = true;
+            b.lastHitX = pt.bx; b.lastHitY = pt.by;
+            b.stuckAnchorX = pt.bx; b.stuckAnchorY = pt.by; b.stuckTimer = 0;
             b.warping = null;
             b.expr = 'fever'; b.exprTimer = 0.45;
             addParticles(pt.bx, pt.by, '#ec4899', 10, 4.0);
@@ -2762,12 +2821,12 @@
           }
         }
         if (b.warping) continue;
-        if (b.x - b.r < 10) { b.x = 10 + b.r; b.vx = Math.abs(b.vx) * 0.90; b.tiltVel += 0.18; }
-        else if (b.x + b.r > W - 10) { b.x = W - 10 - b.r; b.vx = -Math.abs(b.vx) * 0.90; b.tiltVel -= 0.18; }
-        if (b.y - b.r < TOP_WALL) { b.y = TOP_WALL + b.r; b.vy = Math.abs(b.vy) * 0.88; }
+        if (b.x - b.r < 10) { b.x = 10 + b.r; b.vx = Math.abs(b.vx) * 0.90; b.tiltVel += 0.18; b.wallBounces++; }
+        else if (b.x + b.r > W - 10) { b.x = W - 10 - b.r; b.vx = -Math.abs(b.vx) * 0.90; b.tiltVel -= 0.18; b.wallBounces++; }
+        if (b.y - b.r < TOP_WALL) { b.y = TOP_WALL + b.r; b.vy = Math.abs(b.vy) * 0.88; b.wallBounces++; }
         for (const [x1, y1, x2, y2] of [[10, TOP_WALL + 48, 58, TOP_WALL], [W - 58, TOP_WALL, W - 10, TOP_WALL + 48]]) {
           const hit = collideCircleSegment(b.x, b.y, b.r, x1, y1, x2, y2);
-          if (hit) { b.x += hit.nx * hit.pen; b.y += hit.ny * hit.pen; const dot = b.vx * hit.nx + b.vy * hit.ny; if (dot < 0) { b.vx -= 1.9 * dot * hit.nx; b.vy -= 1.9 * dot * hit.ny; } }
+          if (hit) { b.x += hit.nx * hit.pen; b.y += hit.ny * hit.pen; const dot = b.vx * hit.nx + b.vy * hit.ny; if (dot < 0) { b.vx -= 1.9 * dot * hit.nx; b.vy -= 1.9 * dot * hit.ny; b.wallBounces++; } }
         }
         if (hasRunProp('magnet_bin') && b.y > H - 140 && b.vy > 0) b.vx += (run.bins[1].x + run.binOffset - b.x) * 2.8 * subDt;
         for (const bar of run.bars) {
@@ -2787,11 +2846,23 @@
           const dx = b.x - peg.x, dy = b.y - peg.y, dist = Math.hypot(dx, dy), minDist = b.r + peg.r;
           if (dist < minDist && dist > 0.0001) {
             const nx = dx / dist, ny = dy / dist, dmg = 1 + run.pet.perk.extraDmg;
+            b.impactSpeed = Math.hypot(b.vx, b.vy);
             if (!(hasRunProp('heavy_orb') && peg.type === 'normal' && peg.hp <= 2)) {
               b.x = peg.x + nx * minDist; b.y = peg.y + ny * minDist; const dot = b.vx * nx + b.vy * ny;
               if (dot < 0) {
-                if (peg.type === 'mushroom') { const sp = Math.max(590, Math.hypot(b.vx, b.vy) * 1.18) * run.launcher.bonus.bumperBoost; b.vx = nx * sp; b.vy = ny * sp; }
-                else { b.vx = (b.vx - 1.91 * dot * nx) + (Math.random() - 0.5) * 16; b.vy = (b.vy - 1.91 * dot * ny); if (Math.hypot(b.vx, b.vy) < 220) b.vy -= 120; }
+                if (peg.type === 'mushroom') {
+                  // 保底固定弹力冲量 kick，慢速擦边也能干脆弹飞
+                  const sp = Math.max(610, Math.hypot(b.vx, b.vy) * 1.18) * run.launcher.bonus.bumperBoost;
+                  b.vx = nx * sp; b.vy = ny * sp;
+                } else {
+                  b.vx = (b.vx - 1.91 * dot * nx) + (Math.random() - 0.5) * 16;
+                  b.vy = (b.vy - 1.91 * dot * ny);
+                  const outSpd = Math.hypot(b.vx, b.vy);
+                  if (outSpd < 250) {
+                    const kick = 250 / Math.max(1, outSpd);
+                    b.vx *= kick; b.vy = b.vy * kick - 45;
+                  }
+                }
               }
             }
             b.tiltVel += nx * 0.25; if (run.feverTimer <= 0) { b.expr = 'hit'; b.exprTimer = 0.26; }
@@ -2803,9 +2874,13 @@
           if (hit) {
             b.x += hit.nx * hit.pen; b.y += hit.ny * hit.pen; const dot = b.vx * hit.nx + b.vy * hit.ny;
             if (dot < 0) {
+              const wasClutch = b.vy > 0 && hit.cy > LAUNCHER_Y - 128;
               b.vx = (b.vx - 2 * dot * hit.nx) * 1.05; b.vy = Math.min(-450 * Math.sqrt(H / 560), (b.vy - 2 * dot * hit.ny) * 1.25);
+              b.lastHitX = hit.cx; b.lastHitY = hit.cy;
               str.pluck = 1.0; str.life = Math.min(str.life, 0.35); run.combo++; playPluck();
-              addParticles(hit.cx, hit.cy, '#ec4899', 12, 3.5); addFloatText(hit.cx, hit.cy - 14, '〰 救球成功!', '#db2777');
+              addParticles(hit.cx, hit.cy, '#ec4899', 12, 3.5);
+              if (wasClutch) triggerStyleShot(hit.cx, hit.cy - 10, '压哨救球', 500, '#db2777');
+              else addFloatText(hit.cx, hit.cy - 14, '〰 救球成功!', '#db2777');
             }
           }
         }
@@ -2836,7 +2911,26 @@
       }
       b.tiltVel += (-b.tilt * 18 - b.tiltVel * 4.5) * dt; b.tilt += b.tiltVel;
       if (b.exprTimer > 0) { b.exprTimer -= dt; if (b.exprTimer <= 0) b.expr = run.feverTimer > 0 ? 'fever' : 'idle'; }
-      if (Math.hypot(b.vx, b.vy) < 42) { b.lowSpeedTime += dt; if (b.lowSpeedTime > 0.65) { b.vy -= 190; b.vx += (Math.random() - 0.5) * 160; b.lowSpeedTime = 0; } } else b.lowSpeedTime = 0;
+      // 多帧位移防卡球检测（覆盖低速停滞 + 夹缝高频反复震荡）
+      if (!b.warping) {
+        const moved = Math.hypot(b.x - (b.stuckAnchorX ?? b.x), b.y - (b.stuckAnchorY ?? b.y));
+        if (moved < 11) {
+          b.stuckTimer = (b.stuckTimer || 0) + dt;
+          if (b.stuckTimer >= 1.15) {
+            const dir = b.x > W * 0.5 ? -1 : 1;
+            b.x = Math.max(24, Math.min(W - 24, b.x + dir * 6));
+            b.y = Math.max(TOP_WALL + 24, b.y - 5);
+            b.vx = dir * (190 + Math.random() * 80);
+            b.vy = -260;
+            b.stuckAnchorX = b.x; b.stuckAnchorY = b.y; b.stuckTimer = 0; b.lowSpeedTime = 0;
+            addParticles(b.x, b.y, '#38bdf8', 8, 3.0);
+            addFloatText(b.x, b.y - 18, '轻推脱困!', '#0284c7');
+          }
+        } else {
+          b.stuckAnchorX = b.x; b.stuckAnchorY = b.y; b.stuckTimer = 0;
+        }
+        if (Math.hypot(b.vx, b.vy) < 42) { b.lowSpeedTime += dt; if (b.lowSpeedTime > 0.65) { b.vy -= 190; b.vx += (Math.random() - 0.5) * 160; b.lowSpeedTime = 0; } } else b.lowSpeedTime = 0;
+      }
     }
     if (run.pegs.filter(isTargetPeg).length === 0) {
       if (!run.isTutorial && run.ballsLeft > 0) run.score += run.ballsLeft * 1500;
@@ -3318,6 +3412,14 @@
   function renderGame() {
     ctx.setTransform(CANVAS_DPR, 0, 0, CANVAS_DPR, 0, 0);
     ctx.save();
+    if (run && run.camZoom > 1.002) {
+      const z = run.camZoom;
+      const fx = Math.max(VIEW_W / (2 * z), Math.min(VIEW_W - VIEW_W / (2 * z), BOARD_X + (run.camFocusX || W / 2)));
+      const fy = Math.max(H / (2 * z), Math.min(H - H / (2 * z), run.camFocusY || H * 0.45));
+      ctx.translate(VIEW_W / 2, H / 2);
+      ctx.scale(z, z);
+      ctx.translate(-fx, -fy);
+    }
     if (run && run.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * run.shakeIntensity * 2, (Math.random() - 0.5) * run.shakeIntensity * 2);
     ctx.clearRect(0, 0, VIEW_W, H);
     const [c0, c1, c2] = (run && run.feverTimer > 0) ? ['#ffe4f2', '#fef3c7', '#e0f2fe'] : (run ? run.chapter.bg : ['#a8e4ff', '#eefaff', '#fff6df']);
@@ -3564,13 +3666,48 @@
           ctx.globalAlpha = 1;
         }
       }
-      drawCrystalOrb(ctx, b.x, b.y, b.r, run.pet, { tilt: b.tilt, expr: b.expr, time: globalTime, shake: Math.min(1.6, Math.hypot(b.vx, b.vy)/300), isClone: b.isClone });
+      const ballSpd = Math.hypot(b.vx, b.vy);
+      if (ballSpd > 540 && !b.inSlow) {
+        // 高速定向流光尾焰（参考 Flutter Pinball 反向速度矢量对齐）
+        const tailAngle = Math.atan2(-b.vy, -b.vx);
+        const turboRatio = Math.min(1, (ballSpd - 540) / 360);
+        const tailLen = b.r * (1.5 + turboRatio * 1.6);
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(tailAngle);
+        const tg = ctx.createLinearGradient(0, 0, tailLen, 0);
+        tg.addColorStop(0, run.feverTimer > 0 ? `rgba(244,114,182,${0.55 * turboRatio})` : `rgba(56,189,248,${0.52 * turboRatio})`);
+        tg.addColorStop(0.55, `rgba(253,224,71,${0.32 * turboRatio})`);
+        tg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = tg;
+        ctx.beginPath();
+        ctx.moveTo(0, -b.r * 0.72);
+        ctx.quadraticCurveTo(tailLen * 0.6, -b.r * 0.32, tailLen, 0);
+        ctx.quadraticCurveTo(tailLen * 0.6, b.r * 0.32, 0, b.r * 0.72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      drawCrystalOrb(ctx, b.x, b.y, b.r, run.pet, { tilt: b.tilt, expr: b.expr, time: globalTime, shake: Math.min(1.6, ballSpd/300), isClone: b.isClone });
     }
     for (const p of run.particles) { ctx.globalAlpha = Math.max(0, p.life/p.maxLife); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); }
     ctx.globalAlpha = 1;
     for (const f of run.floatTexts) {
-      ctx.globalAlpha = Math.min(1, f.life*1.4); ctx.font = '900 12.5px sans-serif'; ctx.textAlign = 'center';
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+      const a = Math.min(1, f.life * 1.4);
+      ctx.globalAlpha = a;
+      if (f.isStyle) {
+        ctx.font = '900 12px -apple-system, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(f.text).width + 16;
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.strokeStyle = f.color; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(f.x - tw / 2, f.y - 11, tw, 22, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y + 0.5);
+      } else {
+        ctx.font = '900 12.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+      }
     }
     ctx.globalAlpha = 1;
 

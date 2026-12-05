@@ -67,8 +67,15 @@
 
 1. **新增主题章节**：在 `scripts/build_level_db.mjs` 的 `LEVEL_DESIGN_STANDARD.chapters` 中追加第 7+ 章（每章 20 关，配置 `gimmickPool` 与 `obstaclePool`）。
 2. **新增阵型模板（可选）**：在 `FORMATION_CATALOG` 中追加 `{ id, name, pts }`（逻辑坐标 `x ∈ [56, 334]`，`baseY ∈ [96, 328]`，点间距 `≥ 44px`）。
-3. **自动生成与校验**：修改循环上限（如 `120 → 200`）并运行：
+3. **自动生成与结构校验**：修改循环上限（如 `120 → 200`）并运行：
    ```bash
    node scripts/build_level_db.mjs
    ```
-   脚本会自动校验所有硬约束（`<=2` 机关、`<=2` 障碍、荆棘-烟花必配、精英/BOSS 后难度必回落），全部通过后输出最新的 `data/level_design_db.json`，客户端直接按标准数据库读取即可完成新关卡上线。
+   脚本会自动校验所有硬约束（`<=2` 机关、`<=2` 障碍、荆棘-烟花必配、精英/BOSS 后难度必回落），全部通过后输出最新的 `data/level_design_db.json`。
+4. **无头物理模拟验关（AI 自动试玩）**：
+   ```bash
+   node scripts/simulate_levels.mjs --runs 3
+   # 或针对新增单关单独压测：
+   node scripts/simulate_levels.mjs --level 81 --runs 10
+   ```
+   模拟器复用 `prototype/index.html` 的真实碰撞与物理循环，自动验证零 `NaN` 物理异常、防卡球脱困触发、花式击球产出及 10 关锯齿通关率梯度，确保新关卡上线前手感与难度达标。
